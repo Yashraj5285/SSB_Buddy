@@ -7,8 +7,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 GEMINI_MODELS = [
     "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash"
+    "gemini-2.0-flash",
+    "gemini-1.5-flash"
 ]
 
 RSS_FEEDS = {
@@ -51,12 +51,11 @@ FALLBACK_SIGNALS = {
 
 def fetch_rss(sector):
     urls = RSS_FEEDS.get(sector, RSS_FEEDS["defense"])
-    items = []
-    seen = set()
+    items, seen = [], set()
     for url in urls:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) SSBBuddy/4.0"})
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=7) as resp:
                 xml_data = resp.read()
             root = ET.fromstring(xml_data)
             for item in root.findall(".//item")[:10]:
@@ -73,10 +72,10 @@ def fetch_rss(sector):
 def call_gemini(prompt):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return "ERROR: GEMINI_API_KEY environment variable not set on server."
+        return "ERROR: GEMINI_API_KEY is not set. Run: export GEMINI_API_KEY='your_key' and restart python3 app.py."
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.65, "maxOutputTokens": 950}
+        "generationConfig": {"temperature": 0.65, "maxOutputTokens": 1000}
     }).encode("utf-8")
 
     last_err = "Unknown error"
@@ -86,15 +85,15 @@ def call_gemini(prompt):
         try:
             with urllib.request.urlopen(req, timeout=22) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
-            return text
+            return data["candidates"][0]["content"]["parts"][0]["text"]
         except urllib.error.HTTPError as e:
-            last_err = f"{model} HTTP {e.code}"
+            err_body = e.read().decode("utf-8", errors="ignore")[:160]
+            last_err = f"{model} HTTP {e.code}: {err_body}"
             continue
         except Exception as e:
             last_err = f"{model} {str(e)}"
             continue
-    return f"AI Fallback Exhausted ({last_err}). Check API quota or key."
+    return f"AI Fallback Exhausted ({last_err}). Verify your GEMINI_API_KEY in Google AI Studio."
 
 class handler(BaseHTTPRequestHandler):
     def _send_json(self, code, obj):
@@ -107,11 +106,8 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/api/feeds"):
-            sector = "defense"
-            if "sector=" in self.path:
-                sector = self.path.split("sector=")[1].split("&")[0]
-            signals = fetch_rss(sector)
-            self._send_json(200, {"signals": signals})
+            sector = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
+            self._send_json(200, {"signals": fetch_rss(sector)})
             return
 
         file_path = "index.html" if self.path in ("/", "") else self.path.lstrip("/")
@@ -125,7 +121,7 @@ class handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(content)
         else:
-            self._send_json(404, {"error": "Not found"})
+            self._send_json(404, {"error": f"Path not found: {self.path}"})
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -137,13 +133,10 @@ class handler(BaseHTTPRequestHandler):
             headlines = data.get("headlines", [])[:8]
             joined = "\n".join(f"- {h}" for h in headlines) or "No live headlines fetched."
             prompt = (
-                f"You are an Indian Armed Forces SSB Mentor & Strategic Analyst. Analyze these {sector} headlines:\n{joined}\n\n"
-                "Provide a crisp tactical SSB briefing with:\n"
-                "1. KEY STRATEGIC TAKEAWAYS (3 bullet points with facts)\n"
-                "2. NATIONAL SECURITY POSTURE IMPACT\n"
-                "3. POTENTIAL SSB LECTURETTE & GD TOPIC + 2-LINE OPENING STANCE."
+                f"You are an Indian Armed Forces SSB Mentor. Analyze these {sector} headlines:\n{joined}\n\n"
+                "Provide:\n1. KEY STRATEGIC TAKEAWAYS (3 bullets)\n2. NATIONAL SECURITY IMPACT\n3. LIKELY SSB LECTURETTE/GD TOPIC + 2-LINE OPENING STANCE."
             )
-            self._send_json(200, {"brief": call_gemini(prompt)})
+            self._send_json(200, {"brief": call_gemini(prompt), "result": call_gemini(prompt)})
             return
 
         if self.path == "/api/ssb_ai":
@@ -152,79 +145,23 @@ class handler(BaseHTTPRequestHandler):
             transcript = data.get("transcript", "")
             wpm = data.get("wpm", 0)
 
-            if mode == "prep_outline":
-                prompt = (
-                    f"Create a crisp 3-Minute SSB Lecturette Prep Sheet for the topic: '{topic}'.\n"
-                    "Structure strictly into:\n"
-                    "• HOOK / DEFINITION (15 sec)\n"
-                    "• 3 CORE PILLARS WITH HARD FACTS/DATA (2 min)\n"
-                    "• CHALLENGES & WAY FORWARD FOR INDIA (30 sec)\n"
-                    "• POWERFUL CONCLUSION (15 sec). Keep bullets punchy and easy to memorize in 3 minutes."
-                )
-            elif mode == "gto_eval":
-                prompt = (
-                    f"You are a senior GTO at an Indian SSB Board evaluating a 3-minute Lecturette on '{topic}'.\n"
-                    f"Measured Pace: {wpm} WPM.\nTranscript:\n\"{transcript}\"\n\n"
-                    "Evaluate strictly on:\n"
-                    "1. STRUCTURE & CLARITY (Intro -> Body -> Conclusion)\n"
-                    "2. FACTUAL DEPTH & LOGICAL FLOW\n"
-                    "3. POWER OF EXPRESSION & PACE FEEDBACK (Ideal SSB pace is 110-140 WPM)\n"
-                    "4. SCORE OUT OF 10 + TOP 2 ACTIONABLE FIXES."
-                )
-            elif mode == "io_grill":
-                prompt = (
-                    f"You are an experienced Interviewing Officer (IO) at an SSB Board. A candidate just spoke on '{topic}'.\n"
-                    f"Their transcript was:\n\"{transcript}\"\n\n"
-                    "Fire 3 sharp, realistic cross-examination follow-up questions to test their depth, presence of mind, and logical consistency. "
-                    "After each question, add a 1-line '[IO Hint: what a recommended candidate answers]'."
-                )
-            elif mode == "signal_angle":
-                prompt = (
-                    f"For an SSB candidate, break down this news headline in 3 crisp bullets:\n'{topic}'\n"
-                    "1. CORE CONTEXT (What happened)\n"
-                    "2. WHY IT MATTERS FOR INDIA'S SECURITY / ECONOMY\n"
-                    "3. LIKELY IO RAPID-FIRE QUESTION ON THIS."
-                )
-            elif mode == "ppdt_eval":
-                prompt = (
-                    f"You are an SSB Stage-1 Assessor evaluating a PPDT story.\n"
-                    f"Scenario Prompt: {topic}\n"
-                    f"Candidate Box & Story:\n{transcript}\n\n"
-                    "Evaluate strictly on:\n"
-                    "1. PERCEPTION & CHARACTER BOX ALIGNMENT (Age/Sex/Mood/Action clarity)\n"
-                    "2. HERO IDENTIFICATION & CONSTRUCTIVE ACTION (Did the hero solve the problem practically?)\n"
-                    "3. OUTCOME & 1-MINUTE NARRATION READINESS (Score /10 + 2 crisp fixes)."
-                )
-            elif mode == "wat_eval":
-                prompt = (
-                    f"You are an SSB Psychologist evaluating a 15-second Word Association Test (WAT) batch:\n{transcript}\n\n"
-                    "For each word-sentence pair, rate OLQ projection (Positive Action vs Passive/Preachy), flag weak responses, and rewrite them into crisp, natural officer-like sentences."
-                )
-            elif mode == "srt_eval":
-                prompt = (
-                    f"You are an SSB Psychologist evaluating Situation Reaction Test (SRT) responses:\n{transcript}\n\n"
-                    "Grade each response on Practicality, Speed of Action, Resourcefulness, and Completeness. Give an overall score /10 and sharper model responses."
-                )
-            elif mode == "gd_spar":
-                prompt = (
-                    f"You are moderating an SSB Group Discussion on: '{topic}'.\n"
-                    f"Candidate's Opening Point:\n{transcript}\n\n"
-                    "Simulate 2 rival SSB candidates responding realistically (one supportive with hard data, one challenging with a sharp counter-perspective), then give the candidate a 2-line GTO tip on how to steer the group toward consensus."
-                )
-            elif mode == "io_interview":
-                prompt = (
-                    f"You are a senior SSB Interviewing Officer (IO) conducting a Personal Interview.\n"
-                    f"Candidate PIQ & SDT Profile:\n{transcript}\n\n"
-                    f"Recent Pinned Current Affairs / Focus: {topic}\n\n"
-                    "Generate a realistic 6-question IO Rapid-Fire sequence tailored directly to their schooling/NCC, hometown, sports/hobbies, and current defense affairs, followed by 3 crisp '[IO Assessment Tips]' on answering under stress."
-                )
-            else:
-                prompt = f"Give 3 SSB points on {topic}"
-
-            self._send_json(200, {"result": call_gemini(prompt)})
+            prompts = {
+                "prep_outline": f"Create a 3-Minute SSB Lecturette Prep Sheet for '{topic}':\n• HOOK / DEFINITION (15s)\n• 3 CORE PILLARS WITH HARD DATA (2m)\n• CHALLENGES & WAY FORWARD FOR INDIA (30s)\n• CONCLUSION (15s).",
+                "gto_eval": f"As a senior SSB GTO, evaluate this 3-min Lecturette on '{topic}' (Pace: {wpm} WPM):\n\"{transcript}\"\nGrade Structure, Factual Depth, Expression/Pace (ideal 110-140 WPM), Score /10, and Top 2 Fixes.",
+                "io_grill": f"As an SSB Interviewing Officer, fire 3 sharp cross-examination questions on '{topic}' based on:\n\"{transcript}\"\nAfter each question, add a 1-line '[Recommended Answer Strategy]'.",
+                "signal_angle": f"Break down this headline for an SSB candidate in 3 crisp bullets:\n'{topic}'\n1. CORE CONTEXT\n2. INDIA SECURITY/ECONOMIC IMPACT\n3. LIKELY IO RAPID-FIRE QUESTION.",
+                "ppdt_eval": f"As an SSB Stage-1 Assessor, evaluate this PPDT Box & Story for scenario '{topic}':\n{transcript}\nGrade Perception alignment, Hero action, Practicality, Score /10, and 2 fixes.",
+                "wat_eval": f"As an SSB Psychologist, evaluate these 15-sec WAT responses for OLQs:\n{transcript}\nFlag weak/preachy lines and provide sharper officer-like alternatives.",
+                "srt_eval": f"As an SSB Psychologist, grade these SRT responses on Practicality, Speed, and Completeness (Score /10 + model answers):\n{transcript}",
+                "gd_spar": f"Moderate an SSB Group Discussion on '{topic}' starting from:\n{transcript}\nWrite 2 rival candidate responses (one supportive with data, one counter-argument) + a 2-line GTO tip.",
+                "io_interview": f"As a senior SSB IO, generate a 6-question Rapid-Fire Interview tailored to this PIQ/SDT:\n{transcript}\nFocus areas: {topic}. Include 3 '[IO Stress-Test Tips]'."
+            }
+            prompt = prompts.get(mode, f"Provide 3 crisp SSB officer-level points on: {topic}\n{transcript}")
+            reply = call_gemini(prompt)
+            self._send_json(200, {"result": reply, "brief": reply})
             return
 
-        self._send_json(404, {"error": "Unknown endpoint"})
+        self._send_json(404, {"error": f"Unknown API endpoint: {self.path}"})
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))

@@ -13,17 +13,17 @@
       --font-sans: system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.5; padding-bottom: 70px; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.55; padding-bottom: 60px; }
     .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .badge { width: 42px; height: 42px; border: 1px solid var(--accent); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; color: var(--accent); background: rgba(0,240,255,0.08); }
-    h1 { font-family: var(--font-mono); font-size: 1.35rem; letter-spacing: 1px; color: #fff; }
+    h1 { font-family: var(--font-mono); font-size: 1.3rem; letter-spacing: 1px; color: #fff; }
     .sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
     .telemetry { display: flex; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; }
     .pill { background: var(--panel); border: 1px solid var(--border); padding: 6px 10px; border-radius: 4px; color: var(--accent); }
     .stage-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-bottom: 18px; }
-    .stage-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; font-family: var(--font-mono); font-size: 0.76rem; text-align: left; cursor: pointer; border-radius: 4px; transition: 0.15s; }
+    .stage-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; font-family: var(--font-mono); font-size: 0.76rem; text-align: left; cursor: pointer; border-radius: 4px; }
     .stage-btn:hover { border-color: var(--accent); color: #fff; }
     .stage-btn.active { background: rgba(0,240,255,0.1); border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .stage-btn span { display: block; font-size: 0.65rem; color: var(--green); margin-top: 2px; }
@@ -33,8 +33,8 @@
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .card-title { font-family: var(--font-mono); font-size: 0.92rem; color: var(--accent); font-weight: 700; }
-    .btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; border-radius: 4px; transition: 0.15s; }
+    .card-title { font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent); font-weight: 700; }
+    .btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; border-radius: 4px; text-decoration: none; }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
     .btn-primary { background: rgba(0,240,255,0.14); border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .btn-green { background: rgba(0,255,136,0.12); border-color: var(--green); color: var(--green); font-weight: 700; }
@@ -45,14 +45,13 @@
     .search-input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 8px 10px; font-family: var(--font-mono); font-size: 0.78rem; border-radius: 4px; margin-bottom: 10px; }
     .signal-item { background: var(--panel-2); border: 1px solid var(--border); padding: 10px; border-radius: 4px; margin-bottom: 8px; }
     .signal-item a { color: #fff; text-decoration: none; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px; }
-    .signal-item a:hover { color: var(--accent); }
     .signal-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
-    .ai-box { background: var(--bg); border: 1px solid var(--border); padding: 12px; border-radius: 4px; font-size: 0.86rem; white-space: pre-wrap; min-height: 110px; max-height: 420px; overflow-y: auto; }
-    .timer-display { font-family: var(--font-mono); font-size: 2.3rem; font-weight: 800; color: var(--green); text-align: center; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
+    .ai-box { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 4px; font-size: 0.88rem; white-space: pre-wrap; min-height: 110px; max-height: 440px; overflow-y: auto; line-height: 1.6; }
+    .timer-display { font-family: var(--font-mono); font-size: 2.2rem; font-weight: 800; color: var(--green); text-align: center; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
     .lect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     @media (max-width: 600px) { .lect-grid { grid-template-columns: 1fr; } }
     .topic-opt { background: var(--panel-2); border: 1px solid var(--border); padding: 10px; border-radius: 4px; cursor: pointer; text-align: left; color: var(--text); font-family: var(--font-mono); font-size: 0.78rem; }
-    .topic-opt:hover, .topic-opt.selected { border-color: var(--accent); background: rgba(0,240,255,0.12); color: #fff; }
+    .topic-opt.selected { border-color: var(--accent); background: rgba(0,240,255,0.12); color: #fff; }
     .topic-lvl { font-size: 0.65rem; color: var(--amber); display: block; margin-bottom: 3px; }
     textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px; font-family: var(--font-mono); font-size: 0.8rem; border-radius: 4px; resize: vertical; }
     .stat-strip { display: flex; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.72rem; margin: 8px 0; color: var(--muted); }
@@ -77,13 +76,13 @@
   </header>
 
   <nav class="stage-nav">
-    <button class="stage-btn active" onclick="switchStage('intel', this)">01 // INTEL &amp; GK VAULT<span>LIVE</span></button>
+    <button class="stage-btn active" onclick="switchStage('intel', this)">01 // INTEL &amp; GK VAULT<span>LIVE + 18 OFFLINE DOCS</span></button>
     <button class="stage-btn" onclick="switchStage('stage1', this)">02 // STAGE-1: OIR &amp; PPDT<span>LIVE DRILL</span></button>
-    <button class="stage-btn" onclick="switchStage('psych', this)">03 // STAGE-2: PSYCH SUITE<span>LIVE DRILL</span></button>
+    <button class="stage-btn" onclick="switchStage('psych', this)">03 // STAGE-2: PSYCH SUITE<span>WAT 15s + SRT 30s</span></button>
     <button class="stage-btn" onclick="switchStage('gto', this)">04 // STAGE-2: GTO GROUND<span>45 REAL CARDS + IO GRILL</span></button>
     <button class="stage-btn" onclick="switchStage('io', this)">05 // STAGE-2: IO INTERVIEW<span>PIQ + OLQ RADAR</span></button>
   </nav>
-  <!-- VIEW 01: INTEL & GK VAULT -->
+  <!-- VIEW 01: INTEL & OFFLINE STUDY DOCS VAULT -->
   <section id="view-intel" class="view active">
     <div class="grid-2">
       <div class="card">
@@ -100,8 +99,8 @@
           <button class="btn sector-btn" onclick="setSector('geopolitics', this)">GEOPOLITICS</button>
           <button class="btn sector-btn" onclick="setSector('isro', this)">ISRO &amp; SPACE</button>
         </div>
-        <input type="text" id="signalSearch" class="search-input" placeholder="Filter signals by keyword (e.g., DRDO, Hormuz, Rafale, Gaganyaan)..." oninput="renderSignals()" />
-        <div id="signalsList">Scanning tactical frequencies...</div>
+        <input type="text" id="signalSearch" class="search-input" placeholder="Filter signals by keyword..." oninput="renderSignals()" />
+        <div id="signalsList">Loading tactical frequencies...</div>
       </div>
 
       <div class="card">
@@ -112,12 +111,13 @@
             <button class="btn btn-green" onclick="generateBrief()">⚡ GENERATE BRIEF</button>
           </div>
         </div>
-        <div class="ai-box" id="briefOutput">Select a sector and click ⚡ GENERATE BRIEF for strategic takeaways, security posture impact, and SSB GD/Lecturette angles—or click ⚡ SSB ANGLE on any headline on the left.</div>
+        <div class="ai-box" id="briefOutput">Select a sector and click ⚡ GENERATE BRIEF for strategic takeaways—or click ⚡ SSB ANGLE on any headline, or ⚡ IO QUESTIONS FROM DOC below.</div>
       </div>
     </div>
+
     <div class="card">
       <div class="card-hdr">
-        <div class="card-title">📚 OFFLINE SSB STUDY DOCS &amp; 3-LEAD GD BRIEFING VAULT (18 COMPLETE DOCS)</div>
+        <div class="card-title">📚 COMPLETE OFFLINE STUDY DOCS &amp; 3-LEAD GD BRIEFING VAULT (18 DOCS)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <select id="gkTopicSelect" class="btn" onchange="renderGKCard()">
             <option value="afspa">DOC 01: AFSPA (1958, Provisions &amp; Jeevan Reddy Commission)</option>
@@ -140,66 +140,10 @@
             <option value="cyber">DOC 09: Cyber Crime Awareness &amp; Helpline 1930</option>
           </select>
           <button class="btn btn-amber" onclick="quizFromDoc()">⚡ IO QUESTIONS FROM DOC</button>
+          <button class="btn" onclick="speakText('gkVaultBox')">🔊 READ ALOUD</button>
         </div>
       </div>
-      <div class="ai-box" id="gkVaultBox" style="min-height:190px; max-height:420px; line-height:1.6;"></div>
-    </div>
-  </section>
-
-  <!-- VIEW 04: STAGE-2 GTO GROUND (ACTIVE IN PHASE 1) -->
-  <section id="view-gto" class="view">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hdr">
-          <div class="card-title">🎙 SSB 3-MIN LECTURETTE &amp; PREP SIMULATOR</div>
-          <select id="deckSelect" class="btn" onchange="drawCard()">
-            <option value="april4">DECK: APRIL '26 SET-2 (20 REAL CARDS)</option>
-            <option value="april3">DECK: APRIL '26 SET-1 (25 REAL CARDS)</option>
-            <option value="jalandhar">DECK: SSB JALANDHAR RECENT</option>
-          </select>
-        </div>
-
-        <div class="timer-display" id="lectTimer">03:00</div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <button class="btn btn-primary" onclick="drawCard()">🎴 DRAW 4-TOPIC CARD</button>
-          <button class="btn btn-amber" onclick="startPrepPhase()">⏱ 3-MIN PREP MODE</button>
-          <button class="btn btn-green" onclick="startSpeechPhase()">▶ START 3-MIN SPEECH</button>
-          <button class="btn btn-red" onclick="stopAllTimers()">⏹ STOP</button>
-        </div>
-
-        <div class="lect-grid" id="cardOptions"></div>
-
-        <div class="stat-strip">
-          <span>TOPIC: <b id="selectedTopicLabel">None</b></span>
-          <span>MODE: <b id="timerModeLabel">STANDBY</b></span>
-          <span>PACE: <b id="wpmLabel">0 WPM</b></span>
-          <span>FILLERS: <b id="fillerLabel">0</b></span>
-        </div>
-
-        <label style="font-family:var(--font-mono); font-size:0.72rem; color:var(--amber); display:block; margin:8px 0 4px;">📝 3-MINUTE PREP SCRATCHPAD (JOT KEY BULLETS BEFORE SPEAKING):</label>
-        <textarea id="prepNotes" rows="3" placeholder="1. Intro / Definition...&#10;2. Three core facts / data points...&#10;3. Way forward & conclusion..."></textarea>
-
-        <label style="font-family:var(--font-mono); font-size:0.72rem; color:var(--green); display:block; margin:10px 0 4px;">🎤 LIVE SPEECH TRANSCRIPT (AUTO-MIC OR MANUAL PASTE):</label>
-        <textarea id="speechTranscript" rows="5" placeholder="Click ▶ START 3-MIN SPEECH to transcribe via mic (Chrome/Brave) or type/paste your speech here..."></textarea>
-
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-          <button class="btn btn-amber" onclick="runLecturetteAI('prep_outline')">📋 AI 3-MIN PREP OUTLINE</button>
-          <button class="btn btn-green" onclick="runLecturetteAI('gto_eval')">🧠 GTO SPEECH EVALUATION</button>
-          <button class="btn btn-primary" onclick="runLecturetteAI('io_grill')">⚔️ FACE IO CROSS-EXAMINATION</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hdr">
-          <div class="card-title">🎖 GTO &amp; IO ASSESSMENT CONSOLE</div>
-          <button class="btn" onclick="speakText('gtoOutput')">🔊 LISTEN</button>
-        </div>
-        <div class="ai-box" id="gtoOutput">1. Draw a real SSB 4-topic card on the left and click one topic.
-2. Use ⏱ 3-MIN PREP MODE (or click 📋 AI 3-MIN PREP OUTLINE) to organize your thoughts.
-3. Click ▶ START 3-MIN SPEECH to record your delivery with live WPM & filler tracking.
-4. Run 🧠 GTO SPEECH EVALUATION, then click ⚔️ FACE IO CROSS-EXAMINATION to defend your talk!</div>
-      </div>
+      <div class="ai-box" id="gkVaultBox" style="min-height:190px; max-height:420px;"></div>
     </div>
   </section>
 
@@ -208,21 +152,21 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-hdr">
-          <div class="card-title">👁 STAGE-1: PPDT SIMULATOR (30s VIEW → 4m WRITE → 1m NARRATE)</div>
+          <div class="card-title">👁 STAGE-1: PPDT SIMULATOR</div>
           <button class="btn btn-primary" onclick="newPPDTScene()">🖼 NEW SCENE</button>
         </div>
-        <div class="ai-box" id="ppdtSceneBox" style="min-height:70px; margin-bottom:10px; border-color:var(--amber);">Click 🖼 NEW SCENE to load a hazy tactical PPDT scenario...</div>
+        <div class="ai-box" id="ppdtSceneBox" style="min-height:70px; margin-bottom:10px; border-color:var(--amber);">Click 🖼 NEW SCENE...</div>
         <div class="timer-display" id="ppdtTimer">00:30</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <button class="btn btn-amber" onclick="runPPDTStage(30, '30s OBSERVATION')">1. 30s VIEW</button>
-          <button class="btn btn-primary" onclick="runPPDTStage(240, '4m STORY WRITING')">2. 4m WRITE</button>
+          <button class="btn btn-amber" onclick="runPPDTStage(30, '30s VIEW')">1. 30s VIEW</button>
+          <button class="btn btn-primary" onclick="runPPDTStage(240, '4m WRITE')">2. 4m WRITE</button>
           <button class="btn btn-green" onclick="startPPDTNarration()">3. 1m MIC NARRATE</button>
           <button class="btn btn-red" onclick="stopPPDT()">⏹ STOP</button>
         </div>
-        <input type="text" id="ppdtBoxInput" class="search-input" placeholder="Character Box: e.g., 3 Characters | Main Hero: M, 24, Positive | Action: Organizing flood rescue..." />
-        <textarea id="ppdtStory" rows="5" placeholder="Write your PPDT story (Past/Present tense, clear Hero, practical action, realistic outcome)..."></textarea>
+        <input type="text" id="ppdtBoxInput" class="search-input" placeholder="Character Box: e.g., 3 Characters | Hero: M, 24, Positive | Action..." />
+        <textarea id="ppdtStory" rows="5" placeholder="Write your PPDT story (Hero, practical action, realistic outcome)..."></textarea>
         <div style="margin-top:10px;">
-          <button class="btn btn-green" onclick="evalPhase2('ppdt_eval', document.getElementById('ppdtSceneBox').textContent, document.getElementById('ppdtBoxInput').value + '\nStory: ' + document.getElementById('ppdtStory').value, 'stage1Output')">🧠 ASSESS PPDT STORY</button>
+          <button class="btn btn-green" onclick="evalAI('ppdt_eval', document.getElementById('ppdtSceneBox').textContent, document.getElementById('ppdtBoxInput').value + '\nStory: ' + document.getElementById('ppdtStory').value, 'stage1Output')">🧠 ASSESS PPDT STORY</button>
         </div>
       </div>
 
@@ -231,18 +175,17 @@
           <div class="card-title">🧩 OIR QUICK SPRINT &amp; PPDT FEEDBACK</div>
           <button class="btn btn-amber" onclick="nextOIR()">⚡ NEXT OIR Q</button>
         </div>
-        <div id="oirBox" style="background:var(--panel-2); padding:10px; border-radius:4px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">Click ⚡ NEXT OIR Q for rapid Verbal/Non-Verbal Officer Intelligence Rating practice.</div>
-        <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR explanations appear here...</div>
+        <div id="oirBox" style="background:var(--panel-2); padding:10px; border-radius:4px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">Click ⚡ NEXT OIR Q for rapid Verbal/Non-Verbal practice.</div>
+        <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR answers appear here...</div>
       </div>
     </div>
   </section>
-
   <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
     <div class="grid-2">
       <div class="card">
         <div class="card-hdr">
-          <div class="card-title">⚡ WAT (15s RAPID-FIRE) &amp; SRT (30s DILEMMAS)</div>
+          <div class="card-title">⚡ WAT (15s) &amp; SRT (30s)</div>
           <div>
             <button class="btn btn-amber" onclick="startWAT()">▶ START WAT (15s)</button>
             <button class="btn btn-primary" onclick="startSRT()">▶ START SRT (30s)</button>
@@ -250,13 +193,13 @@
         </div>
         <div class="timer-display" id="psychTimer">00:15</div>
         <div id="psychPrompt" style="font-family:var(--font-mono); font-size:1.15rem; font-weight:800; color:var(--accent); text-align:center; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:4px; margin-bottom:10px;">PRESS START WAT OR START SRT</div>
-        <input type="text" id="psychResponse" class="search-input" placeholder="Type your immediate natural reaction and press ENTER..." onkeydown="if(event.key==='Enter') submitPsychItem()" />
+        <input type="text" id="psychResponse" class="search-input" placeholder="Type natural reaction and press ENTER..." onkeydown="if(event.key==='Enter') submitPsychItem()" />
         <div style="display:flex; gap:8px; margin-bottom:10px;">
           <button class="btn btn-green" onclick="submitPsychItem()">↵ SUBMIT &amp; NEXT</button>
-          <button class="btn btn-red" onclick="stopPsych()">⏹ END DRILL</button>
+          <button class="btn btn-red" onclick="stopPsych()">⏹ END</button>
           <button class="btn btn-primary" onclick="gradePsychBatch()">🧠 GEMINI OLQ AUDIT</button>
         </div>
-        <textarea id="psychLog" rows="5" placeholder="Your timed WAT / SRT responses log automatically here..."></textarea>
+        <textarea id="psychLog" rows="5" placeholder="Timed WAT / SRT log..."></textarea>
       </div>
 
       <div class="card">
@@ -264,27 +207,73 @@
           <div class="card-title">🧠 PSYCHOLOGIST OLQ AUDIT &amp; SDT VAULT</div>
           <button class="btn" onclick="saveSDT()">💾 SAVE SDT</button>
         </div>
-        <textarea id="sdtVault" rows="5" placeholder="Self-Description Test (SDT): 1. Parents opinion | 2. Teachers/Superiors | 3. Friends | 4. Self-opinion | 5. Qualities to improve..." style="margin-bottom:10px;"></textarea>
-        <div class="ai-box" id="psychOutput">Complete 5–10 WAT words or SRT situations, then click 🧠 GEMINI OLQ AUDIT for Officer-Like Quality feedback!</div>
+        <textarea id="sdtVault" rows="5" placeholder="Self-Description Test (SDT): Parents, Teachers, Friends, Self, Improvements..." style="margin-bottom:10px;"></textarea>
+        <div class="ai-box" id="psychOutput">Complete 5+ WAT or SRT items, then click 🧠 GEMINI OLQ AUDIT!</div>
       </div>
     </div>
   </section>
 
+  <!-- VIEW 04: STAGE-2 GTO GROUND -->
+  <section id="view-gto" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎙 SSB 3-MIN LECTURETTE &amp; PREP SIMULATOR</div>
+          <select id="deckSelect" class="btn">
+            <option value="april4">DECK: APRIL '26 SET-2 (20 REAL CARDS)</option>
+            <option value="april3">DECK: APRIL '26 SET-1 (24 REAL CARDS)</option>
+            <option value="jalandhar">DECK: SSB JALANDHAR RECENT</option>
+          </select>
+        </div>
+        <div class="timer-display" id="lectTimer">03:00</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="drawCard()">🎴 DRAW CARD</button>
+          <button class="btn btn-amber" onclick="startPrepPhase()">⏱ 3-MIN PREP</button>
+          <button class="btn btn-green" onclick="startSpeechPhase()">▶ 3-MIN SPEECH</button>
+          <button class="btn btn-red" onclick="stopAllTimers()">⏹ STOP</button>
+        </div>
+        <div class="lect-grid" id="cardOptions"></div>
+        <div class="stat-strip">
+          <span>TOPIC: <b id="selectedTopicLabel">None</b></span>
+          <span>MODE: <b id="timerModeLabel">STANDBY</b></span>
+          <span>PACE: <b id="wpmLabel">0 WPM</b></span>
+          <span>FILLERS: <b id="fillerLabel">0</b></span>
+        </div>
+        <textarea id="prepNotes" rows="3" placeholder="3-MINUTE PREP SCRATCHPAD (Hook, 3 Pillars, Data, Way Forward)..."></textarea>
+        <textarea id="speechTranscript" rows="4" style="margin-top:8px;" placeholder="Live Mic Speech-to-Text appears here (or paste your speech)..."></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="btn" onclick="runLecturetteAI('prep_outline')">📋 AI PREP OUTLINE</button>
+          <button class="btn btn-green" onclick="runLecturetteAI('gto_eval')">🧠 GTO EVALUATION</button>
+          <button class="btn btn-amber" onclick="runLecturetteAI('io_grill')">⚔️ IO CROSS-EXAMINATION</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎖 GTO &amp; IO ASSESSMENT CONSOLE</div>
+          <button class="btn" onclick="speakText('gtoOutput')">🔊 LISTEN</button>
+        </div>
+        <div class="ai-box" id="gtoOutput">Draw a real SSB card, prepare your outline, deliver your 3-minute talk, and run GTO Evaluation or IO Cross-Examination!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 05: STAGE-2 IO INTERVIEW -->
   <section id="view-io" class="view">
     <div class="grid-2">
       <div class="card">
         <div class="card-hdr">
-          <div class="card-title">🪪 DIGITAL PIQ DOSSIER &amp; RAPID-FIRE IO SIMULATOR</div>
+          <div class="card-title">🪪 DIGITAL PIQ DOSSIER &amp; IO SIMULATOR</div>
           <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button>
         </div>
-        <textarea id="piqForm" rows="6" placeholder="Fill your PIQ details once (auto-saved locally):&#10;• Name / Home State / City:&#10;• Schooling / College / NCC (e.g., Sainik School, NCC B/C Cert):&#10;• Sports &amp; Games (Position/Achievements):&#10;• Hobbies &amp; Extra-Curriculars:&#10;• Why Armed Forces / Preferred Service &amp; Arm:"></textarea>
+        <textarea id="piqForm" rows="6" placeholder="Fill PIQ details (Name, Hometown, School/College, NCC, Sports, Hobbies, Why Armed Forces)..."></textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-          <button class="btn btn-primary" onclick="startIOInterview()">🎙 GENERATE TAILORED IO RAPID-FIRE</button>
+          <button class="btn btn-primary" onclick="startIOInterview()">🎙 TAILORED IO RAPID-FIRE</button>
           <button class="btn btn-amber" onclick="sparGDFromGK()">🗣 SPAR ON SELECTED GD BRIEF</button>
         </div>
         <div style="margin-top:14px; text-align:center;">
-          <div class="card-title" style="margin-bottom:6px;">🎯 15-OLQ READINESS TELEMETRY RADAR</div>
-          <canvas id="olqCanvas" width="320" height="240" style="background:var(--bg); border:1px solid var(--border); border-radius:4px;"></canvas>
+          <div class="card-title" style="margin-bottom:6px;">🎯 15-OLQ READINESS RADAR</div>
+          <canvas id="olqCanvas" width="320" height="230" style="background:var(--bg); border:1px solid var(--border); border-radius:4px;"></canvas>
         </div>
       </div>
 
@@ -293,14 +282,99 @@
           <div class="card-title">🎖 INTERVIEWING OFFICER (IO) &amp; GD BOARD CONSOLE</div>
           <button class="btn" onclick="speakText('ioOutput')">🔊 LISTEN</button>
         </div>
-        <div class="ai-box" id="ioOutput">1. Save your PIQ details on the left (Schooling, NCC, Hometown, Sports, Hobbies).
-2. Pin 2–3 current affairs headlines in Tab 01.
-3. Click 🎙 GENERATE TAILORED IO RAPID-FIRE for a personalized 6-question SSB Interview drill!</div>
+        <div class="ai-box" id="ioOutput">Save your PIQ details on the left and click 🎙 TAILORED IO RAPID-FIRE for a personalized 6-question SSB Interview drill!</div>
       </div>
     </div>
   </section>
 </div>
 <script>
+const GK_VAULT = {
+  afspa: `ARMED FORCES (SPECIAL POWERS) ACT (AFSPA), 1958
+• ORIGIN & PURPOSE: Promulgated on 22 May 1958 to tackle insurgency in Assam and Manipur. Invoked in notified "Disturbed Areas" where civil administration requires military aid.
+• KEY POWERS:
+  1. Use force / shoot to kill (after due warning) against anyone contravening law or carrying weapons.
+  2. Destroy any shelter, hideout, or fortified position used by insurgents.
+  3. Enter, search premises, and arrest without a warrant based on reasonable suspicion.
+  4. Legal immunity: No prosecution without prior Central Government sanction.
+• REVIEWS & STATUS: Repealed in Tripura (2015), Meghalaya (2018), and reduced across Assam, Nagaland, and Manipur. Jeevan Reddy Commission (2005) recommended repealing AFSPA while incorporating operational protections into UAPA.
+• SSB VIEW: Operational necessity in active cross-border/insurgency zones vs strict Rules of Engagement (RoE) and phased withdrawal as normalcy returns.`,
+
+  ucc: `UNIFORM CIVIL CODE (UCC) — ARTICLE 44
+• DEFINITION: One uniform secular law governing marriage, divorce, inheritance, adoption, and succession for all citizens regardless of religion. Goa follows the Portuguese Civil Code (1867); Uttarakhand enacted its UCC in 2024.
+• IN FAVOUR: Constitutional mandate (Article 44 DPSP), gender justice in inheritance/maintenance, national integration, and simplified litigation.
+• AGAINST: Religious freedom concerns (Article 25), tribal protections (6th Schedule), and cooperative federalism (Concurrent List).
+• WAY FORWARD: Wide stakeholder consultation, codifying personal laws to remove gender bias first, and gradual consensus-based rollout.`,
+
+  g20: `G20 & INDIA'S 18TH NEW DELHI SUMMIT
+• SCALE: 19 countries + EU + African Union (inducted permanently during India's 2023 Presidency). Represents ~80% Global GDP, 2/3 population, and 3/4 trade.
+• THEME & AGENDA: "Vasudhaiva Kutumbakam" — Global South voice, Digital Public Infrastructure (DPI), LiFE, Green Finance, and MDB reform.
+• OUTCOMES: Unanimous New Delhi Declaration, permanent African Union membership, Global Biofuel Alliance (GBA), and India-Middle East-Europe Economic Corridor (IMEC).`,
+
+  sco: `SHANGHAI COOPERATION ORGANISATION (SCO)
+• MEMBERS: Founded 2001 (China, Russia, Kazakhstan, Kyrgyzstan, Tajikistan, Uzbekistan); expanded to 10 members with India & Pakistan (2017), Iran (2023), Belarus (2024).
+• FOCUS: Regional security, counter-terrorism (RATS in Tashkent), and Eurasian connectivity.
+• INDIA'S ROLE: Independent pole—engaging Central Asia and countering terror while refusing China's BRI and maintaining QUAD ties.`,
+
+  isro: `CHANDRAYAAN-3 & CHANDRAYAAN-4 MISSION ARCHITECTURE
+• CHANDRAYAAN-3: LVM-3 launch, first soft landing near Moon's South Pole (~2 m/s touchdown). Vikram lander & Pragyan rover operated 14 Earth days analyzing lunar soil & thermal conductivity.
+• CHANDRAYAAN-4: Dual-stack LVM-3 architecture for lunar sample collection, ascent, lunar-orbit docking, and Earth re-entry—stepping stone to Bharatiya Antariksh Station and crewed Moon landing by 2040.`,
+
+  mideast: `GD BRIEF: MIDDLE EAST TURMOIL FALLOUT ON INDIA (3 LEADS)
+• LEAD 1 — ENERGY & CAD: 40-50% of India's crude oil & ~85% of LPG transit Strait of Hormuz; oil spikes widen Current Account Deficit (CAD) and fuel inflation.
+• LEAD 2 — DIASPORA & REMITTANCES: Over 9 million Indians in the Gulf send ~38% of India's $135B annual remittances.
+• LEAD 3 — FERTILISERS & TRADE: ~40% of urea/NPK imports come from West Asia; Red Sea/Gulf disruptions hike freight and marine insurance.`,
+
+  pax: `GD BRIEF: INDIA & "PAX SILICA" SEMICONDUCTOR INITIATIVE
+• EXTERNAL CHALLENGES: Alignment gap (only non-treaty US partner), balancing Strategic Autonomy with EUV tech access, and reducing Chinese electronics dependency.
+• INTERNAL CHALLENGES & EDGE: 10M litres/day ultra-pure water per fab, 24/7 power, and 2.5-3 lakh skilled talent gap; backed by India Semiconductor Mission (50% capex subsidy), Micron, and Tata fabs.`,
+
+  women: `GD BRIEF: WOMEN IN DIRECT COMBAT UNITS (3 LEADS)
+• LEAD 1 — PHYSIOLOGY & GEAR: Higher stress-fracture incidence (~15.8% vs 6.9%) due to equipment built for male proportions; requires ergonomic gear redesign and altitude conditioning.
+• LEAD 2 — UNIT COHESION & CULTURE: Overcoming "protector vs combatant" mindsets through gender-neutral merit standards.
+• LEAD 3 — LOGISTICS: Forward bunkers, tanks, and warships need adapted living quarters and field sanitation.`,
+
+  strat: `GD BRIEF: RELEVANCE OF STRATEGIC AUTONOMY ("VISHWA BANDHU")
+• PROS: Principled multialignment secures discounted Russian crude & spares alongside US/Israeli tech and QUAD maritime security.
+• FRICTION: Western sanction/tariff threats over Russian trade; countered via UK/EU FTAs and Atmanirbhar Bharat defence indigenization.`,
+  us: `GD BRIEF: INDIA-US RELATIONS & STRATEGIC TRAPS
+• 1. SECONDARY SANCTIONS TRAP: CAATSA and tariff threats over Russian/Iranian energy test India's independent policy.
+• 2. JUNIOR PARTNER EXPECTATIONS: US views India mainly as a maritime China counterweight while continental border support remains conditional.
+• 3. TECH & SPARES LOCK-IN: iCET deals (GE F414 engines, MQ-9B drones) face Congressional hurdles and long-term maintenance leverage.`,
+
+  economy: `GD BRIEF: BOTTLENECKS TO BECOMING A MAJOR ECONOMIC POWER
+• 1. ENERGY & TECH DEPENDENCY: 80%+ crude oil imports and reliance on foreign cloud/AI stacks.
+• 2. MANUFACTURING & LOGISTICS: Manufacturing at ~17.3% of GDP; high rail freight costs, land/compliance hurdles, and MSME scale gaps.
+• 3. HUMAN CAPITAL: Only ~4.9% formal vocational training and low female labour force participation (~24%).`,
+
+  corruption: `GD BRIEF: ROOT CAUSES OF CORRUPTION IN INDIA (3 LEADS)
+• 1. ELECTORAL FUNDING: High campaign costs and opaque political financing fuel quid-pro-quo nexuses.
+• 2. JUDICIAL DELAYS: 50M+ pending cases and ~21 judges per million weaken deterrence.
+• 3. SOCIAL TOLERANCE: "Jugaad" and "chalta hai" attitudes normalize speed-money over RTI/digital accountability.`,
+
+  urban: `GD BRIEF: URBANISATION IN INDIA — MAJOR OBSTACLES
+• 1. CONGESTION: Weak public transit last-mile connectivity and repeated road digging without Common Utility Ducts.
+• 2. HOUSING & FLOODS: LIG/EWS housing shortage drives slums; over-concretisation worsens Urban Heat Islands and monsoon flooding.
+• 3. WASTE & AQI: Poor source segregation and PM2.5 air pollution.`,
+
+  youth: `GD BRIEF: MAIN CHALLENGES FOR YOUTH TODAY
+• 1. EMPLOYABILITY GAP: Theory-heavy curricula lagging AI/green industry skills and over-fixation on govt exams.
+• 2. MENTAL HEALTH: Academic competition, urban living costs, and burnout.
+• 3. DIGITAL ADDICTION: Screen overload hurting physical fitness and face-to-face communication.`,
+
+  multi: `EVOLUTION OF INDIAN MULTILATERALISM
+• 1947-50s: UN idealism -> Cold War: Non-Aligned Movement (NAM) -> Post-Cold War: Balancing BRICS & QUAD -> Today: Issue-based minilaterals (ISA, CDRI, Voice of Global South).`,
+
+  afghan: `AFGHANISTAN & WESTERN SELECTIVE NARRATIVES
+• INSIGHT: Western indices often apply double standards—pressuring democracies like India while remaining muted on extremist regimes when geopolitically convenient. India sends direct humanitarian aid (wheat, medicines, Chabahar transit) without legitimizing extremism.`,
+
+  brain: `BRAIN DRAIN VS BRAIN GAIN
+• INSIGHT: Talent migrates when domestic R&D and pay lag global hubs. Maturing Indian startups and deep-tech are reversing this into "Brain Gain" via diaspora capital and knowledge transfer.`,
+
+  cyber: `CYBER CRIME AWARENESS & HELPLINE 1930
+• VECTORS: Phishing KYC links, fake loan/Army-canteen QR scams, sextortion, and remote-access apps (AnyDesk).
+• ACTION: Never share OTP/PIN; call National Cyber Helpline 1930 or visit cybercrime.gov.in within the golden hour to freeze fraud transfers.`
+};
+
 const SSB_DECKS = {
   april4: [
     ["US/ISRAEL - IRAN CONFLICT", "CYBER CRIME", "ATMA NIRBHAR BHARAT", "YOU TUBE"],
@@ -357,51 +431,6 @@ const SSB_DECKS = {
     ["NDRF", "ROAD CONNECTIVITY", "JOURNALISM", "POLLUTION"]
   ]
 };
-let currentSector = "defense";
-let allSignals = [];
-let pinnedSignals = JSON.parse(localStorage.getItem("ssb_pinned") || "[]");
-let drillCount = parseInt(localStorage.getItem("ssb_drills") || "0", 10);
-let showPinnedOnly = false;
-let selectedTopic = "";
-let timerInterval = null;
-let secondsLeft = 180;
-let speechStartTime = null;
-let recognition = null;
-
-function updateTelemetry() {
-  const now = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false });
-  document.getElementById("istClock").textContent = "IST " + now;
-  document.getElementById("drillStats").textContent = `DRILLS: ${drillCount} | PINNED: ${pinnedSignals.length}`;
-  document.getElementById("pinFilterBtn").textContent = `📌 PINNED (${pinnedSignals.length})`;
-}
-setInterval(updateTelemetry, 1000);
-
-function switchStage(stageId, btn) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".stage-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("view-" + stageId).classList.add("active");
-  btn.classList.add("active");
-}
-
-function setSector(sector, btn) {
-  currentSector = sector;
-  showPinnedOnly = false;
-  document.querySelectorAll(".sector-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  loadFeeds();
-}
-
-function togglePinnedOnly() {
-  showPinnedOnly = !showPinnedOnly;
-  renderSignals();
-}
-
-function togglePin(title, link) {
-  const idx = pinnedSignals.findIndex(s => s.title === title);
-  if (idx >= 0) pinnedSignals.splice(idx, 1);
-  else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
-  localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
-  
 const PPDT_SCENES = [
   "HAZY SCENE 01: Three young adults standing near a flooded village embankment at dusk; one points toward a damaged wooden bridge while carrying a rope.",
   "HAZY SCENE 02: Inside a dimly lit workshop, two figures examine a smoking electrical control panel while a third person holds a fire extinguisher.",
@@ -423,214 +452,25 @@ const SRT_BANK = [
   "5. You realize you miscalculated the budget for an event starting in two hours. You..."
 ];
 
+let currentSector = "defense", allSignals = [], pinnedSignals = JSON.parse(localStorage.getItem("ssb_pinned") || "[]");
+let drillCount = parseInt(localStorage.getItem("ssb_drills") || "0", 10), showPinnedOnly = false;
+let selectedTopic = "", timerInterval = null, secondsLeft = 180, speechStartTime = null, recognition = null;
 let ppdtTimer = null, psychTimer = null, psychMode = "wat", psychIdx = 0, psychSec = 15, oirIdx = 0;
 
-function newPPDTScene() {
-  document.getElementById("ppdtSceneBox").textContent = PPDT_SCENES[Math.floor(Math.random() * PPDT_SCENES.length)];
+function updateTelemetry() {
+  const now = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false });
+  document.getElementById("istClock").textContent = "IST " + now;
+  document.getElementById("drillStats").textContent = `DRILLS: ${drillCount} | PINNED: ${pinnedSignals.length}`;
+  document.getElementById("pinFilterBtn").textContent = `📌 PINNED (${pinnedSignals.length})`;
 }
-function stopPPDT() { clearInterval(ppdtTimer); }
-function runPPDTStage(sec, label) {
-  stopPPDT();
-  let rem = sec;
-  document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
-  ppdtTimer = setInterval(() => {
-    rem--;
-    document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
-    if (rem <= 0) { beep(); stopPPDT(); }
-  }, 1000);
+setInterval(updateTelemetry, 1000);
+
+function switchStage(stageId, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".stage-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + stageId).classList.add("active");
+  btn.classList.add("active");
 }
-function startPPDTNarration() {
-  runPPDTStage(60, "1m LIVE NARRATION");
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRec) {
-    const rec = new SpeechRec();
-    rec.lang = "en-IN";
-    rec.onresult = (e) => {
-      document.getElementById("stage1Output").textContent = "NARRATION TRANSCRIPT:\n" + e.results[0][0].transcript;
-    };
-    try { rec.start(); } catch (e) {}
-  }
-}
-function nextOIR() {
-  const item = OIR_BANK[oirIdx % OIR_BANK.length];
-  oirIdx++;
-  document.getElementById("oirBox").innerHTML = `<b>${item.q}</b><br><br>` +
-    item.opts.map(o => `<button class="btn" style="margin:3px;" onclick="document.getElementById('stage1Output').textContent='ANSWER: ${item.ans}'">${o}</button>`).join("");
-}
-
-function stopPsych() { clearInterval(psychTimer); }
-function startWAT() {
-  stopPsych(); psychMode = "wat"; psychIdx = 0;
-  document.getElementById("psychLog").value = "";
-  nextPsychStep();
-}
-function startSRT() {
-  stopPsych(); psychMode = "srt"; psychIdx = 0;
-  document.getElementById("psychLog").value = "";
-  nextPsychStep();
-}
-function nextPsychStep() {
-  clearInterval(psychTimer);
-  const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
-  if (psychIdx >= bank.length) {
-    document.getElementById("psychPrompt").textContent = "DRILL COMPLETE — CLICK GEMINI OLQ AUDIT";
-    beep(); return;
-  }
-  psychSec = psychMode === "wat" ? 15 : 30;
-  document.getElementById("psychPrompt").textContent = bank[psychIdx];
-  document.getElementById("psychResponse").value = "";
-  document.getElementById("psychResponse").focus();
-  document.getElementById("psychTimer").textContent = formatTime(psychSec);
-  psychTimer = setInterval(() => {
-    psychSec--;
-    document.getElementById("psychTimer").textContent = formatTime(psychSec);
-    if (psychSec <= 0) { beep(); submitPsychItem(); }
-  }, 1000);
-}
-function submitPsychItem() {
-  const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
-  if (psychIdx >= bank.length) return;
-  const resp = document.getElementById("psychResponse").value.trim() || "[TIMED OUT]";
-  document.getElementById("psychLog").value += `${bank[psychIdx]} -> ${resp}\n`;
-  psychIdx++;
-  nextPsychStep();
-}
-async function evalPhase2(mode, topic, transcript, outId) {
-  const out = document.getElementById(outId);
-  out.textContent = "Evaluating via Gemini SSB Assessor...";
-  const res = await fetch("/api/ssb_ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode, topic, transcript })
-  });
-  const data = await res.json();
-  out.textContent = data.result || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); 
-const GK_VAULT = {
-  afspa: `ARMED FORCES (SPECIAL POWERS) ACT (AFSPA), 1958
-• ORIGIN & PURPOSE: Promulgated by President Dr. Rajendra Prasad on 22 May 1958 as an ordinance and later enacted as law to tackle the Naga insurgency in Assam and Manipur. Invoked in areas officially notified as "Disturbed Areas" where civil administration requires military aid to maintain public order and territorial integrity.
-• KEY POWERS GRANTED:
-  1. Shoot to kill / use force (after due warning) against anyone contravening law or carrying weapons/explosives.
-  2. Destroy any shelter, hideout, or fortified position used by insurgents.
-  3. Enter, search premises, and arrest any person without a warrant based on "reasonable suspicion."
-  4. Legal immunity: No prosecution or legal suit against security personnel without prior sanction from the Central Government.
-• TIMELINE & REVIEWS: Extended to Punjab & Chandigarh (1983–1997) and J&K (1990). Repealed in Tripura (2015) and Meghalaya (2018), and progressively reduced across Assam, Nagaland, and Manipur as security improved. Following the 2004 Thangjam Manorama case, the Jeevan Reddy Commission (2005) recommended repealing AFSPA while incorporating essential operational protections into the UAPA.
-• SSB BALANCED VIEW: Operational necessity in active cross-border/insurgency theatres vs strict adherence to human rights, Rule of Engagement (RoE), and phased withdrawal as normalcy returns.`,
-
-  ucc: `UNIFORM CIVIL CODE (UCC) — ARTICLE 44
-• DEFINITION: One uniform secular law governing personal matters—marriage, divorce, inheritance, adoption, and succession—for all citizens regardless of religion. Currently, personal laws are religion-specific (Hindu Succession Act 1956, Muslim Personal Law, Indian Succession Act 1925). Goa already practices a common code under the Portuguese Civil Code of 1867, and Uttarakhand enacted its UCC in 2024.
-• ARGUMENTS IN FAVOUR:
-  1. Constitutional Mandate: Article 44 (DPSP) directs the State to endeavour to secure a UCC across India.
-  2. Gender Justice: Eliminates discriminatory practices in inheritance, polygamy, and maintenance across personal laws.
-  3. National Integration & Legal Simplification: Promotes common citizenship and replaces fragmented, ambiguous litigation.
-• ARGUMENTS AGAINST:
-  1. Religious Freedom (Article 25): Minorities and tribal communities (Protected under 6th Schedule) fear erosion of cultural and religious identity.
-  2. Cooperative Federalism: Personal laws fall under the Concurrent List; unilateral imposition without consensus risks social friction.
-• WAY FORWARD: Wide stakeholder consultation with religious/tribal leaders, codification of existing personal laws to remove gender bias first, and a gradual piecemeal approach.`,
-
-  g20: `G20 & INDIA'S 18TH NEW DELHI SUMMIT
-• STRUCTURE & SCALE: Formed in 1999 after the Asian Financial Crisis; elevated to Leaders' Summit in 2008. Comprises 19 countries + European Union + African Union (inducted as a permanent member during India's 2023 Presidency). Represents ~80% of Global GDP, 2/3 of world population, and 3/4 of global trade.
-• INDIA'S PRESIDENCY THEME & AGENDA: "Vasudhaiva Kutumbakam" (One Earth, One Family, One Future) — championing the Global South, Digital Public Infrastructure (DPI), LiFE (Lifestyle for Environment), Green Finance, and Multilateral Development Bank (MDB) reform.
-• KEY OUTCOMES:
-  1. Unanimous New Delhi Leaders' Declaration despite Russia-Ukraine geopolitical polarization.
-  2. Permanent membership for the 55-nation African Union (AU).
-  3. Launch of the Global Biofuel Alliance (GBA).
-  4. India-Middle East-Europe Economic Corridor (IMEC) linking India, UAE, Saudi Arabia, Jordan, Israel, and Europe.`,
-
-  sco: `SHANGHAI COOPERATION ORGANISATION (SCO)
-• EVOLUTION & MEMBERSHIP: Founded in 2001 by China, Russia, Kazakhstan, Kyrgyzstan, Tajikistan, and Uzbekistan. Expanded to 10 members: India & Pakistan (2017), Iran (2023), and Belarus (2024)—covering ~40% of the world's population.
-• CORE FOCUS: Regional security, counter-terrorism (RATS - Regional Anti-Terrorist Structure in Tashkent), border stability, and Eurasian trade/connectivity.
-• INDIA'S STRATEGIC BALANCING: India acts as a bridge and independent pole—engaging Central Asia and countering terrorism through SCO while refusing to endorse China's BRI and maintaining strong ties with the US and QUAD.`,
-
-  isro: `CHANDRAYAAN-3 & CHANDRAYAAN-4 MISSION ARCHITECTURE
-• CHANDRAYAAN-3 ACHIEVEMENTS: Launched via LVM-3, executed orbit-raising Earth loops before lunar insertion, and achieved humanity's first soft landing near the Moon's South Pole (touchdown at ~2 m/s using 4 throttleable thrusters). Vikram lander & Pragyan rover operated for 1 lunar day (14 Earth days) conducting thermal conductivity and elemental soil analysis.
-• CHANDRAYAAN-4 SALIENT FEATURES:
-  1. Objective: Demonstrate lunar sample collection, surface ascent, lunar orbit docking/undocking, and safe Earth re-entry.
-  2. Dual-Stack Architecture: Uses 2 upgraded LVM-3 rockets carrying separate spacecraft stacks that dock in lunar orbit before returning samples to Earth—a critical stepping stone toward India's Bharatiya Antariksh Station and crewed lunar landing by 2040.`,
-
-  mideast: `GD BRIEF: MAIN FALLOUT OF MIDDLE EAST TURMOIL ON INDIA
-• LEAD 1 — ENERGY INSECURITY & WAR PREMIUMS:
-  - 40–50% of India's crude oil and ~85% of LPG pass through the Strait of Hormuz.
-  - Brent crude surges ($80 -> $110/bbl) widen India's Current Account Deficit (CAD), weaken the Rupee, and fuel domestic inflation.
-• LEAD 2 — DIASPORA SAFETY & REMITTANCE SHOCK:
-  - Over 9 million Indian expatriates live and work in the Gulf region.
-  - The Gulf accounts for ~38% of India's record $135 billion annual remittances—vital to state economies like Kerala, UP, and Bihar.
-• LEAD 3 — SUPPLY CHAIN & AGRICULTURAL SHOCKS:
-  - India imports ~40% of its urea and NPK fertilisers from West Asia; disruption raises food inflation and subsidy bills.
-  - Choked Red Sea/Gulf shipping routes strand Basmati rice exports and spike marine insurance and freight costs.`,
-
-  pax: `GD BRIEF: INDIA & "PAX SILICA" SEMICONDUCTOR INITIATIVE
-• EXTERNAL & GEOPOLITICAL CHALLENGES:
-  1. Alignment Gap: Pax Silica members (US, Japan, South Korea, Netherlands) are formal US treaty allies; India is the first non-ally developing partner, creating pressure over export controls and China policy.
-  2. Strategic Autonomy vs Tech Access: Gaining extreme-ultraviolet (EUV) lithography and IP requires deep trust while India avoids military bloc entanglement.
-  3. China Dependency: Indian electronics assembly still relies on Chinese components; strict technical visa rules slow fab setup.
-• INTERNAL CHALLENGES & INDIA'S ADVANTAGE:
-  1. Bottlenecks: Need 10 million litres/day of ultra-pure water per fab, 24/7 power, faster Centre-State clearances, and closing a projected 2.5–3 lakh skilled semiconductor talent gap.
-  2. India's Edge: India Semiconductor Mission (ISM 2.0) offers up to 50% direct capex subsidy; DLI backs 24+ chip design startups (e.g., DHRUV64), alongside Micron & Tata plants.`,
-
-  women: `GD BRIEF: INTEGRATION OF WOMEN IN DIRECT COMBAT UNITS
-• LEAD 1 — PHYSICAL & PHYSIOLOGICAL DEMANDS:
-  - Stress fracture incidence in Indian female cadets is ~15.8% vs 6.9% in males due to bone density/muscle mass differences and equipment designed for male proportions.
-  - High-altitude hypoxia and remote field menstrual/reproductive health require specialized conditioning and gear redesign.
-• LEAD 2 — SOCIETAL & CULTURAL MINDSETS:
-  - "Protector vs Combatant" paradox, rural troop acceptance of female command, and unit cohesion concerns require gradual cultural adaptation and gender-neutral merit standards.
-• LEAD 3 — LOGISTICS & INFRASTRUCTURE:
-  - Forward bunkers, tanks, and warships have severe space constraints for segregated living quarters, field sanitation, and family/maternity support ecosystems.`,
-
-  strat: `GD BRIEF: RELEVANCE OF INDIA'S STRATEGIC AUTONOMY ("VISHWA BANDHU")
-• IN FAVOUR (PRINCIPLED MULTIALIGNMENT):
-  - Protects core national interests: discounted Russian crude & defence spares alongside US/Israeli high-tech partnerships and QUAD maritime security.
-  - Positions India as a credible mediator and voice of the Global South while safeguarding 9 million Gulf diaspora and Chabahar connectivity.
-• CHALLENGES & FRICTION:
-  - Western tariffs/sanction threats over Russian trade ($68.7B bilateral trade in FY25) and perceived "credibility gap" among QUAD partners.
-  - Counter-strategy: Diversifying via FTAs with UK/EU and indigenizing defence under Atmanirbhar Bharat.`
-};
-
-
-Object.assign(GK_VAULT, {
-  us: `GD BRIEF: INDIA-US RELATIONS & STRATEGIC TRAPS
-• 1. SECONDARY SANCTIONS TRAP: US financial leverage (CAATSA & tariff threats over Russian/Iranian energy) tests India's independent foreign policy.
-• 2. JUNIOR PARTNER EXPECTATIONS: Washington views India primarily as a China counterweight in the Indo-Pacific, yet US support on India's immediate continental threats (Pakistan/border) is often conditional.
-• 3. TECH TRANSFER & EQUIPMENT LOCK-IN: Initiatives like iCET promise jet engines (GE F414) and Predator drones, but Congressional hurdles and spare-parts dependency risk eroding Indian autonomy if policy diverges.`,
-
-  economy: `GD BRIEF: BOTTLENECKS TO BECOMING A MAJOR ECONOMIC POWER
-• 1. GEOPOLITICAL & ENERGY VULNERABILITY: Importing 80%+ of crude oil exposes India to global supply shocks; dependence on foreign cloud/AI stacks risks tech sovereignty.
-• 2. MANUFACTURING & INFRASTRUCTURE GAPS: Manufacturing share has hovered near ~17% of GDP; high logistics costs, land/compliance hurdles, and a "missing middle" (95% MSMEs lacking scale) limit global value chain capture.
-• 3. SKILLS & HUMAN CAPITAL: Only ~4.9% of youth have formal vocational credentials; low female labour force participation (~24%) and high out-of-pocket healthcare costs threaten the demographic dividend.`,
-
-  corruption: `GD BRIEF: ROOT CAUSES OF CORRUPTION IN INDIA
-• 1. POLITICAL FUNDING & ELECTORAL COSTS: High campaign expenditures, opaque political funding mechanisms, and slow criminal-politician disqualification fuel quid-pro-quo nexuses.
-• 2. LEGAL & INSTITUTIONAL DELAYS: Over 50 million pending court cases, a low judge-to-population ratio (~21 per million vs Law Commission's 50), prior-sanction delays, and weak whistleblower protection reduce deterrence.
-• 3. PUBLIC MINDSET ("JUGAAD" & "CHALTA HAI"): Tolerance of speed-money to bypass red tape and weak citizen utilization of RTI/digital grievance portals normalize petty corruption.`,
-
-  urban: `GD BRIEF: URBANISATION IN INDIA — MAJOR OBSTACLES
-• 1. TRANSPORT & CONGESTION: Overburdened State Transport Undertakings (STUs), weak last-mile metro connectivity, private vehicle boom, and lack of Common Utility Ducts (repeated road digging).
-• 2. HOUSING & SLUM PROLIFERATION: Acute shortage of LIG/EWS affordable housing pushes migrants into informal settlements; excessive concretisation creates Urban Heat Islands and monsoon flooding.
-• 3. SOLID WASTE & AIR QUALITY: Poor source segregation, overflowing landfills, and vehicular/construction PM2.5 degrade urban health.`,
-
-  youth: `GD BRIEF: MAIN CHALLENGES FOR YOUTH TODAY
-• 1. EMPLOYABILITY & SKILL GAP: Theory-heavy curricula disconnected from industry needs (AI, green jobs) and over-fixation on government exam queues.
-• 2. MENTAL HEALTH & COMPETITION: Intense academic pressure, peer comparison, urban cost of living, and hustle burnout.
-• 3. DIGITAL ADDICTION: Excessive social media/screen time reducing attention spans, physical fitness, and face-to-face communication skills.`,
-
-  multi: `EVOLUTION OF INDIAN MULTILATERALISM
-• PHASE 1 (1947–50s): Idealistic commitment to the UN.
-• PHASE 2 (Cold War): Non-Aligned Movement (NAM) — gave diplomatic space between US & USSR, though limited during the 1962 conflict.
-• PHASE 3 (Post-Cold War): Reforming plurilaterals—balancing BRICS (resisting Chinese hegemony) with QUAD (Indo-Pacific tech & maritime security).
-• PHASE 4 (Issue-Based Minilaterals): Leading global public goods via International Solar Alliance (ISA), Coalition for Disaster Resilient Infrastructure (CDRI), and Voice of the Global South.`,
-
-  afghan: `AFGHANISTAN & WESTERN SELECTIVE NARRATIVES
-• CORE INSIGHT: Following the Taliban takeover and erasure of women from public life, Western thinktanks and human-rights indices frequently apply double standards—pressuring vibrant democracies like India while remaining muted on authoritarian/fundamentalist regimes when geopolitically convenient.
-• INDIA'S APPROACH: Humanitarian aid (wheat, medicines, Chabahar transit) directly to the Afghan people without legitimizing extremism.`,
-
-  brain: `BRAIN DRAIN VS BRAIN GAIN — COST-BENEFIT PERSPECTIVE
-• ROOT CAUSE: Students and engineers migrate when domestic R&D, pay, or meritocratic ecosystems lag global opportunities.
-• SHIFTING EQUATION: As India's startup and tech ecosystem matures (e.g., declining outward migration from top IIT CS cohorts), India converts "Brain Drain" into "Brain Gain" through global diaspora capital, knowledge transfer, and domestic innovation.`,
-
-  cyber: `CYBER CRIME AWARENESS & HELPLINE 1930
-• KEY THREAT VECTORS: KYC/Electricity bill phishing links, fake instant loan apps, OLX/fake Army-canteen QR scams, sextortion, and matrimonial/online job frauds.
-• GOLDEN RULE & RESPONSE: Never share OTP, CVV, PIN, or install remote-access apps (AnyDesk/TeamViewer). Report financial cyber fraud immediately on National Cyber Helpline **1930** or **cybercrime.gov.in** within the golden hour to freeze fraudulent fund transfers.`
-});
 
 function renderGKCard() {
   const sel = document.getElementById("gkTopicSelect");
@@ -640,22 +480,197 @@ function renderGKCard() {
 
 async function quizFromDoc() {
   const sel = document.getElementById("gkTopicSelect");
-  const title = sel.options[sel.selectedIndex].text;
-  const docText = GK_VAULT[sel.value] || "";
-  const out = document.getElementById("briefOutput");
-  out.textContent = "Generating 3 sharp IO cross-questions & GD opening lines from " + title + "...";
-  const res = await fetch("/api/ssb_ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "io_grill", topic: title, transcript: docText })
-  });
-  const data = await res.json();
-  out.textContent = data.result || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
+  await evalAI("io_grill", sel.options[sel.selectedIndex].text, GK_VAULT[sel.value] || "", "briefOutput");
 }
 
-renderGKCard();
+function setSector(sector, btn) {
+  currentSector = sector; showPinnedOnly = false;
+  document.querySelectorAll(".sector-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  loadFeeds();
+}
+function togglePinnedOnly() { showPinnedOnly = !showPinnedOnly; renderSignals(); }
+function togglePin(title, link) {
+  const idx = pinnedSignals.findIndex(s => s.title === title);
+  if (idx >= 0) pinnedSignals.splice(idx, 1);
+  else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
+  localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
+  updateTelemetry(); renderSignals();
+}
+async function loadFeeds() {
+  const box = document.getElementById("signalsList");
+  box.textContent = "Scanning tactical frequencies...";
+  try {
+    const res = await fetch(`/api/feeds?sector=${currentSector}`);
+    const data = await res.json();
+    allSignals = data.signals || [];
+    renderSignals();
+  } catch (e) { box.textContent = "Offline mode active — use Study Docs Vault below."; }
+}
+function renderSignals() {
+  const box = document.getElementById("signalsList");
+  const q = document.getElementById("signalSearch").value.toLowerCase();
+  const source = showPinnedOnly ? pinnedSignals : allSignals;
+  const filtered = source.filter(s => s.title.toLowerCase().includes(q));
+  if (!filtered.length) { box.textContent = "No matching signals found."; return; }
+  box.innerHTML = filtered.map(s => {
+    const isPinned = pinnedSignals.some(p => p.title === s.title);
+    const safeTitle = s.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    return `<div class="signal-item"><a href="${s.link}" target="_blank">${s.title}</a><div class="signal-meta"><span>${s.sector} • ${s.pubDate.slice(0, 16)}</span><div><button class="btn" onclick="togglePin('${safeTitle}', '${s.link}')">${isPinned ? "✅ PINNED" : "📌 PIN"}</button> <button class="btn btn-amber" onclick="evalAI('signal_angle', '${safeTitle}', '', 'briefOutput')">⚡ SSB ANGLE</button></div></div></div>`;
+  }).join("");
+}
 
+async function generateBrief() {
+  const headlines = allSignals.slice(0, 8).map(s => s.title).join("\n");
+  await evalAI("prep_outline", `${currentSector.toUpperCase()} Current Affairs Brief`, headlines, "briefOutput");
+}
+
+async function evalAI(mode, topic, transcript, outId, wpm = 0) {
+  const out = document.getElementById(outId);
+  out.textContent = "Synthesizing tactical SSB response via Gemini...";
+  try {
+    const res = await fetch("/api/ssb_ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, topic, transcript, wpm })
+    });
+    if (!res.ok) { out.textContent = `Server returned HTTP ${res.status}. Check GEMINI_API_KEY or restart python3 app.py.`; return; }
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "No response.";
+    drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry(); drawOLQRadar();
+  } catch (e) { out.textContent = "Network error reaching /api/ssb_ai: " + e.message; }
+}
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); osc.frequency.value = 880; osc.connect(ctx.destination);
+    osc.start(); setTimeout(() => osc.stop(), 220);
+  } catch (e) {}
+}
+function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
+
+function drawCard() {
+  const deck = SSB_DECKS[document.getElementById("deckSelect").value];
+  const card = deck[Math.floor(Math.random() * deck.length)];
+  const levels = ["LEVEL 1 // HIGH STRATEGY", "LEVEL 2 // NATIONAL & POLICY", "LEVEL 3 // SOCIO-ECONOMIC", "LEVEL 4 // PERSONAL / EVERYDAY"];
+  const grid = document.getElementById("cardOptions");
+  grid.innerHTML = card.map((t, i) => `<button class="topic-opt" onclick="selectTopic('${t.replace(/'/g, "\\'")}', this)"><span class="topic-lvl">${levels[i]}</span>${t}</button>`).join("");
+  selectTopic(card[0], grid.firstElementChild);
+}
+function selectTopic(topic, el) {
+  selectedTopic = topic; document.getElementById("selectedTopicLabel").textContent = topic;
+  document.querySelectorAll(".topic-opt").forEach(b => b.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+}
+function stopAllTimers() { clearInterval(timerInterval); if (recognition) { try { recognition.stop(); } catch (e) {} } document.getElementById("timerModeLabel").textContent = "STOPPED"; }
+function startPrepPhase() {
+  stopAllTimers(); secondsLeft = 180; document.getElementById("timerModeLabel").textContent = "3-MIN PREP";
+  document.getElementById("lectTimer").style.color = "var(--amber)"; document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
+  timerInterval = setInterval(() => { secondsLeft--; document.getElementById("lectTimer").textContent = formatTime(secondsLeft); if (secondsLeft <= 0) { beep(); startSpeechPhase(); } }, 1000);
+}
+function startSpeechPhase() {
+  stopAllTimers(); secondsLeft = 180; speechStartTime = Date.now(); document.getElementById("timerModeLabel").textContent = "LIVE SPEECH";
+  document.getElementById("lectTimer").style.color = "var(--green)"; document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    recognition = new SpeechRec(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = "en-IN";
+    const box = document.getElementById("speechTranscript"); let finalTxt = box.value ? box.value + " " : "";
+    recognition.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) finalTxt += e.results[i].transcript + " "; else interim += e.results[i].transcript; }
+      box.value = finalTxt + interim; updateSpeechMetrics();
+    };
+    try { recognition.start(); } catch (e) {}
+  }
+  timerInterval = setInterval(() => { secondsLeft--; document.getElementById("lectTimer").textContent = formatTime(secondsLeft); updateSpeechMetrics(); if (secondsLeft === 30) beep(); if (secondsLeft <= 0) { beep(); stopAllTimers(); } }, 1000);
+}
+function updateSpeechMetrics() {
+  const txt = document.getElementById("speechTranscript").value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const elapsedMin = speechStartTime ? Math.max((Date.now() - speechStartTime) / 60000, 0.25) : 1;
+  document.getElementById("wpmLabel").textContent = `${Math.round(words / elapsedMin)} WPM`;
+  document.getElementById("fillerLabel").textContent = (txt.match(/\b(um|uh|like|basically|actually)\b/gi) || []).length;
+}
+async function runLecturetteAI(mode) {
+  const transcript = document.getElementById("speechTranscript").value.trim();
+  if ((mode === "gto_eval" || mode === "io_grill") && !transcript) { document.getElementById("gtoOutput").textContent = "Record or paste your Lecturette speech first!"; return; }
+  await evalAI(mode, selectedTopic, transcript, "gtoOutput", parseInt(document.getElementById("wpmLabel").textContent, 10) || 120);
+}
+function newPPDTScene() { document.getElementById("ppdtSceneBox").textContent = PPDT_SCENES[Math.floor(Math.random() * PPDT_SCENES.length)]; }
+function stopPPDT() { clearInterval(ppdtTimer); }
+function runPPDTStage(sec, label) {
+  stopPPDT(); let rem = sec; document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
+  ppdtTimer = setInterval(() => { rem--; document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label; if (rem <= 0) { beep(); stopPPDT(); } }, 1000);
+}
+function startPPDTNarration() {
+  runPPDTStage(60, "1m NARRATION");
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) { const rec = new SpeechRec(); rec.lang = "en-IN"; rec.onresult = (e) => { document.getElementById("stage1Output").textContent = "NARRATION:\n" + e.results[0][0].transcript; }; try { rec.start(); } catch (e) {} }
+}
+function nextOIR() {
+  const item = OIR_BANK[oirIdx++ % OIR_BANK.length];
+  document.getElementById("oirBox").innerHTML = `<b>${item.q}</b><br><br>` + item.opts.map(o => `<button class="btn" style="margin:3px;" onclick="document.getElementById('stage1Output').textContent='ANSWER: ${item.ans}'">${o}</button>`).join("");
+}
+
+function stopPsych() { clearInterval(psychTimer); }
+function startWAT() { stopPsych(); psychMode = "wat"; psychIdx = 0; document.getElementById("psychLog").value = ""; nextPsychStep(); }
+function startSRT() { stopPsych(); psychMode = "srt"; psychIdx = 0; document.getElementById("psychLog").value = ""; nextPsychStep(); }
+function nextPsychStep() {
+  clearInterval(psychTimer); const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
+  if (psychIdx >= bank.length) { document.getElementById("psychPrompt").textContent = "DRILL COMPLETE — CLICK GEMINI OLQ AUDIT"; beep(); return; }
+  psychSec = psychMode === "wat" ? 15 : 30; document.getElementById("psychPrompt").textContent = bank[psychIdx];
+  document.getElementById("psychResponse").value = ""; document.getElementById("psychResponse").focus();
+  document.getElementById("psychTimer").textContent = formatTime(psychSec);
+  psychTimer = setInterval(() => { psychSec--; document.getElementById("psychTimer").textContent = formatTime(psychSec); if (psychSec <= 0) { beep(); submitPsychItem(); } }, 1000);
+}
+function submitPsychItem() {
+  const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK; if (psychIdx >= bank.length) return;
+  const resp = document.getElementById("psychResponse").value.trim() || "[TIMED OUT]";
+  document.getElementById("psychLog").value += `${bank[psychIdx]} -> ${resp}\n`; psychIdx++; nextPsychStep();
+}
+function gradePsychBatch() { const log = document.getElementById("psychLog").value.trim(); if (log) evalAI(psychMode === "wat" ? "wat_eval" : "srt_eval", psychMode.toUpperCase(), log, "psychOutput"); }
+function saveSDT() { localStorage.setItem("ssb_sdt", document.getElementById("sdtVault").value); document.getElementById("psychOutput").textContent = "✅ SDT saved locally!"; }
+
+function savePIQ() { localStorage.setItem("ssb_piq", document.getElementById("piqForm").value); document.getElementById("ioOutput").textContent = "✅ PIQ saved locally!"; drawOLQRadar(); }
+async function startIOInterview() {
+  const piq = document.getElementById("piqForm").value.trim();
+  if (!piq) { document.getElementById("ioOutput").textContent = "Fill and save your PIQ details on the left first!"; return; }
+  const pins = pinnedSignals.map(p => p.title).join("; ") || "Current Defense & Geopolitics";
+  await evalAI("io_interview", pins, "PIQ:\n" + piq + "\nSDT:\n" + (localStorage.getItem("ssb_sdt") || ""), "ioOutput");
+}
+async function sparGDFromGK() {
+  const sel = document.getElementById("gkTopicSelect");
+  await evalAI("gd_spar", sel.options[sel.selectedIndex].text, GK_VAULT[sel.value] || "", "ioOutput");
+}
+function drawOLQRadar() {
+  const c = document.getElementById("olqCanvas"); if (!c) return;
+  const ctx = c.getContext("2d"), cx = 160, cy = 115, r = 80;
+  ctx.clearRect(0, 0, 320, 230); ctx.strokeStyle = "#1e3342";
+  [0.33, 0.66, 1].forEach(s => { ctx.beginPath(); ctx.arc(cx, cy, r * s, 0, Math.PI * 2); ctx.stroke(); });
+  const labels = ["PLANNING", "SOCIAL ADJ", "EFFECTIVENESS", "DYNAMIC"];
+  const base = Math.min(0.45 + drillCount * 0.06, 0.95);
+  const vals = [base, Math.min(base + 0.05, 0.96), Math.max(base - 0.04, 0.4), Math.min(base + 0.08, 0.98)];
+  ctx.fillStyle = "rgba(0, 240, 255, 0.22)"; ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2; ctx.beginPath();
+  vals.forEach((v, i) => { const ang = (Math.PI / 2) * i - Math.PI / 2; const x = cx + Math.cos(ang) * r * v; const y = cy + Math.sin(ang) * r * v; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#00ff88"; ctx.font = "11px monospace"; ctx.textAlign = "center";
+  labels.forEach((lbl, i) => { const ang = (Math.PI / 2) * i - Math.PI / 2; ctx.fillText(lbl, cx + Math.cos(ang) * (r + 18), cy + Math.sin(ang) * (r + 14)); });
+}
+function speakText(elemId) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(document.getElementById(elemId).textContent); u.rate = 1.02; window.speechSynthesis.speak(u);
+}
+
+document.getElementById("speechTranscript").addEventListener("input", updateSpeechMetrics);
+document.getElementById("sdtVault").value = localStorage.getItem("ssb_sdt") || "";
+document.getElementById("piqForm").value = localStorage.getItem("ssb_piq") || "";
+updateTelemetry();
+renderGKCard();
+loadFeeds();
+drawCard();
+newPPDTScene();
+drawOLQRadar();
 </script>
 </body>
 </html>
