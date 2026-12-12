@@ -786,6 +786,24 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
       <a class="btn" href="https://yashraj5285.github.io" target="_blank">← PORTFOLIO</a>
     </div>
+
+<div id="ssbCountdownBar" style="margin:10px 0 14px;padding:10px 14px;border:1px solid rgba(251,191,36,0.45);border-radius:8px;background:rgba(11,21,16,0.92);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <b style="color:#fbbf24;font-size:.82rem;">🎯 SSB REPORTING TARGET:</b>
+    <input type="text" id="ssbBoardName" placeholder="e.g. 11 SSB Allahabad" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:155px;">
+    <input type="date" id="ssbReportDate" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;">
+    <button type="button" class="btn btn-amber" onclick="saveSsbTarget()">💾 SET</button>
+    <span id="ssbTMinusBadge" style="font-family:monospace;font-weight:700;color:#4ade80;font-size:.85rem;">SET REPORTING DATE</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.76rem;color:#cbd5e1;">
+    <span>TODAY'S QUOTA:</span>
+    <label><input type="checkbox" class="ssb-daily-chk" data-k="ppdt"> 1 PPDT</label>
+    <label><input type="checkbox" class="ssb-daily-chk" data-k="watsrt"> 60 WAT/SRT</label>
+    <label><input type="checkbox" class="ssb-daily-chk" data-k="lect"> 1 Lecturette</label>
+    <label><input type="checkbox" class="ssb-daily-chk" data-k="gpe"> 1 GPE/GD</label>
+    <label><input type="checkbox" class="ssb-daily-chk" data-k="io"> 1 IO Rapid-Fire</label>
+  </div>
+</div>
   </header>
 
   <nav class="stage-nav">
@@ -1080,6 +1098,19 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <button class="btn btn-primary" onclick="startIOInterview()">🎙 TAILORED IO RAPID-FIRE</button>
           <button class="btn btn-amber" onclick="sparGDFromGK()">🗣 SPAR ON SELECTED GD BRIEF</button>
         </div>
+
+<div id="blindIoCard" style="margin-top:12px;padding:12px;border:1px solid rgba(251,191,36,0.45);border-radius:8px;background:#070d0a;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+    <b style="color:#fbbf24;font-size:.82rem;">🎧 BLIND AUDIO RAPID-FIRE IO STRESS MODE (VOICE-ONLY SEQUENCE)</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-amber" onclick="fireBlindIoAudio()">🔊 FIRE 6 QUESTIONS ALOUD</button>
+      <button type="button" class="btn btn-red" onclick="recBlindIoReply()">🎙 REC SPOKEN REPLY</button>
+      <button type="button" class="btn btn-green" onclick="gradeBlindIo()">🧠 AUDIT SEQUENCE &amp; COMPOSURE</button>
+    </div>
+  </div>
+  <textarea id="blindIoReply" rows="3" placeholder="Listen carefully to the 6 rapid-fire questions spoken aloud (text stays hidden until audit!), then speak or type your answers in exact sequence..." style="width:100%;font-size:.8rem;"></textarea>
+  <pre id="blindIoOut" style="white-space:pre-wrap;font-size:.85rem;color:#e2f1e8;background:#0b1510;padding:10px;border-radius:6px;border:1px solid #1e3a2a;margin-top:6px;margin-bottom:0;">Click 🔊 FIRE 6 QUESTIONS ALOUD to experience real IO rapid-fire memory &amp; stress testing.</pre>
+</div>
         <div style="margin-top:14px; text-align:center;">
           <div class="card-title" style="margin-bottom:6px;">🎯 15-OLQ READINESS RADAR</div>
           <canvas id="olqCanvas" width="320" height="230" style="background:var(--bg); border:1px solid var(--border); border-radius:4px;"></canvas>
@@ -2710,5 +2741,65 @@ async function evalCommandTask() {
 }
 </script>
 
+<script>
+// 1. SSB Reporting Countdown & Daily Checklist
+function renderSsbCountdown() {
+  const b = localStorage.getItem("ssb_board_name") || "";
+  const d = localStorage.getItem("ssb_report_date") || "";
+  if (document.getElementById("ssbBoardName")) document.getElementById("ssbBoardName").value = b;
+  if (document.getElementById("ssbReportDate")) document.getElementById("ssbReportDate").value = d;
+  const badge = document.getElementById("ssbTMinusBadge");
+  if (d && badge) {
+    const diff = Math.ceil((new Date(d) - new Date().setHours(0,0,0,0)) / 86400000);
+    badge.textContent = diff >= 0 ? `T-${diff} DAYS ${b ? "TO " + b.toUpperCase() : ""}` : `REPORTED (${b || "SSB"})`;
+  }
+  const today = new Date().toISOString().slice(0,10);
+  document.querySelectorAll(".ssb-daily-chk").forEach(cb => {
+    const key = `ssb_chk_${today}_${cb.dataset.k}`;
+    cb.checked = localStorage.getItem(key) === "1";
+    cb.onchange = () => localStorage.setItem(key, cb.checked ? "1" : "0");
+  });
+}
+function saveSsbTarget() {
+  localStorage.setItem("ssb_board_name", document.getElementById("ssbBoardName").value.trim());
+  localStorage.setItem("ssb_report_date", document.getElementById("ssbReportDate").value);
+  renderSsbCountdown();
+}
+window.addEventListener("load", renderSsbCountdown);
+
+// 2. Blind Audio Rapid-Fire IO Mode
+const ioSequences = [
+  "1. Tell me your 10th and 12th board percentages. 2. Your favorite subject and least favorite subject in college. 3. Two closest friends and why you like them. 4. How you spend your pocket money. 5. Two weaknesses you are currently fixing. 6. Your backup plan if not recommended in this SSB.",
+  "1. Name the Chief of Army Staff, Chief of Naval Staff, and Chief of Air Staff. 2. Distance from your hometown to this SSB center. 3. Three major defence exercises India conducted recently. 4. One decision in life you regret. 5. What your parents dislike most about you. 6. Why should we select you over other candidates here?"
+];
+let activeIoSeq = ioSequences[0];
+function fireBlindIoAudio() {
+  activeIoSeq = ioSequences[Math.floor(Math.random() * ioSequences.length)];
+  document.getElementById("blindIoOut").textContent = "🔊 IO is speaking 6 rapid-fire questions aloud... Listen carefully without taking notes!";
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(activeIoSeq);
+  u.rate = 1.08;
+  window.speechSynthesis.speak(u);
+}
+function recBlindIoReply() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("SpeechRecognition not supported in this browser—type your reply directly!");
+  const r = new SR(); r.lang = "en-IN"; r.continuous = true;
+  const box = document.getElementById("blindIoReply");
+  document.getElementById("blindIoOut").textContent = "🎙 Listening to your rapid-fire answer... Speak clearly!";
+  r.onresult = e => { box.value = Array.from(e.results).map(x => x[0].transcript).join(" "); };
+  r.start();
+  setTimeout(() => { try { r.stop(); } catch(e){} }, 45000);
+}
+async function gradeBlindIo() {
+  const out = document.getElementById("blindIoOut");
+  const ans = document.getElementById("blindIoReply").value.trim();
+  if (!ans) return out.textContent = "⚠️ Speak or enter your answer first!";
+  out.textContent = "⏳ IO is auditing your sequence recall, honesty & composure...";
+  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"blind_io_stress",topic:activeIoSeq,transcript:ans,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const d = await res.json();
+  out.textContent = `QUESTIONS ASKED:\n${activeIoSeq}\n\n--- IO AUDIT ---\n${d.result || d.brief || "Done."}`;
+}
+</script>
 </body>
 </html>

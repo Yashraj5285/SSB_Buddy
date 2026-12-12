@@ -105,7 +105,16 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "gd_sparring_audit":
+            if mode == "blind_io_stress":
+                prompt = (
+                    f"You are a Senior SSB Interviewing Officer grading a candidate's Blind Audio Rapid-Fire response.\n"
+                    f"Questions Fired Aloud:\n{topic}\n\nCandidate's Spoken Reply:\n{transcript}\n\n"
+                    "Grade strictly out of 100:\n"
+                    "1. SEQUENCE RECALL & MEMORY (/35): Did they answer all rapid-fire questions in order without forgetting any?\n"
+                    "2. COMPOSURE & HONESTY UNDER PRESSURE (/35): Any contradiction, hesitation, or over-justification?\n"
+                    "3. OLQ SNAPSHOT & 2 IO FOLLOW-UP TRAPS (/30): Give 2 sharp follow-up grill questions based on their reply."
+                )
+            elif mode == "gd_sparring_audit":
                 prompt = (
                     f"You are an SSB GTO moderating a 10-candidate Group Discussion on: {topic}.\n"
                     f"Simulate 3 realistic co-candidates (Chest No. 4, Chest No. 9, Chest No. 14) arguing different leads, "
