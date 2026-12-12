@@ -44,28 +44,66 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(f.read())
 
     def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
         length = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
         api_key = body.get("apiKey") or os.getenv("GEMINI_API_KEY", "")
-        sector = body.get("sector", "Defense")
-        headlines = body.get("headlines", [])
 
-        self.send_response(200 if api_key else 400)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
+        if parsed.path == "/api/prep":
+            topic = body.get("topic", "General SSB Topic")
+            self.send_response(200 if api_key else 400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            if not api_key:
+                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
+                return
+            prompt = (
+                f"You are an SSB mentor helping a candidate prepare a 3-minute Lecturette on: '{topic}'.\n"
+                f"Give a crisp, easy-to-memorize speaking outline:\n"
+                f"1. **Opening Hook (20 sec)** — 2 strong opening sentences.\n"
+                f"2. **3 Core Key Points (2 min)** — 3 bullet points with facts/examples.\n"
+                f"3. **Conclusion & Way Forward (30 sec)** — 2 impactful closing sentences."
+            )
+        elif parsed.path == "/api/evaluate":
+            topic = body.get("topic", "General Defense Topic")
+            transcript = body.get("transcript", "").strip()
+            duration = body.get("duration", 0)
+            self.send_response(200 if (api_key and transcript) else 400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            if not api_key:
+                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
+                return
+            if not transcript:
+                self.wfile.write(json.dumps({"error": "No speech transcript recorded. Speak into your mic first."}).encode("utf-8"))
+                return
+            prompt = (
+                f"You are an SSB GTO (Group Testing Officer) evaluating a candidate's 3-minute Lecturette.\n"
+                f"Topic: {topic}\nSpeaking Duration: {duration} seconds\nTranscript:\n{transcript}\n\n"
+                f"Give a crisp, constructive SSB assessment with:\n"
+                f"1. **Structure & Content Score (out of 10)**\n"
+                f"2. **Strengths** (what went well)\n"
+                f"3. **Issues Detected** (filler words, abrupt ending, missing intro/conclusion, pacing)\n"
+                f"4. **2 Actionable Fixes** for the next drill."
+            )
+        else:
+            sector = body.get("sector", "Defense")
+            headlines = body.get("headlines", [])
 
-        if not api_key:
-            self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
-            return
-
-        prompt = (
-            f"You are a military intelligence analyst preparing an SSB candidate.\n"
-            f"Analyze these latest headlines under '{sector}':\n" + "\n".join(headlines) +
-            "\n\nProvide a sharp briefing with:\n"
-            "1. **Top 3 Strategic Takeaways** (bullet points)\n"
-            "2. **Impact on India's National Security / Tech Posture** (2 sentences)\n"
-            "3. **1 Potential SSB Lecturette / GD Topic** based on today's news."
-        )
+            self.send_response(200 if api_key else 400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            if not api_key:
+                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
+                return
+            prompt = (
+                f"You are a military intelligence analyst preparing an SSB candidate.\n"
+                f"Analyze these latest headlines under '{sector}':\n" + "\n".join(headlines) +
+                "\n\nProvide a sharp briefing with:\n"
+                "1. **Top 3 Strategic Takeaways** (bullet points)\n"
+                "2. **Impact on India's National Security / Tech Posture** (2 sentences)\n"
+                "3. **1 Potential SSB Lecturette / GD Topic** based on today's news."
+            )
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 
         models_chain = [

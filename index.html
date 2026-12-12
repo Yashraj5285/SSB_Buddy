@@ -164,9 +164,11 @@
       <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">Draw a realistic 4-topic SSB Lecturette card (Level 1 High Strategy to Level 4 Everyday), pick 1 topic, and speak for 3 minutes with live mic transcription &amp; GTO evaluation.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <button class="sec" onclick="drawSSBCard()">🎴 DRAW NEW 4-TOPIC CARD</button>
+        <button class="sec" style="border-color:#06b6d4;color:#06b6d4" onclick="getPrepOutline()">📋 GET KEY POINTS (PREP)</button>
         <button class="primary" onclick="startSelectedDrill()">▶ START 3-MIN SPEECH &amp; RECORD</button>
         <button class="mini-btn" onclick="stopDrill()">⏹ STOP</button>
       </div>
+      <div id="prep-box" style="display:none;margin-bottom:14px;padding:14px;background:rgba(6,182,212,.08);border-left:3px solid #06b6d4;border-radius:8px;font-size:13.5px;line-height:1.65"></div>
       <div id="ssb-card-grid" class="card-choices"></div>
       <div id="drill-topic" style="font-size:14px;color:#f59e0b;margin-bottom:10px;font-weight:700">Selected Topic: None (Draw a card above to pick a topic)</div>
       <div id="mic-status" style="font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:8px">🎤 Mic: Standby</div>
@@ -404,6 +406,26 @@ function switchTab(tab) {
   document.getElementById("tab-drill").classList.toggle("active", tab === "drill");
 }
 
+
+async function getPrepOutline() {
+  if (!currentTopic) drawSSBCard();
+  const prepBox = document.getElementById("prep-box");
+  const apiKey = document.getElementById("apikey").value.trim();
+  prepBox.style.display = "block";
+  prepBox.innerHTML = "<span style='color:#06b6d4;font-family:monospace'>Generating 3-minute SSB speaking outline &amp; key points...</span>";
+  try {
+    const res = await fetch("/api/prep", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({apiKey, topic: currentTopic})
+    });
+    const data = await res.json();
+    prepBox.innerHTML = data.brief ? formatMarkdown(data.brief) : ("<span style='color:#f87171'>Error: " + data.error + "</span>");
+  } catch (e) {
+    prepBox.innerHTML = "<span style='color:#f87171'>Failed: " + e.message + "</span>";
+  }
+}
+
 function drawSSBCard() {
   const card = SSB_CARDS[Math.floor(Math.random() * SSB_CARDS.length)];
   const grid = document.getElementById("ssb-card-grid");
@@ -419,7 +441,7 @@ function drawSSBCard() {
 function selectTopic(btn, topic) {
   document.querySelectorAll(".choice-pill").forEach(b => b.classList.remove("selected"));
   if (btn) btn.classList.add("selected");
-  currentTopic = topic;
+  currentTopic = topic; document.getElementById("prep-box").style.display = "none";
   document.getElementById("drill-topic").innerHTML = "SELECTED TOPIC: <span style='color:#10b981'>" + topic + "</span>";
 }
 
