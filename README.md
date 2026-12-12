@@ -53,7 +53,7 @@ export GEMINI_API_KEY="your_aistudio_api_key"
 python3 app.py
 ```
 
-Open **`http://localhost:8000`** locally or launch the live app at **[josh-updates.vercel.app](https://vercel.app)**.
+Open **`http://localhost:8000`** locally or launch the live app at **[ssb-josh.vercel.app](https://vercel.app)**.
 
 ---
 

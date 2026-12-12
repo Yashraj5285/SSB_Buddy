@@ -707,6 +707,9 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   }
 }
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#070d0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -774,6 +777,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     </div>
     <button class="btn btn-red" onclick="resetHUDConfig()" title="Clear cached keys, notes & layout">↺ RESET HUD</button>
     <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
+
+<button type="button" id="installPwaBtn" class="btn btn-green" onclick="installSsbJoshPwa()" style="display:none;">📲 INSTALL APP</button>
+<button type="button" class="btn" onclick="shareSsbJoshDrill()">🔗 SHARE DRILL</button>
+
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
       <a class="btn" href="https://yashraj5285.github.io" target="_blank">← PORTFOLIO</a>
@@ -2533,6 +2540,42 @@ async function runBoardConference() {
   } catch (err) {
     out.textContent = "❌ Conference error: " + err.message;
   }
+}
+</script>
+
+
+<script>
+let deferredPwaPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const btn = document.getElementById("installPwaBtn");
+  if (btn) btn.style.display = "inline-flex";
+});
+
+async function installSsbJoshPwa() {
+  if (!deferredPwaPrompt) {
+    alert("Tap your browser menu (⋮ or Share) and select 'Add to Home Screen' to install SSBJosh!");
+    return;
+  }
+  deferredPwaPrompt.prompt();
+  await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+}
+
+function shareSsbJoshDrill() {
+  const shareUrl = window.location.origin + window.location.pathname;
+  const msg = `🇮🇳 Train for all 5 Days of SSB (OIR, PPDT, WAT/SRT, Lecturette, GPE, 12-TAT & IO Radar) on SSBJosh: ${shareUrl}`;
+  if (navigator.share) {
+    navigator.share({ title: "SSBJosh — 5-Day SSB Suite", text: msg, url: shareUrl }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(msg);
+    alert("✅ Copied WhatsApp invite & drill link to clipboard!");
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 </script>
 
