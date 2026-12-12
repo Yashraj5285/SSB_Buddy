@@ -1095,7 +1095,33 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 
         <div class="card">
           <div class="card-hdr">
-            <div class="card-title">🎞 FULL 12-SLIDE TAT &amp; GTO FEEDBACK</div>
+            
+<div id="gpeInteractiveStudio" style="margin-top:12px; padding:12px; border:1px solid rgba(74,222,128,0.35); border-radius:8px; background:rgba(7,13,10,0.82);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span style="color:#4ade80; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🗺 INTERACTIVE GPE SAND-TABLE &amp; GTO PLAN GRADER</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-green" onclick="setGpeBrush('#4ade80')">🟢 TEAM ALPHA</button>
+      <button type="button" class="btn btn-amber" onclick="setGpeBrush('#fbbf24')">🟡 TEAM BRAVO</button>
+      <button type="button" class="btn btn-red" onclick="setGpeBrush('#f87171')">🔴 DANGER / ROUTE</button>
+      <button type="button" class="btn" onclick="clearGpeSketch()">🧹 CLEAR SKETCH</button>
+    </div>
+  </div>
+  <div style="font-size:0.73rem; color:#94b8a3; margin-bottom:8px;">
+    Tip: Draw routes &amp; sub-group splits directly on the GPE map above, then write your Priority + Time-Distance-Speed solution below!
+  </div>
+  <textarea id="gpePlanInput" rows="4" placeholder="Write your GPE Individual Solution: 1) Priorities (1 to 4)  2) Sub-group division & vehicles  3) Time-Distance-Speed calculations  4) Final rejoin point & time..." style="width:100%; margin-bottom:8px;"></textarea>
+  <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+    <button type="button" class="btn btn-green" onclick="submitGpePlan()">🎖 GRADE GPE PLAN (GTO AI)</button>
+    <label class="btn btn-amber" style="cursor:pointer; margin:0;">
+      📸 AUDIT GPE NOTEBOOK PHOTO
+      <input type="file" accept="image/*" capture="environment" onchange="runNotebookVisionAudit(this.files, 'gpe_gto_eval', 'GPE WRITTEN PLAN', '#gpeGtoOutput', 'gpeNbStatus')" style="display:none;"/>
+    </label>
+    <span id="gpeNbStatus" style="font-size:0.73rem; color:#94b8a3;"></span>
+  </div>
+  <pre id="gpeGtoOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Draw your tactical routes on the sand-table and click 🎖 GRADE GPE PLAN to verify your Time-Distance-Speed math and priorities.</pre>
+</div>
+
+<div class="card-title">🎞 FULL 12-SLIDE TAT &amp; GTO FEEDBACK</div>
             <button class="btn btn-amber" onclick="startTATMarathon()">▶ START 12-SLIDE TAT</button>
 
 <div id="customTatDeckPanel" style="margin:10px 0; padding:12px; border:1px solid rgba(251,191,36,0.35); border-radius:8px; background:rgba(7,13,10,0.8);">
@@ -2356,6 +2382,113 @@ async function runNotebookVisionAudit(fileList, mode, titleLabel, outputSelector
   outEl.textContent = report.trim();
   statusEl.textContent = `✅ AUDITED ${files.length} ${titleLabel} NOTEBOOK PAGE(S)!`;
 }
+</script>
+
+
+<script>
+let gpeBrushColor = "#4ade80";
+let gpeDrawing = false;
+let gpeOverlay = null;
+let gpeCtx = null;
+
+function initGpeSketchPad() {
+  const baseCanvas = document.querySelector("#sec-gpe canvas, [id*='gpe'] canvas");
+  if (!baseCanvas || document.getElementById("gpeSketchOverlay")) return;
+  const parent = baseCanvas.parentElement;
+  if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+
+  gpeOverlay = document.createElement("canvas");
+  gpeOverlay.id = "gpeSketchOverlay";
+  gpeOverlay.width = baseCanvas.width || baseCanvas.offsetWidth || 600;
+  gpeOverlay.height = baseCanvas.height || baseCanvas.offsetHeight || 300;
+  Object.assign(gpeOverlay.style, {
+    position: "absolute",
+    top: baseCanvas.offsetTop + "px",
+    left: baseCanvas.offsetLeft + "px",
+    width: baseCanvas.offsetWidth + "px",
+    height: baseCanvas.offsetHeight + "px",
+    cursor: "crosshair",
+    touchAction: "none",
+    zIndex: "5"
+  });
+  parent.appendChild(gpeOverlay);
+  gpeCtx = gpeOverlay.getContext("2d");
+  gpeCtx.lineWidth = 3;
+  gpeCtx.lineCap = "round";
+
+  const getPos = (e) => {
+    const rect = gpeOverlay.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (gpeOverlay.width / rect.width),
+      y: (clientY - rect.top) * (gpeOverlay.height / rect.height)
+    };
+  };
+
+  const startDraw = (e) => {
+    gpeDrawing = true;
+    const p = getPos(e);
+    gpeCtx.strokeStyle = gpeBrushColor;
+    gpeCtx.beginPath();
+    gpeCtx.moveTo(p.x, p.y);
+  };
+  const moveDraw = (e) => {
+    if (!gpeDrawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    gpeCtx.lineTo(p.x, p.y);
+    gpeCtx.stroke();
+  };
+  const endDraw = () => { gpeDrawing = false; };
+
+  gpeOverlay.addEventListener("mousedown", startDraw);
+  gpeOverlay.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  gpeOverlay.addEventListener("touchstart", startDraw, { passive: false });
+  gpeOverlay.addEventListener("touchmove", moveDraw, { passive: false });
+  gpeOverlay.addEventListener("touchend", endDraw);
+}
+
+function setGpeBrush(color) {
+  initGpeSketchPad();
+  gpeBrushColor = color;
+}
+
+function clearGpeSketch() {
+  if (gpeCtx && gpeOverlay) gpeCtx.clearRect(0, 0, gpeOverlay.width, gpeOverlay.height);
+}
+
+async function submitGpePlan() {
+  const plan = (document.getElementById("gpePlanInput")?.value || "").trim();
+  const out = document.getElementById("gpeGtoOutput");
+  if (!plan) {
+    out.textContent = "⚠️ Write your GPE Priorities, Time-Distance-Speed math, and Sub-group split first!";
+    return;
+  }
+  const gpeSec = document.querySelector("#sec-gpe, [id*='gpe']");
+  const briefText = (gpeSec?.innerText || "").slice(0, 1200);
+  out.textContent = "⏳ GTO AI is auditing your GPE priorities, distance-speed math, and squad split...";
+
+  try {
+    const res = await fetch("/api/ssb_ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "gpe_gto_eval",
+        topic: briefText,
+        transcript: plan,
+        api_key: localStorage.getItem("ssb_gemini_key") || ""
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "No feedback returned.";
+  } catch (err) {
+    out.textContent = "❌ Error grading GPE plan: " + err.message;
+  }
+}
+
+window.addEventListener("load", () => setTimeout(initGpeSketchPad, 600));
 </script>
 
 </body>

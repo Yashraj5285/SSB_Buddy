@@ -105,7 +105,17 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "notebook_ppdt_audit":
+            if mode == "gpe_gto_eval":
+                prompt = (
+                    f"You are a Senior SSB GTO grading a candidate's Group Planning Exercise (GPE) Individual Written Solution.\n"
+                    f"GPE Model Brief:\n{topic}\n\nCandidate's Tactical Plan:\n{transcript}\n\n"
+                    f"Grade strictly out of 100 across real SSB GPE criteria:\n"
+                    f"1. PRIORITY ORDER (XX/30): Did they neutralize immediate life-threatening/sabotage emergencies on time before secondary tasks?\n"
+                    f"2. TIME-DISTANCE-SPEED MATH (XX/30): Audit exact travel times, vehicle/foot speeds, and arrival deadlines.\n"
+                    f"3. RESOURCE & SUB-GROUP ALLOCATION (XX/25): Smart splitting of squad members, vehicles, and local civil/police help.\n"
+                    f"4. REJOIN PLAN & GTO FIXES (XX/15): Clear rally point/time and 3 sharp tactical improvements."
+                )
+            elif mode == "notebook_ppdt_audit":
                 prompt = (
                     "You are an SSB Psychologist evaluating a Stage-1 PPDT sheet written in a candidate's physical notebook. "
                     "1. Transcribe the PPDT Box (Number of characters, Age, Gender, Mood) and the 4-minute story.\n"
