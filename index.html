@@ -707,8 +707,26 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   }
 }
 </style>
-<script src="https://cloudflare.com"></script>
-<script src="https://cloudflare.com"></script>
+<script src="/jszip.min.js"></script>
+<script src="/pdf.min.js"></script>
+<script>
+function ensureLib(globalName, urls) {
+  if (window[globalName]) return Promise.resolve(window[globalName]);
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    function tryNext() {
+      if (window[globalName]) return resolve(window[globalName]);
+      if (i >= urls.length) return reject(new Error(globalName + " failed to load"));
+      const s = document.createElement("script");
+      s.src = urls[i++];
+      s.onload = () => window[globalName] ? resolve(window[globalName]) : tryNext();
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
+  });
+}
+</script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -2005,7 +2023,8 @@ async function loadCustomTatDeck(fileList) {
   if (pptxFile) {
     statusEl.textContent = "⏳ EXTRACTING SLIDES FROM PPTX...";
     try {
-      const zip = await JSZip.loadAsync(pptxFile);
+      const JSZipLib = await ensureLib("JSZip", ["https://jsdelivr.net", "https://unpkg.com"]);
+      const zip = await JSZipLib.loadAsync(pptxFile);
       const mediaNames = Object.keys(zip.files)
         .filter(n => n.startsWith("ppt/media/") && /\.(png|jpe?g|webp|gif|bmp)$/i.test(n))
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -2026,9 +2045,10 @@ async function loadCustomTatDeck(fileList) {
   } else if (pdfFile) {
     statusEl.textContent = "⏳ RENDERING PDF PAGES INTO TAT SLIDES...";
     try {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+      const pdfLib = await ensureLib("pdfjsLib", ["https://jsdelivr.net"]);
+      pdfLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
       const buf = await pdfFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pdf = await pdfLib.getDocument({ data: buf }).promise;
       const totalPages = Math.min(pdf.numPages, 11);
 
       for (let p = 1; p <= totalPages; p++) {
