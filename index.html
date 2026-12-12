@@ -155,7 +155,14 @@
           <div class="card-title">👁 STAGE-1: PPDT SIMULATOR</div>
           <button class="btn btn-primary" onclick="newPPDTScene()">🖼 NEW SCENE</button>
         </div>
-        <div class="ai-box" id="ppdtSceneBox" style="min-height:70px; margin-bottom:10px; border-color:var(--amber);">Click 🖼 NEW SCENE...</div>
+        <div style="background:#05080a; border:1px solid var(--amber); border-radius:4px; padding:10px; margin-bottom:10px; text-align:center;">
+  <div id="ppdtVisualFrame" style="max-width:460px; margin:0 auto; border-radius:4px; overflow:hidden; background:#1b2228; min-height:210px; display:grid; place-items:center;"></div>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; font-family:var(--font-mono); font-size:0.72rem; color:var(--muted);">
+    <span id="ppdtSceneLabel">SCENE READY</span>
+    <label class="btn" style="cursor:pointer;">📁 UPLOAD OWN PIC<input type="file" accept="image/*" style="display:none;" onchange="loadCustomPPDT(event)" /></label>
+  </div>
+  <div id="ppdtSceneBox" style="display:none;"></div>
+</div>
         <div class="timer-display" id="ppdtTimer">00:30</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <button class="btn btn-amber" onclick="runPPDTStage(30, '30s VIEW')">1. 30s VIEW</button>
@@ -432,11 +439,14 @@ const SSB_DECKS = {
   ]
 };
 const PPDT_SCENES = [
-  "HAZY SCENE 01: Three young adults standing near a flooded village embankment at dusk; one points toward a damaged wooden bridge while carrying a rope.",
-  "HAZY SCENE 02: Inside a dimly lit workshop, two figures examine a smoking electrical control panel while a third person holds a fire extinguisher.",
-  "HAZY SCENE 03: On a steep mountain trail, four trekkers halt beside an injured teammate sitting against a boulder as mist rolls in.",
-  "HAZY SCENE 04: Outside a rural primary school, a young person speaks to a group of villagers holding blueprints and saplings."
+  { desc: "Flood rescue operation with personnel assisting stranded villagers through deep water.", query: "flood rescue India army" },
+  { desc: "Group of young cadets or students seated in a hall having an intense discussion.", query: "NCC cadets discussion India" },
+  { desc: "Medical team and young volunteer attending to a patient inside a rural medical camp.", query: "rural medical camp India doctor" },
+  { desc: "Mountaineers moving together across a steep snow-covered Himalayan ridge.", query: "Himalayan mountaineering expedition" },
+  { desc: "Young leader addressing a gathering of villagers outdoors regarding community development.", query: "village panchayat meeting India" },
+  { desc: "Engineers and technicians inspecting heavy machinery on an industrial construction site.", query: "engineers inspecting construction site" }
 ];
+
 const OIR_BANK = [
   { q: "SERIES: 3, 8, 18, 38, 78, ?", opts: ["148", "158", "156", "160"], ans: "158 (x2 + 2 pattern)" },
   { q: "CODING: If ARMY is coded as BSNZ, how is NAVY coded?", opts: ["OBWZ", "OBXZ", "MBWX", "OCWZ"], ans: "OBWZ (+1 shift per letter)" },
@@ -596,11 +606,76 @@ async function runLecturetteAI(mode) {
   if ((mode === "gto_eval" || mode === "io_grill") && !transcript) { document.getElementById("gtoOutput").textContent = "Record or paste your Lecturette speech first!"; return; }
   await evalAI(mode, selectedTopic, transcript, "gtoOutput", parseInt(document.getElementById("wpmLabel").textContent, 10) || 120);
 }
-function newPPDTScene() { document.getElementById("ppdtSceneBox").textContent = PPDT_SCENES[Math.floor(Math.random() * PPDT_SCENES.length)]; }
+let lastPPDTIdx = -1;
+function drawBackupPPDT(frame, idx) {
+  const c = document.createElement("canvas");
+  c.width = 460; c.height = 240; c.style.width = "100%"; c.style.display = "block";
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(230, 95, 20, 230, 120, 260);
+  g.addColorStop(0, "#d8dee4"); g.addColorStop(1, "#2b3138");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 460, 240);
+  ctx.filter = "blur(1.4px)";
+  ctx.fillStyle = "#3b424a"; ctx.fillRect(0, 165, 460, 75);
+  const people = [[155, 112], [210, 116], [268, 110], [315, 118]];
+  people.slice(0, 2 + (idx % 3)).forEach(([px, py]) => {
+    ctx.fillStyle = "#161b22";
+    ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(px - 12, py + 12, 24, 54, 6); ctx.fill();
+  });
+  frame.innerHTML = ""; frame.appendChild(c);
+}
+
+async function newPPDTScene() {
+  let idx = Math.floor(Math.random() * PPDT_SCENES.length);
+  if (idx === lastPPDTIdx) idx = (idx + 1) % PPDT_SCENES.length;
+  lastPPDTIdx = idx;
+  const scene = PPDT_SCENES[idx];
+  document.getElementById("ppdtSceneBox").textContent = scene.desc;
+  const frame = document.getElementById("ppdtVisualFrame");
+  frame.style.opacity = "1";
+  frame.innerHTML = `<div style="padding:45px; font-family:var(--font-mono); color:var(--accent);">LOADING HAZY PPDT PHOTO...</div>`;
+  document.getElementById("ppdtSceneLabel").textContent = `REAL PPDT SLIDE #0${idx + 1} (MARK SEX, AGE, MOOD & ACTION)`;
+  try {
+    const api = "https://wikimedia.org" + "/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(scene.query + " filetype:bitmap") + "&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*";
+    const res = await fetch(api);
+    const data = await res.json();
+    const pages = Object.values(data.query?.pages || {});
+    const urls = pages.map(p => p.imageinfo?.[0]?.thumburl).filter(Boolean);
+    if (urls.length) {
+      const pic = urls[Math.floor(Math.random() * urls.length)];
+      frame.innerHTML = `<img src="${pic}" style="width:100%; max-height:250px; object-fit:cover; filter:grayscale(100%) contrast(125%) brightness(90%) blur(0.8px); display:block;" />`;
+      return;
+    }
+  } catch (e) {}
+  drawBackupPPDT(frame, idx);
+}
+function loadCustomPPDT(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const frame = document.getElementById("ppdtVisualFrame");
+    frame.innerHTML = `<img src="${ev.target.result}" style="width:100%; max-height:240px; object-fit:cover; filter:grayscale(100%) contrast(115%) blur(0.6px);" />`;
+    frame.style.opacity = "1";
+    document.getElementById("ppdtSceneBox").textContent = "Custom uploaded PPDT picture: " + file.name;
+    document.getElementById("ppdtSceneLabel").textContent = "CUSTOM SLIDE LOADED";
+  };
+  reader.readAsDataURL(file);
+}
 function stopPPDT() { clearInterval(ppdtTimer); }
 function runPPDTStage(sec, label) {
-  stopPPDT(); let rem = sec; document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
-  ppdtTimer = setInterval(() => { rem--; document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label; if (rem <= 0) { beep(); stopPPDT(); } }, 1000);
+  stopPPDT(); let rem = sec;
+  const frame = document.getElementById("ppdtVisualFrame");
+  if (label === "30s VIEW") frame.style.opacity = "1";
+  if (label === "4m WRITE") frame.innerHTML = `<div style="padding:40px; font-family:var(--font-mono); color:var(--amber);">[SLIDE HIDDEN — WRITE CHARACTER BOX & STORY NOW]</div>`;
+  document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
+  ppdtTimer = setInterval(() => {
+    rem--;
+    document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
+    if (rem <= 0) {
+      beep(); stopPPDT();
+      if (label === "30s VIEW") frame.innerHTML = `<div style="padding:40px; font-family:var(--font-mono); color:var(--amber);">[30s OVER — SLIDE HIDDEN! CLICK 2. 4m WRITE]</div>`;
+    }
+  }, 1000);
 }
 function startPPDTNarration() {
   runPPDTStage(60, "1m NARRATION");
