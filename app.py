@@ -107,7 +107,7 @@ class handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/api/feeds") or self.path.startswith("/api/news"):
             sector = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
             q = RSS_QUERIES.get(sector, RSS_QUERIES["defense"])
-            feed_url = "https://" + "https://google.com" + q + "&hl=en-IN&gl=IN&ceid=IN:en"
+            feed_url = urllib.parse.urlunparse(("https", "https://google.com", "/rss/search", "", f"q={q}&hl=en-IN&gl=IN&ceid=IN:en", ""))
             try:
                 req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=8) as resp:
@@ -120,9 +120,9 @@ class handler(http.server.SimpleHTTPRequestHandler):
                         "pubDate": (item.findtext("pubDate") or "LIVE")[:16],
                         "source": sector.upper()
                     })
-                self._send_json({"items": items})
+                self._send_json({"signals": items, "items": items})
             except Exception:
-                self._send_json({"items": []})
+                self._send_json({"signals": [], "items": []})
             return
         return super().do_GET()
 
