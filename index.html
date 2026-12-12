@@ -117,21 +117,32 @@
     </div>
     <div class="card">
       <div class="card-hdr">
-        <div class="card-title">📚 BUILT-IN SSB STATIC GK &amp; 3-LEAD GD VAULT (OFFLINE READY)</div>
-        <select id="gkTopicSelect" class="btn" onchange="renderGKCard()">
-          <option value="afspa">AFSPA (1958 &amp; Jeevan Reddy Commission)</option>
-          <option value="ucc">Uniform Civil Code (Art 44 vs Art 25)</option>
-          <option value="g20">G20 &amp; India Presidency Outcomes</option>
-          <option value="brics">BRICS in Numbers (42% Pop / 23% GDP)</option>
-          <option value="sco">Shanghai Cooperation Organisation (SCO)</option>
-          <option value="bri">China BRI &amp; $62B CPEC Debt Trap</option>
-          <option value="isro">Chandrayaan-3 &amp; Chandrayaan-4 Dual-Stack</option>
-          <option value="mideast">GD Brief: Middle East Fallout on India</option>
-          <option value="pax">GD Brief: Pax Silica &amp; Semiconductor Chains</option>
-          <option value="women">GD Brief: Women in Direct Combat Units</option>
-        </select>
+        <div class="card-title">📚 OFFLINE SSB STUDY DOCS &amp; 3-LEAD GD BRIEFING VAULT (18 COMPLETE DOCS)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="gkTopicSelect" class="btn" onchange="renderGKCard()">
+            <option value="afspa">DOC 01: AFSPA (1958, Provisions &amp; Jeevan Reddy Commission)</option>
+            <option value="ucc">DOC 02: Uniform Civil Code (Art 44 vs 25, Pros, Cons &amp; Way Forward)</option>
+            <option value="g20">DOC 03: G20 &amp; 18th New Delhi Summit Outcomes</option>
+            <option value="sco">DOC 04: Shanghai Cooperation Organisation (SCO) &amp; India</option>
+            <option value="isro">DOC 05: Chandrayaan-3 &amp; Chandrayaan-4 Mission Architecture</option>
+            <option value="mideast">GD 01: Middle East Turmoil Fallout on India (3 Leads)</option>
+            <option value="pax">GD 02: Pax Silica &amp; Semiconductor Challenges (External &amp; Internal)</option>
+            <option value="women">GD 03: Women in Direct Combat Units (3 Leads)</option>
+            <option value="strat">GD 04: Strategic Autonomy / Non-Alignment Relevance</option>
+            <option value="us">GD 05: India-US Relations &amp; Secondary Sanctions Trap</option>
+            <option value="economy">GD 06: Bottlenecks to Becoming a Major Economic Power</option>
+            <option value="corruption">GD 07: Root Causes of Corruption in India (3 Leads)</option>
+            <option value="urban">GD 08: Urbanisation in India: Major Obstacles</option>
+            <option value="youth">GD 09: Main Challenges for Youth Today</option>
+            <option value="multi">DOC 06: Evolution of Indian Multilateralism</option>
+            <option value="afghan">DOC 07: Afghanistan &amp; Western Selective Narratives</option>
+            <option value="brain">DOC 08: Brain Drain vs Brain Gain (Cost-Benefit Analysis)</option>
+            <option value="cyber">DOC 09: Cyber Crime Awareness &amp; Helpline 1930</option>
+          </select>
+          <button class="btn btn-amber" onclick="quizFromDoc()">⚡ IO QUESTIONS FROM DOC</button>
+        </div>
       </div>
-      <div class="ai-box" id="gkVaultBox" style="min-height:90px;"></div>
+      <div class="ai-box" id="gkVaultBox" style="min-height:190px; max-height:420px; line-height:1.6;"></div>
     </div>
   </section>
 
@@ -496,302 +507,155 @@ async function evalPhase2(mode, topic, transcript, outId) {
   out.textContent = data.result || "No response.";
   drillCount++; localStorage.setItem("ssb_drills", drillCount); 
 const GK_VAULT = {
-  afspa: "AFSPA (1958): Grants special powers in 'Disturbed Areas' (search/arrest without warrant, use of force). Enacted in 1958 for Naga insurgency; Jeevan Reddy Commission (2005) reviewed it. Balance: Operational necessity in counter-insurgency vs human rights accountability.",
-  ucc: "UNIFORM CIVIL CODE (UCC): Article 44 (DPSP) vs Article 25 (Religious Freedom). Goa follows the Portuguese Civil Code of 1867. Way forward: Gender justice, codification of personal laws, and piecemeal consensus-driven reform.",
-  g20: "G20 & INDIA PRESIDENCY: 19 countries + EU + African Union (permanent member added at New Delhi 2023). Represents ~80% Global GDP, 2/3 world population, 3/4 global trade. Key outcomes: Global Biofuel Alliance, IMEC corridor, DPI leadership.",
-  brics: "BRICS IN NUMBERS: Accounts for 42% of world population, 26.6% land area, 23% global GDP, 50% of world economic growth, 17% world trade, and 13.2% voting power.",
-  sco: "SCO (SHANGHAI COOPERATION ORG): Founded 2001 (China, Russia, 4 Central Asian states); India & Pakistan joined 2017, Iran 2023, Belarus 2024 (10 members, ~40% world pop). India balances SCO engagement with QUAD & Strategic Autonomy.",
-  bri: "BRI & CPEC DEBT TRAP: $62B China-Pakistan Economic Corridor (Gwadar to Kashgar). Over 1/3 of Pakistan's $100B+ external debt is owed to China at 4.5-6% interest; Nepal stalled BRI projects after Sri Lanka's crisis. India & Bhutan refused to join.",
-  isro: "CHANDRAYAAN-3 & 4: CY-3 soft-landed near lunar south pole via LVM-3 (14 Earth days = 1 lunar day). CY-4 uses dual-stack upgraded LVM-3 rockets for lunar orbit docking/undocking and sample return to Earth.",
-  mideast: "GD BRIEF — MIDDLE EAST FALLOUT ON INDIA:\n• Lead 1 (Energy): 40-50% of India's crude & 85% LPG pass Strait of Hormuz; Brent spike threatens CAD & inflation.\n• Lead 2 (Diaspora): 9M+ Indians in Gulf; Gulf sends 38% of India's $135B remittances (impacts Kerala, UP, Bihar).\n• Lead 3 (Agri/Trade): 40% urea/NPK fertiliser imports from West Asia; Basmati exports face freight spikes.",
-  pax: "GD BRIEF — PAX SILICA & SEMICONDUCTORS:\n• India is the first non-US ally developing nation in Pax Silica. Balancing Strategic Autonomy vs export-control alignment.\n• ISM 2.0 offers 50% capex subsidy; DLI backs 24+ startups (DHRUV64). Challenges: 2.5-3L talent gap & ultra-pure water needs.",
-  women: "GD BRIEF — WOMEN IN DIRECT COMBAT:\n• Lead 1 (Physiological): Stress fracture incidence 15.8% in female cadets vs 6.9% in males; male-proportioned gear/armor.\n• Lead 2 (Cultural): 'Protector vs Combatant' mindset & rural troop acceptance.\n• Lead 3 (Logistics): Field sanitation, privacy in bunkers/warships, and family support infrastructure."
+  afspa: `ARMED FORCES (SPECIAL POWERS) ACT (AFSPA), 1958
+• ORIGIN & PURPOSE: Promulgated by President Dr. Rajendra Prasad on 22 May 1958 as an ordinance and later enacted as law to tackle the Naga insurgency in Assam and Manipur. Invoked in areas officially notified as "Disturbed Areas" where civil administration requires military aid to maintain public order and territorial integrity.
+• KEY POWERS GRANTED:
+  1. Shoot to kill / use force (after due warning) against anyone contravening law or carrying weapons/explosives.
+  2. Destroy any shelter, hideout, or fortified position used by insurgents.
+  3. Enter, search premises, and arrest any person without a warrant based on "reasonable suspicion."
+  4. Legal immunity: No prosecution or legal suit against security personnel without prior sanction from the Central Government.
+• TIMELINE & REVIEWS: Extended to Punjab & Chandigarh (1983–1997) and J&K (1990). Repealed in Tripura (2015) and Meghalaya (2018), and progressively reduced across Assam, Nagaland, and Manipur as security improved. Following the 2004 Thangjam Manorama case, the Jeevan Reddy Commission (2005) recommended repealing AFSPA while incorporating essential operational protections into the UAPA.
+• SSB BALANCED VIEW: Operational necessity in active cross-border/insurgency theatres vs strict adherence to human rights, Rule of Engagement (RoE), and phased withdrawal as normalcy returns.`,
+
+  ucc: `UNIFORM CIVIL CODE (UCC) — ARTICLE 44
+• DEFINITION: One uniform secular law governing personal matters—marriage, divorce, inheritance, adoption, and succession—for all citizens regardless of religion. Currently, personal laws are religion-specific (Hindu Succession Act 1956, Muslim Personal Law, Indian Succession Act 1925). Goa already practices a common code under the Portuguese Civil Code of 1867, and Uttarakhand enacted its UCC in 2024.
+• ARGUMENTS IN FAVOUR:
+  1. Constitutional Mandate: Article 44 (DPSP) directs the State to endeavour to secure a UCC across India.
+  2. Gender Justice: Eliminates discriminatory practices in inheritance, polygamy, and maintenance across personal laws.
+  3. National Integration & Legal Simplification: Promotes common citizenship and replaces fragmented, ambiguous litigation.
+• ARGUMENTS AGAINST:
+  1. Religious Freedom (Article 25): Minorities and tribal communities (Protected under 6th Schedule) fear erosion of cultural and religious identity.
+  2. Cooperative Federalism: Personal laws fall under the Concurrent List; unilateral imposition without consensus risks social friction.
+• WAY FORWARD: Wide stakeholder consultation with religious/tribal leaders, codification of existing personal laws to remove gender bias first, and a gradual piecemeal approach.`,
+
+  g20: `G20 & INDIA'S 18TH NEW DELHI SUMMIT
+• STRUCTURE & SCALE: Formed in 1999 after the Asian Financial Crisis; elevated to Leaders' Summit in 2008. Comprises 19 countries + European Union + African Union (inducted as a permanent member during India's 2023 Presidency). Represents ~80% of Global GDP, 2/3 of world population, and 3/4 of global trade.
+• INDIA'S PRESIDENCY THEME & AGENDA: "Vasudhaiva Kutumbakam" (One Earth, One Family, One Future) — championing the Global South, Digital Public Infrastructure (DPI), LiFE (Lifestyle for Environment), Green Finance, and Multilateral Development Bank (MDB) reform.
+• KEY OUTCOMES:
+  1. Unanimous New Delhi Leaders' Declaration despite Russia-Ukraine geopolitical polarization.
+  2. Permanent membership for the 55-nation African Union (AU).
+  3. Launch of the Global Biofuel Alliance (GBA).
+  4. India-Middle East-Europe Economic Corridor (IMEC) linking India, UAE, Saudi Arabia, Jordan, Israel, and Europe.`,
+
+  sco: `SHANGHAI COOPERATION ORGANISATION (SCO)
+• EVOLUTION & MEMBERSHIP: Founded in 2001 by China, Russia, Kazakhstan, Kyrgyzstan, Tajikistan, and Uzbekistan. Expanded to 10 members: India & Pakistan (2017), Iran (2023), and Belarus (2024)—covering ~40% of the world's population.
+• CORE FOCUS: Regional security, counter-terrorism (RATS - Regional Anti-Terrorist Structure in Tashkent), border stability, and Eurasian trade/connectivity.
+• INDIA'S STRATEGIC BALANCING: India acts as a bridge and independent pole—engaging Central Asia and countering terrorism through SCO while refusing to endorse China's BRI and maintaining strong ties with the US and QUAD.`,
+
+  isro: `CHANDRAYAAN-3 & CHANDRAYAAN-4 MISSION ARCHITECTURE
+• CHANDRAYAAN-3 ACHIEVEMENTS: Launched via LVM-3, executed orbit-raising Earth loops before lunar insertion, and achieved humanity's first soft landing near the Moon's South Pole (touchdown at ~2 m/s using 4 throttleable thrusters). Vikram lander & Pragyan rover operated for 1 lunar day (14 Earth days) conducting thermal conductivity and elemental soil analysis.
+• CHANDRAYAAN-4 SALIENT FEATURES:
+  1. Objective: Demonstrate lunar sample collection, surface ascent, lunar orbit docking/undocking, and safe Earth re-entry.
+  2. Dual-Stack Architecture: Uses 2 upgraded LVM-3 rockets carrying separate spacecraft stacks that dock in lunar orbit before returning samples to Earth—a critical stepping stone toward India's Bharatiya Antariksh Station and crewed lunar landing by 2040.`,
+
+  mideast: `GD BRIEF: MAIN FALLOUT OF MIDDLE EAST TURMOIL ON INDIA
+• LEAD 1 — ENERGY INSECURITY & WAR PREMIUMS:
+  - 40–50% of India's crude oil and ~85% of LPG pass through the Strait of Hormuz.
+  - Brent crude surges ($80 -> $110/bbl) widen India's Current Account Deficit (CAD), weaken the Rupee, and fuel domestic inflation.
+• LEAD 2 — DIASPORA SAFETY & REMITTANCE SHOCK:
+  - Over 9 million Indian expatriates live and work in the Gulf region.
+  - The Gulf accounts for ~38% of India's record $135 billion annual remittances—vital to state economies like Kerala, UP, and Bihar.
+• LEAD 3 — SUPPLY CHAIN & AGRICULTURAL SHOCKS:
+  - India imports ~40% of its urea and NPK fertilisers from West Asia; disruption raises food inflation and subsidy bills.
+  - Choked Red Sea/Gulf shipping routes strand Basmati rice exports and spike marine insurance and freight costs.`,
+
+  pax: `GD BRIEF: INDIA & "PAX SILICA" SEMICONDUCTOR INITIATIVE
+• EXTERNAL & GEOPOLITICAL CHALLENGES:
+  1. Alignment Gap: Pax Silica members (US, Japan, South Korea, Netherlands) are formal US treaty allies; India is the first non-ally developing partner, creating pressure over export controls and China policy.
+  2. Strategic Autonomy vs Tech Access: Gaining extreme-ultraviolet (EUV) lithography and IP requires deep trust while India avoids military bloc entanglement.
+  3. China Dependency: Indian electronics assembly still relies on Chinese components; strict technical visa rules slow fab setup.
+• INTERNAL CHALLENGES & INDIA'S ADVANTAGE:
+  1. Bottlenecks: Need 10 million litres/day of ultra-pure water per fab, 24/7 power, faster Centre-State clearances, and closing a projected 2.5–3 lakh skilled semiconductor talent gap.
+  2. India's Edge: India Semiconductor Mission (ISM 2.0) offers up to 50% direct capex subsidy; DLI backs 24+ chip design startups (e.g., DHRUV64), alongside Micron & Tata plants.`,
+
+  women: `GD BRIEF: INTEGRATION OF WOMEN IN DIRECT COMBAT UNITS
+• LEAD 1 — PHYSICAL & PHYSIOLOGICAL DEMANDS:
+  - Stress fracture incidence in Indian female cadets is ~15.8% vs 6.9% in males due to bone density/muscle mass differences and equipment designed for male proportions.
+  - High-altitude hypoxia and remote field menstrual/reproductive health require specialized conditioning and gear redesign.
+• LEAD 2 — SOCIETAL & CULTURAL MINDSETS:
+  - "Protector vs Combatant" paradox, rural troop acceptance of female command, and unit cohesion concerns require gradual cultural adaptation and gender-neutral merit standards.
+• LEAD 3 — LOGISTICS & INFRASTRUCTURE:
+  - Forward bunkers, tanks, and warships have severe space constraints for segregated living quarters, field sanitation, and family/maternity support ecosystems.`,
+
+  strat: `GD BRIEF: RELEVANCE OF INDIA'S STRATEGIC AUTONOMY ("VISHWA BANDHU")
+• IN FAVOUR (PRINCIPLED MULTIALIGNMENT):
+  - Protects core national interests: discounted Russian crude & defence spares alongside US/Israeli high-tech partnerships and QUAD maritime security.
+  - Positions India as a credible mediator and voice of the Global South while safeguarding 9 million Gulf diaspora and Chabahar connectivity.
+• CHALLENGES & FRICTION:
+  - Western tariffs/sanction threats over Russian trade ($68.7B bilateral trade in FY25) and perceived "credibility gap" among QUAD partners.
+  - Counter-strategy: Diversifying via FTAs with UK/EU and indigenizing defence under Atmanirbhar Bharat.`
 };
 
+
+Object.assign(GK_VAULT, {
+  us: `GD BRIEF: INDIA-US RELATIONS & STRATEGIC TRAPS
+• 1. SECONDARY SANCTIONS TRAP: US financial leverage (CAATSA & tariff threats over Russian/Iranian energy) tests India's independent foreign policy.
+• 2. JUNIOR PARTNER EXPECTATIONS: Washington views India primarily as a China counterweight in the Indo-Pacific, yet US support on India's immediate continental threats (Pakistan/border) is often conditional.
+• 3. TECH TRANSFER & EQUIPMENT LOCK-IN: Initiatives like iCET promise jet engines (GE F414) and Predator drones, but Congressional hurdles and spare-parts dependency risk eroding Indian autonomy if policy diverges.`,
+
+  economy: `GD BRIEF: BOTTLENECKS TO BECOMING A MAJOR ECONOMIC POWER
+• 1. GEOPOLITICAL & ENERGY VULNERABILITY: Importing 80%+ of crude oil exposes India to global supply shocks; dependence on foreign cloud/AI stacks risks tech sovereignty.
+• 2. MANUFACTURING & INFRASTRUCTURE GAPS: Manufacturing share has hovered near ~17% of GDP; high logistics costs, land/compliance hurdles, and a "missing middle" (95% MSMEs lacking scale) limit global value chain capture.
+• 3. SKILLS & HUMAN CAPITAL: Only ~4.9% of youth have formal vocational credentials; low female labour force participation (~24%) and high out-of-pocket healthcare costs threaten the demographic dividend.`,
+
+  corruption: `GD BRIEF: ROOT CAUSES OF CORRUPTION IN INDIA
+• 1. POLITICAL FUNDING & ELECTORAL COSTS: High campaign expenditures, opaque political funding mechanisms, and slow criminal-politician disqualification fuel quid-pro-quo nexuses.
+• 2. LEGAL & INSTITUTIONAL DELAYS: Over 50 million pending court cases, a low judge-to-population ratio (~21 per million vs Law Commission's 50), prior-sanction delays, and weak whistleblower protection reduce deterrence.
+• 3. PUBLIC MINDSET ("JUGAAD" & "CHALTA HAI"): Tolerance of speed-money to bypass red tape and weak citizen utilization of RTI/digital grievance portals normalize petty corruption.`,
+
+  urban: `GD BRIEF: URBANISATION IN INDIA — MAJOR OBSTACLES
+• 1. TRANSPORT & CONGESTION: Overburdened State Transport Undertakings (STUs), weak last-mile metro connectivity, private vehicle boom, and lack of Common Utility Ducts (repeated road digging).
+• 2. HOUSING & SLUM PROLIFERATION: Acute shortage of LIG/EWS affordable housing pushes migrants into informal settlements; excessive concretisation creates Urban Heat Islands and monsoon flooding.
+• 3. SOLID WASTE & AIR QUALITY: Poor source segregation, overflowing landfills, and vehicular/construction PM2.5 degrade urban health.`,
+
+  youth: `GD BRIEF: MAIN CHALLENGES FOR YOUTH TODAY
+• 1. EMPLOYABILITY & SKILL GAP: Theory-heavy curricula disconnected from industry needs (AI, green jobs) and over-fixation on government exam queues.
+• 2. MENTAL HEALTH & COMPETITION: Intense academic pressure, peer comparison, urban cost of living, and hustle burnout.
+• 3. DIGITAL ADDICTION: Excessive social media/screen time reducing attention spans, physical fitness, and face-to-face communication skills.`,
+
+  multi: `EVOLUTION OF INDIAN MULTILATERALISM
+• PHASE 1 (1947–50s): Idealistic commitment to the UN.
+• PHASE 2 (Cold War): Non-Aligned Movement (NAM) — gave diplomatic space between US & USSR, though limited during the 1962 conflict.
+• PHASE 3 (Post-Cold War): Reforming plurilaterals—balancing BRICS (resisting Chinese hegemony) with QUAD (Indo-Pacific tech & maritime security).
+• PHASE 4 (Issue-Based Minilaterals): Leading global public goods via International Solar Alliance (ISA), Coalition for Disaster Resilient Infrastructure (CDRI), and Voice of the Global South.`,
+
+  afghan: `AFGHANISTAN & WESTERN SELECTIVE NARRATIVES
+• CORE INSIGHT: Following the Taliban takeover and erasure of women from public life, Western thinktanks and human-rights indices frequently apply double standards—pressuring vibrant democracies like India while remaining muted on authoritarian/fundamentalist regimes when geopolitically convenient.
+• INDIA'S APPROACH: Humanitarian aid (wheat, medicines, Chabahar transit) directly to the Afghan people without legitimizing extremism.`,
+
+  brain: `BRAIN DRAIN VS BRAIN GAIN — COST-BENEFIT PERSPECTIVE
+• ROOT CAUSE: Students and engineers migrate when domestic R&D, pay, or meritocratic ecosystems lag global opportunities.
+• SHIFTING EQUATION: As India's startup and tech ecosystem matures (e.g., declining outward migration from top IIT CS cohorts), India converts "Brain Drain" into "Brain Gain" through global diaspora capital, knowledge transfer, and domestic innovation.`,
+
+  cyber: `CYBER CRIME AWARENESS & HELPLINE 1930
+• KEY THREAT VECTORS: KYC/Electricity bill phishing links, fake instant loan apps, OLX/fake Army-canteen QR scams, sextortion, and matrimonial/online job frauds.
+• GOLDEN RULE & RESPONSE: Never share OTP, CVV, PIN, or install remote-access apps (AnyDesk/TeamViewer). Report financial cyber fraud immediately on National Cyber Helpline **1930** or **cybercrime.gov.in** within the golden hour to freeze fraudulent fund transfers.`
+});
+
 function renderGKCard() {
-  const key = document.getElementById("gkTopicSelect").value;
-  document.getElementById("gkVaultBox").textContent = GK_VAULT[key] || "";
+  const sel = document.getElementById("gkTopicSelect");
+  const box = document.getElementById("gkVaultBox");
+  if (sel && box) box.textContent = GK_VAULT[sel.value] || "Select a document above.";
 }
-function savePIQ() {
-  localStorage.setItem("ssb_piq", document.getElementById("piqForm").value);
-  document.getElementById("ioOutput").textContent = "✅ PIQ Dossier saved locally! Click 🎙 GENERATE TAILORED IO RAPID-FIRE.";
-  drawOLQRadar();
-}
-async function startIOInterview() {
-  const piq = document.getElementById("piqForm").value.trim();
-  const sdt = localStorage.getItem("ssb_sdt") || "";
-  const pins = pinnedSignals.map(p => p.title).join("; ") || "Current Defense & Geopolitics";
-  const out = document.getElementById("ioOutput");
-  if (!piq) { out.textContent = "Please fill and save your PIQ details on the left first!"; return; }
-  out.textContent = "Generating personalized SSB Interviewing Officer Rapid-Fire...";
+
+async function quizFromDoc() {
+  const sel = document.getElementById("gkTopicSelect");
+  const title = sel.options[sel.selectedIndex].text;
+  const docText = GK_VAULT[sel.value] || "";
+  const out = document.getElementById("briefOutput");
+  out.textContent = "Generating 3 sharp IO cross-questions & GD opening lines from " + title + "...";
   const res = await fetch("/api/ssb_ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "io_interview", topic: pins, transcript: "PIQ:\n" + piq + "\nSDT:\n" + sdt })
+    body: JSON.stringify({ mode: "io_grill", topic: title, transcript: docText })
   });
   const data = await res.json();
   out.textContent = data.result || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry(); drawOLQRadar();
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
 }
-async function sparGDFromGK() {
-  const key = document.getElementById("gkTopicSelect").value;
-  const brief = GK_VAULT[key] || "";
-  const out = document.getElementById("ioOutput");
-  out.textContent = "Simulating SSB Group Discussion sparring room...";
-  const res = await fetch("/api/ssb_ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "gd_spar", topic: key.toUpperCase(), transcript: brief })
-  });
-  const data = await res.json();
-  out.textContent = data.result || "No response.";
-}
-function drawOLQRadar() {
-  const c = document.getElementById("olqCanvas");
-  if (!c) return;
-  const ctx = c.getContext("2d");
-  const cx = 160, cy = 120, r = 82;
-  ctx.clearRect(0, 0, 320, 240);
-  ctx.strokeStyle = "#1e3342";
-  [0.33, 0.66, 1].forEach(s => { ctx.beginPath(); ctx.arc(cx, cy, r * s, 0, Math.PI * 2); ctx.stroke(); });
-  const labels = ["PLANNING", "SOCIAL ADJ", "EFFECTIVENESS", "DYNAMIC"];
-  const base = Math.min(0.45 + drillCount * 0.06, 0.95);
-  const vals = [base, Math.min(base + 0.05, 0.96), Math.max(base - 0.04, 0.4), Math.min(base + 0.08, 0.98)];
-  ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
-  ctx.strokeStyle = "#00f0ff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  vals.forEach((v, i) => {
-    const ang = (Math.PI / 2) * i - Math.PI / 2;
-    const x = cx + Math.cos(ang) * r * v;
-    const y = cy + Math.sin(ang) * r * v;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#00ff88"; ctx.font = "11px monospace"; ctx.textAlign = "center";
-  labels.forEach((lbl, i) => {
-    const ang = (Math.PI / 2) * i - Math.PI / 2;
-    ctx.fillText(lbl, cx + Math.cos(ang) * (r + 18), cy + Math.sin(ang) * (r + 14));
-  });
-}
-document.getElementById("piqForm").value = localStorage.getItem("ssb_piq") || "";
+
 renderGKCard();
-drawOLQRadar();
 
-updateTelemetry();
-}
-function gradePsychBatch() {
-  const log = document.getElementById("psychLog").value.trim();
-  if (!log) return;
-  evalPhase2(psychMode === "wat" ? "wat_eval" : "srt_eval", psychMode.toUpperCase(), log, "psychOutput");
-}
-function saveSDT() {
-  localStorage.setItem("ssb_sdt", document.getElementById("sdtVault").value);
-  document.getElementById("psychOutput").textContent = "✅ SDT saved locally to your SSB Dossier!";
-}
-document.getElementById("sdtVault").value = localStorage.getItem("ssb_sdt") || "";
-newPPDTScene();
-
-updateTelemetry();
-  renderSignals();
-}
-
-async function loadFeeds() {
-  const box = document.getElementById("signalsList");
-  box.textContent = "Scanning tactical satellite frequencies...";
-  try {
-    const res = await fetch(`/api/feeds?sector=${currentSector}`);
-    const data = await res.json();
-    allSignals = data.signals || [];
-    renderSignals();
-  } catch (e) {
-    box.textContent = "Feed sync failed. Check local connection.";
-  }
-}
-
-function renderSignals() {
-  const box = document.getElementById("signalsList");
-  const q = document.getElementById("signalSearch").value.toLowerCase();
-  const source = showPinnedOnly ? pinnedSignals : allSignals;
-  const filtered = source.filter(s => s.title.toLowerCase().includes(q));
-  if (!filtered.length) { box.textContent = "No matching signals found."; return; }
-  box.innerHTML = filtered.map(s => {
-    const isPinned = pinnedSignals.some(p => p.title === s.title);
-    const safeTitle = s.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    return `<div class="signal-item">
-      <a href="${s.link}" target="_blank">${s.title}</a>
-      <div class="signal-meta">
-        <span>${s.sector} • ${s.pubDate.slice(0, 16)}</span>
-        <div>
-          <button class="btn" onclick="togglePin('${safeTitle}', '${s.link}')">${isPinned ? "✅ PINNED" : "📌 PIN"}</button>
-          <button class="btn btn-amber" onclick="analyzeHeadline('${safeTitle}')">⚡ SSB ANGLE</button>
-        </div>
-      </div>
-    </div>`;
-  }).join("");
-}
-async function generateBrief() {
-  const out = document.getElementById("briefOutput");
-  out.textContent = "Synthesizing tactical SSB brief via Gemini...";
-  const headlines = allSignals.slice(0, 8).map(s => s.title);
-  const res = await fetch("/api/brief", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sector: currentSector, headlines })
-  });
-  const data = await res.json();
-  out.textContent = data.brief || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
-}
-
-async function analyzeHeadline(title) {
-  const out = document.getElementById("briefOutput");
-  out.textContent = `Extracting SSB Interview & GD angle for:\n"${title}"...`;
-  const res = await fetch("/api/ssb_ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "signal_angle", topic: title })
-  });
-  const data = await res.json();
-  out.textContent = data.result || "No response.";
-}
-
-function drawCard() {
-  const deckKey = document.getElementById("deckSelect").value;
-  const deck = SSB_DECKS[deckKey];
-  const card = deck[Math.floor(Math.random() * deck.length)];
-  const levels = ["LEVEL 1 // HIGH STRATEGY", "LEVEL 2 // NATIONAL & POLICY", "LEVEL 3 // SOCIO-ECONOMIC", "LEVEL 4 // PERSONAL / EVERYDAY"];
-  const grid = document.getElementById("cardOptions");
-  grid.innerHTML = card.map((t, i) => `
-    <button class="topic-opt" onclick="selectTopic('${t.replace(/'/g, "\\'")}', this)">
-      <span class="topic-lvl">${levels[i]}</span>${t}
-    </button>
-  `).join("");
-  selectTopic(card[0], grid.firstElementChild);
-}
-
-function selectTopic(topic, el) {
-  selectedTopic = topic;
-  document.getElementById("selectedTopicLabel").textContent = topic;
-  document.querySelectorAll(".topic-opt").forEach(b => b.classList.remove("selected"));
-  if (el) el.classList.add("selected");
-}
-
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.frequency.value = 880;
-    osc.connect(ctx.destination);
-    osc.start(); setTimeout(() => osc.stop(), 220);
-  } catch (e) {}
-}
-
-function formatTime(sec) {
-  const m = String(Math.floor(sec / 60)).padStart(2, "0");
-  const s = String(sec % 60).padStart(2, "0");
-  return `${m}:${s}`;
-}
-
-function stopAllTimers() {
-  clearInterval(timerInterval);
-  if (recognition) { try { recognition.stop(); } catch (e) {} }
-  document.getElementById("timerModeLabel").textContent = "STOPPED";
-}
-
-function startPrepPhase() {
-  stopAllTimers();
-  secondsLeft = 180;
-  document.getElementById("timerModeLabel").textContent = "3-MIN PREP (JOT NOTES)";
-  document.getElementById("lectTimer").style.color = "var(--amber)";
-  document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
-  timerInterval = setInterval(() => {
-    secondsLeft--;
-    document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
-    if (secondsLeft <= 0) {
-      beep();
-      startSpeechPhase();
-    }
-  }, 1000);
-}
-function startSpeechPhase() {
-  stopAllTimers();
-  secondsLeft = 180;
-  speechStartTime = Date.now();
-  document.getElementById("timerModeLabel").textContent = "LIVE SPEECH + MIC";
-  document.getElementById("lectTimer").style.color = "var(--green)";
-  document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
-
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRec) {
-    recognition = new SpeechRec();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-IN";
-    const box = document.getElementById("speechTranscript");
-    let finalTxt = box.value ? box.value + " " : "";
-    recognition.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) finalTxt += e.results[i].transcript + " ";
-        else interim += e.results[i].transcript;
-      }
-      box.value = finalTxt + interim;
-      updateSpeechMetrics();
-    };
-    try { recognition.start(); } catch (e) {}
-  }
-
-  timerInterval = setInterval(() => {
-    secondsLeft--;
-    document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
-    updateSpeechMetrics();
-    if (secondsLeft === 30) beep();
-    if (secondsLeft <= 0) { beep(); stopAllTimers(); }
-  }, 1000);
-}
-
-function updateSpeechMetrics() {
-  const txt = document.getElementById("speechTranscript").value.trim();
-  const words = txt ? txt.split(/\s+/).length : 0;
-  const elapsedMin = speechStartTime ? Math.max((Date.now() - speechStartTime) / 60000, 0.25) : 1;
-  const wpm = Math.round(words / elapsedMin);
-  const fillers = (txt.match(/\b(um|uh|like|basically|actually)\b/gi) || []).length;
-  document.getElementById("wpmLabel").textContent = `${wpm} WPM`;
-  document.getElementById("fillerLabel").textContent = fillers;
-}
-
-async function runLecturetteAI(mode) {
-  const out = document.getElementById("gtoOutput");
-  const transcript = document.getElementById("speechTranscript").value.trim();
-  if ((mode === "gto_eval" || mode === "io_grill") && !transcript) {
-    out.textContent = "Please record or paste your Lecturette speech in the transcript box first!";
-    return;
-  }
-  out.textContent = `Running ${mode.toUpperCase()} via Gemini...`;
-  const wpm = parseInt(document.getElementById("wpmLabel").textContent, 10) || 120;
-  const res = await fetch("/api/ssb_ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mode, topic: selectedTopic, transcript, wpm })
-  });
-  const data = await res.json();
-  out.textContent = data.result || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
-}
-
-function speakText(elemId) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(document.getElementById(elemId).textContent);
-  u.rate = 1.02;
-  window.speechSynthesis.speak(u);
-}
-
-document.getElementById("speechTranscript").addEventListener("input", updateSpeechMetrics);
-updateTelemetry();
-loadFeeds();
-drawCard();
 </script>
 </body>
 </html>
