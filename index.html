@@ -51,7 +51,36 @@
 
   .src-badge{display:inline-block;font-family:monospace;font-size:10px;font-weight:700;color:#10b981;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:1px 7px;border-radius:4px;margin-right:8px}
   .hud-footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--bdr);text-align:center;font-family:monospace;font-size:11px;color:var(--mut)}
+
+  .mob-nav { display: none; }
+  @media (max-width: 640px) {
+    body { padding: 14px 14px 74px; }
+    header { padding-bottom: 12px; margin-bottom: 14px; }
+    h1 { font-size: 1.15rem; }
+    .sub { font-size: 10px; }
+    .clock { display: none; }
+    .controls { gap: 8px; margin-bottom: 16px; }
+    select, input, button { font-size: 16px; padding: 11px 12px; }
+    .panel { padding: 16px; }
+    .news-item a { font-size: 13.5px; }
+    .brief-actions { flex-direction: column; }
+    .mini-btn { width: 100%; padding: 10px; font-size: 12px; }
+    .timer-num { font-size: 1.6rem; }
+    .mob-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+      background: rgba(4, 7, 6, 0.95); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(16, 185, 129, 0.35); z-index: 50;
+    }
+    .mob-nav button {
+      background: none; border: none; color: #94a3b8;
+      font-family: monospace; font-size: 11px; font-weight: 700;
+      padding: 8px 10px;
+    }
+    .mob-nav button:active { color: #10b981; }
+  }
 </style>
+
 
 
 </head>
@@ -310,5 +339,11 @@ document.getElementById("cnt-drill").textContent = dCnt;
 
 loadIntel();
 </script>
+  <div class="mob-nav">
+    <button onclick="document.getElementById('feed-list').scrollIntoView({behavior:'smooth'})">📡 SIGNALS</button>
+    <button onclick="document.getElementById('brief-box').scrollIntoView({behavior:'smooth'})">🧠 BRIEF</button>
+    <button onclick="document.getElementById('drill-timer').scrollIntoView({behavior:'smooth'})">🎙️ DRILL</button>
+    <button onclick="loadIntel()" style="color:#10b981">↻ SYNC</button>
+  </div>
 </body>
 </html>
