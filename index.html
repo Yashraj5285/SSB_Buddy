@@ -79,7 +79,16 @@
     }
     .mob-nav button:active { color: #10b981; }
   }
+
+  .tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--bdr);padding-bottom:12px}
+  .tab-btn{background:var(--card);border:1px solid var(--bdr);color:var(--mut);padding:10px 18px;border-radius:8px;font-family:monospace;font-size:13px;font-weight:800;cursor:pointer;transition:.2s}
+  .tab-btn.active{background:var(--em);color:#040706;border-color:var(--em);box-shadow:0 0 18px rgba(16,185,129,.35)}
+  .view-sec.hidden{display:none!important}
+  .card-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+  .choice-pill{background:rgba(16,185,129,.08);border:1px solid var(--bdr);color:#ecfdf5;padding:10px 12px;border-radius:8px;text-align:left;font-size:12.5px;cursor:pointer;transition:.2s}
+  .choice-pill:hover,.choice-pill.selected{border-color:#f59e0b;background:rgba(245,158,11,.15);color:#f59e0b}
 </style>
+
 
 
 
@@ -142,17 +151,28 @@
         <button class="mini-btn" onclick="downloadFile('md')">📝 MARKDOWN (.MD)</button>
         <button class="mini-btn" onclick="downloadFile('txt')">💾 TEXT (.TXT)</button>
       </div>
-      <div class="drill-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span style="font-family:monospace;font-size:12px;font-weight:800;color:#f59e0b">🎙️ SSB 3-MIN LECTURETTE DRILL</span>
-          <span id="drill-timer" class="timer-num">03:00</span>
-        </div>
-        <div id="drill-topic" style="font-size:13px;color:#ecfdf5;margin-bottom:12px;font-weight:600">Click "DRAW TOPIC &amp; START" to practice a 3-minute SSB speech on today's intel.</div>
-        <div style="display:flex;gap:8px">
-          <button class="primary" style="font-size:11px;padding:7px 12px" onclick="startDrill()">▶ DRAW TOPIC &amp; START</button>
-          <button class="mini-btn" onclick="stopDrill()">⏹ RESET</button>
-        </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="view-drill" class="view-sec hidden">
+    <div class="panel" style="max-width:860px;margin:0 auto">
+      <div class="panel-head">
+        <h2>🎙️ SSB 3-MINUTE LECTURETTE SIMULATOR</h2>
+        <span id="drill-timer" class="timer-num">03:00</span>
       </div>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">Draw a realistic 4-topic SSB Lecturette card (Level 1 High Strategy to Level 4 Everyday), pick 1 topic, and speak for 3 minutes with live mic transcription &amp; GTO evaluation.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <button class="sec" onclick="drawSSBCard()">🎴 DRAW NEW 4-TOPIC CARD</button>
+        <button class="primary" onclick="startSelectedDrill()">▶ START 3-MIN SPEECH &amp; RECORD</button>
+        <button class="mini-btn" onclick="stopDrill()">⏹ STOP</button>
+      </div>
+      <div id="ssb-card-grid" class="card-choices"></div>
+      <div id="drill-topic" style="font-size:14px;color:#f59e0b;margin-bottom:10px;font-weight:700">Selected Topic: None (Draw a card above to pick a topic)</div>
+      <div id="mic-status" style="font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:8px">🎤 Mic: Standby</div>
+      <textarea id="speech-text" rows="5" placeholder="Your live spoken words appear here as you speak (or type/paste your speech)..." style="width:100%;background:rgba(4,7,6,.85);border:1px solid rgba(16,185,129,.3);color:#ecfdf5;border-radius:8px;padding:12px;font-size:14px;margin-bottom:12px;resize:vertical"></textarea>
+      <button class="mini-btn" style="border-color:#f59e0b;color:#f59e0b;padding:10px 16px;font-size:12px" onclick="evaluateSpeech()">🧠 ANALYZE SPEECH &amp; DETECT ISSUES</button>
+      <div id="eval-box" style="display:none;margin-top:14px;padding:16px;background:rgba(4,7,6,.85);border-left:3px solid #10b981;border-radius:8px;font-size:14px;line-height:1.65"></div>
     </div>
   </div>
 </div>
@@ -368,12 +388,71 @@ let dCnt = Number(localStorage.getItem("ju_drills") || 0);
 document.getElementById("cnt-brief").textContent = bCnt;
 document.getElementById("cnt-drill").textContent = dCnt;
 
+
+const SSB_CARDS = [
+  ["India's Space Diplomacy & ISRO", "Role of NCC in Youth Nation-Building", "Social Media: Boon or Bane for Students", "Importance of Physical Fitness & Sports"],
+  ["Atmanirbhar Bharat in Defense Manufacturing", "Artificial Intelligence in Everyday Life", "Work-Life Balance vs Hustle Culture", "My Favorite Book or Leader"],
+  ["Indo-Pacific Maritime Security", "Climate Change & Renewable Energy in India", "Online Education vs Classroom Learning", "Value of Discipline in Student Life"],
+  ["Cyber Security & Digital India", "Women Empowerment in Armed Forces", "Tourism Potential in India", "Time Management for Aspirants"],
+  ["Disaster Management & Armed Forces Relief", "Electric Vehicles & Future Mobility", "Importance of Public Speaking Skills", "Teamwork in Sports & Leadership"]
+];
+
+function switchTab(tab) {
+  document.getElementById("view-news").classList.toggle("hidden", tab !== "news");
+  document.getElementById("view-drill").classList.toggle("hidden", tab !== "drill");
+  document.getElementById("tab-news").classList.toggle("active", tab === "news");
+  document.getElementById("tab-drill").classList.toggle("active", tab === "drill");
+}
+
+function drawSSBCard() {
+  const card = SSB_CARDS[Math.floor(Math.random() * SSB_CARDS.length)];
+  const grid = document.getElementById("ssb-card-grid");
+  grid.innerHTML = card.map((topic, i) => `
+    <button class="choice-pill" onclick="selectTopic(this, '${topic.replace(/'/g, "&#39;")}')">
+      <div style="font-family:monospace;font-size:10px;color:#10b981;margin-bottom:3px">TOPIC 0${i + 1}</div>
+      <strong>${topic}</strong>
+    </button>
+  `).join("");
+  selectTopic(grid.children[0], card[0]);
+}
+
+function selectTopic(btn, topic) {
+  document.querySelectorAll(".choice-pill").forEach(b => b.classList.remove("selected"));
+  if (btn) btn.classList.add("selected");
+  currentTopic = topic;
+  document.getElementById("drill-topic").innerHTML = "SELECTED TOPIC: <span style='color:#10b981'>" + topic + "</span>";
+}
+
+function startSelectedDrill() {
+  if (!currentTopic) drawSSBCard();
+  clearInterval(drillInterval);
+  timeLeft = 180;
+  dCnt++; localStorage.setItem("ju_drills", dCnt); document.getElementById("cnt-drill").textContent = dCnt;
+  finalTranscript = "";
+  document.getElementById("speech-text").value = "";
+  document.getElementById("eval-box").style.display = "none";
+  if (!recognition) recognition = initSpeech();
+  if (recognition) { try { recognition.start(); } catch(e) {} }
+  updateTimerUI();
+  drillInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(drillInterval);
+      if (recognition) { try { recognition.stop(); } catch(e) {} }
+      document.getElementById("drill-topic").innerHTML += " <span style='color:#f59e0b'>[ TIME UP — CONCLUDE ]</span>";
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } catch(e) {}
+    }
+  }, 1000);
+}
+
+drawSSBCard();
 loadIntel();
 </script>
   <div class="mob-nav">
-    <button onclick="document.getElementById('feed-list').scrollIntoView({behavior:'smooth'})">📡 SIGNALS</button>
-    <button onclick="document.getElementById('brief-box').scrollIntoView({behavior:'smooth'})">🧠 BRIEF</button>
-    <button onclick="document.getElementById('drill-timer').scrollIntoView({behavior:'smooth'})">🎙️ DRILL</button>
+    <button onclick="switchTab('news');document.getElementById('feed-list').scrollIntoView({behavior:'smooth'})">📡 SIGNALS</button>
+    <button onclick="switchTab('news');document.getElementById('brief-box').scrollIntoView({behavior:'smooth'})">🧠 BRIEF</button>
+    <button onclick="switchTab('drill');window.scrollTo({top:0,behavior:'smooth'})">🎙️ DRILL</button>
     <button onclick="loadIntel()" style="color:#10b981">↻ SYNC</button>
   </div>
 </body>
