@@ -104,10 +104,10 @@ class handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.startswith("/api/news"):
+        if self.path.startswith("/api/feeds") or self.path.startswith("/api/news"):
             sector = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
             q = RSS_QUERIES.get(sector, RSS_QUERIES["defense"])
-            feed_url = "https://" + "https://google.com" + "/rss/search?q=" + q + "&hl=en-IN&gl=IN&ceid=IN:en"
+            feed_url = "https://" + "https://google.com" + q + "&hl=en-IN&gl=IN&ceid=IN:en"
             try:
                 req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=8) as resp:
