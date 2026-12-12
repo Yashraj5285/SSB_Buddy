@@ -67,13 +67,33 @@ class handler(BaseHTTPRequestHandler):
         )
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 
+        models_chain = [
+            "gemini-3.5-flash-lite",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-flash-latest"
+        ]
+        last_err = "No models responded."
+        success = False
         try:
-            gen_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + api_key
-            req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=25) as r:
-                res = json.loads(r.read().decode("utf-8"))
-            text = res["candidates"][0]["content"]["parts"][0]["text"]
-            self.wfile.write(json.dumps({"brief": text}).encode("utf-8"))
+            for m in models_chain:
+                try:
+                    gen_url = "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + api_key
+                    req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
+                    with urllib.request.urlopen(req, timeout=8) as r:
+                        res = json.loads(r.read().decode("utf-8"))
+                    text = res["candidates"][0]["content"]["parts"][0]["text"]
+                    self.wfile.write(json.dumps({"brief": text, "model": m}).encode("utf-8"))
+                    success = True
+                    break
+                except urllib.error.HTTPError as he:
+                    last_err = f"{m} -> HTTP {he.code}"
+                    continue
+                except Exception as ex:
+                    last_err = f"{m} -> {str(ex)}"
+                    continue
+            if not success:
+                self.wfile.write(json.dumps({"error": f"All fallback models failed. Last status: {last_err}"}).encode("utf-8"))
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")
             self.wfile.write(json.dumps({"error": f"HTTP {e.code}: {err_body}"}).encode("utf-8"))
