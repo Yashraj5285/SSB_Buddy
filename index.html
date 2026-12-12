@@ -776,6 +776,8 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
       <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
+<button type="button" id="ssbSfxToggle" class="btn" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
+
 
     </div>
     <button class="btn btn-red" onclick="resetHUDConfig()" title="Clear cached keys, notes & layout">↺ RESET HUD</button>
@@ -982,6 +984,16 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <div class="card-title">🧩 OIR QUICK SPRINT &amp; PPDT FEEDBACK</div>
           <button class="btn btn-amber" onclick="nextOIR()">⚡ NEXT OIR Q</button>
         </div>
+<div id="oirSprintCard" style="margin-top:10px;padding:10px;border:1px solid #4ade8055;border-radius:8px;background:#070d0a;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+    <b style="color:#4ade80;font-size:.8rem;">⏱ TIMED OIR RATING SPRINT (VERBAL + NON-VERBAL)</b>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="oirSprintClock" style="font-family:monospace;color:#fbbf24;font-weight:700;">22:00</span>
+      <button type="button" class="btn btn-green" onclick="startOirSprint()">▶ START 20-Q SPEED DRILL</button>
+    </div>
+  </div>
+  <div id="oirSprintBody" style="margin-top:8px;font-size:.82rem;color:#e2f1e8;">Click ▶ START 20-Q SPEED DRILL to test your Stage-1 OIR-1 / OIR-2 speed rating.</div>
+</div>
         <div id="oirBox" style="background:var(--panel-2); padding:10px; border-radius:4px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">Click ⚡ NEXT OIR Q for rapid Verbal/Non-Verbal practice.</div>
         <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR answers appear here...</div>
       </div>
@@ -2902,5 +2914,71 @@ window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
     <div id="savedProfilesList" style="margin-top:10px;font-size:.75rem;color:#94b8a3;"></div>
   </div>
 </div>
+<script>
+let ssbSfxOn = localStorage.getItem("ssb_sfx") !== "0";
+function toggleSsbSfx(){
+  ssbSfxOn = !ssbSfxOn;
+  localStorage.setItem("ssb_sfx", ssbSfxOn ? "1" : "0");
+  document.getElementById("ssbSfxToggle").textContent = ssbSfxOn ? "🔔 SFX: ON" : "🔕 SFX: OFF";
+  if(ssbSfxOn) playSsbChime(880, 0.18);
+}
+function playSsbChime(freq=780, dur=0.35){
+  if(!ssbSfxOn) return;
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "triangle"; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+setInterval(()=>{
+  document.querySelectorAll("*").forEach(el=>{
+    if(el.children.length===0 && el.textContent.trim()==="00:00" && !el.dataset.chimed){
+      el.dataset.chimed="1"; playSsbChime(660, 0.45);
+    } else if(el.children.length===0 && el.textContent.trim()!=="00:00"){
+      delete el.dataset.chimed;
+    }
+  });
+}, 500);
+window.addEventListener("load",()=>{if(document.getElementById("ssbSfxToggle"))document.getElementById("ssbSfxToggle").textContent=ssbSfxOn?"🔔 SFX: ON":"🔕 SFX: OFF";});
+</script>
+<script>
+const OIR_BANK=[
+  {q:"If A=1, B=2 ... what is SSB?",o:["19-19-2","18-19-2","19-18-2","20-19-2"],a:0},
+  {q:"Find odd one out: Major, Captain, Commodore, Colonel",o:["Major","Captain","Commodore","Colonel"],a:2},
+  {q:"Series: 3, 7, 15, 31, ?",o:["61","63","65","59"],a:1},
+  {q:"A man walks 4km North, 3km East. Distance from start?",o:["7 km","5 km","6 km","4 km"],a:1},
+  {q:"Mirror time of 03:20 on a 12-hr clock?",o:["08:40","09:40","08:20","09:20"],a:0},
+  {q:"If SOUTH is coded as TPVUI, how is NORTH coded?",o:["OPSUI","OPSUJ","NPSUI","OQSUI"],a:0},
+  {q:"Pointing to a photo, Raj said 'He is the only son of my father's father.' Who is in photo?",o:["Uncle","Brother","Father","Cousin"],a:2},
+  {q:"Next letter: Z, X, U, Q, L, ?",o:["F","G","E","H"],a:0},
+  {q:"25% of 240 + 15% of 200 = ?",o:["80","90","100","85"],a:1},
+  {q:"Which number replaces ?: 4, 9, 25, 49, ?",o:["81","100","121","144"],a:2}
+];
+let oirIdx=0,oirScore=0,oirTi=null,oirSec=1320;
+function startOirSprint(){
+  oirIdx=0;oirScore=0;oirSec=600;clearInterval(oirTi);
+  oirTi=setInterval(()=>{oirSec--;document.getElementById("oirSprintClock").textContent=String(Math.floor(oirSec/60)).padStart(2,"0")+":"+String(oirSec%60).padStart(2,"0");if(oirSec<=0)finishOirSprint();},1000);
+  renderOirQ();
+}
+function renderOirQ(){
+  const b=document.getElementById("oirSprintBody");
+  if(oirIdx>=OIR_BANK.length)return finishOirSprint();
+  const item=OIR_BANK[oirIdx];
+  b.innerHTML=`<div style="margin-bottom:6px;color:#fbbf24;">Q${oirIdx+1}/${OIR_BANK.length}: ${item.q}</div>`+item.o.map((opt,i)=>`<button type="button" class="btn" style="margin:3px;font-size:.78rem;" onclick="ansOir(${i})">${opt}</button>`).join("");
+}
+function ansOir(i){if(i===OIR_BANK[oirIdx].a)oirScore++;oirIdx++;renderOirQ();}
+function finishOirSprint(){
+  clearInterval(oirTi);playSsbChime(880,0.4);
+  const pct=Math.round((oirScore/OIR_BANK.length)*100);
+  const rating=pct>=85?"OIR-1 (OUTSTANDING)":pct>=70?"OIR-2 (ABOVE AVERAGE)":pct>=50?"OIR-3 (AVERAGE)":"OIR-4 (NEEDS SPEED)";
+  const prev=parseInt(localStorage.getItem("ssb_drills_count")||"0",10);
+  localStorage.setItem("ssb_drills_count",String(prev+1));
+  document.getElementById("oirSprintBody").innerHTML=`<b style="color:#4ade80;">✅ SCORE: ${oirScore}/${OIR_BANK.length} (${pct}%) • RATING: ${rating} (+50 XP AWARDED!)</b>`;
+}
+</script>
 </body>
 </html>
