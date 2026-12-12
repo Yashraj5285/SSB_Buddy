@@ -2026,6 +2026,7 @@ async function loadCustomTatDeck(fileList) {
     statusEl.textContent = `✅ LOADED ${customTatImages.length} CUSTOM PICS + BLANK SLIDE #${customTatImages.length + 1}`;
   }
   document.getElementById("tatSavedCount").textContent = `SAVED STORIES: 0 / ${customTatImages.length + 1}`;
+  if (customTatImages.length > 0) startCustomTatCycle();
 }
 
 function saveActiveTatStory() {
