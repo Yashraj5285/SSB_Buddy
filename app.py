@@ -1,181 +1,142 @@
-import os
-if os.path.exists(".env"):
-    for line in open(".env"):
-        if "=" in line and not line.strip().startswith("#"):
-            k, v = line.strip().split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-
-if os.path.exists(".env"):
-    for line in open(".env"):
-        if "=" in line and not line.strip().startswith("#"):
-            k, v = line.strip().split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-
+import http.server
+import socketserver
 import json
+import os
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
-from http.server import BaseHTTPRequestHandler, HTTPServer
 
-GEMINI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash"
-]
+if os.path.exists(".env"):
+    for line in open(".env"):
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.strip().split("=", 1)
+            os.environ[k.strip()] = v.strip().strip('"').strip("'")
+
+PORT = int(os.environ.get("PORT", 8000))
 
 RSS_FEEDS = {
-    "defense": [
-        "https://thehindu.com",
-        "https://indiatimes.com"
-    ],
-    "pib": [
-        "https://pib.gov.in",
-        "https://thehindu.com"
-    ],
-    "geopolitics": [
-        "https://thehindu.com",
-        "https://indiatimes.com"
-    ],
-    "isro": [
-        "https://thehindu.com",
-        "https://indiatimes.com"
-    ]
+    "defense": "https://google.com",
+    "pib": "https://google.com",
+    "geopolitics": "https://google.com",
+    "space": "https://google.com"
 }
 
-FALLBACK_SIGNALS = {
-    "defense": [
-        {"title": "DRDO & Armed Forces accelerate indigenous drone swarm and air-defence integration", "link": "https://pib.gov.in", "pubDate": "Tactical Brief", "sector": "DEFENSE"},
-        {"title": "Integrated Theatre Commands roadmap: Tri-service logistics and jointness milestones", "link": "https://pib.gov.in", "pubDate": "Tactical Brief", "sector": "DEFENSE"},
-        {"title": "Indian Navy expands Indian Ocean Region (IOR) surveillance & anti-piracy patrols", "link": "https://pib.gov.in", "pubDate": "Tactical Brief", "sector": "DEFENSE"}
-    ],
-    "pib": [
-        {"title": "Ministry of Defence clears capital acquisition proposals under Atmanirbhar Bharat", "link": "https://pib.gov.in", "pubDate": "PIB Release", "sector": "PIB"},
-        {"title": "Border Roads Organisation (BRO) fast-tracks all-weather forward connectivity along LAC", "link": "https://pib.gov.in", "pubDate": "PIB Release", "sector": "PIB"}
-    ],
-    "geopolitics": [
-        {"title": "Strait of Hormuz chokepoint tensions: Energy security & 9M Indian Gulf diaspora contingency", "link": "https://mea.gov.in", "pubDate": "Geo Intel", "sector": "GEOPOLITICS"},
-        {"title": "Pax Silica & Semiconductor supply chains: India balances strategic autonomy with tech access", "link": "https://mea.gov.in", "pubDate": "Geo Intel", "sector": "GEOPOLITICS"}
-    ],
-    "isro": [
-        {"title": "Gaganyaan & Chandrayaan-4 dual-stack LVM-3 lunar docking architecture progress", "link": "https://isro.gov.in", "pubDate": "Space Intel", "sector": "ISRO"}
-    ]
-}
-
-def fetch_rss(sector):
-    urls = RSS_FEEDS.get(sector, RSS_FEEDS["defense"])
-    items, seen = [], set()
-    for url in urls:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) SSBBuddy/4.0"})
-            with urllib.request.urlopen(req, timeout=7) as resp:
-                xml_data = resp.read()
-            root = ET.fromstring(xml_data)
-            for item in root.findall(".//item")[:10]:
-                title = (item.findtext("title") or "").strip()
-                link = (item.findtext("link") or "#").strip()
-                pub = (item.findtext("pubDate") or "Recent").strip()
-                if title and title not in seen:
-                    seen.add(title)
-                    items.append({"title": title, "link": link, "pubDate": pub, "sector": sector.upper()})
-        except Exception:
-            continue
-    return items[:12] if items else FALLBACK_SIGNALS.get(sector, FALLBACK_SIGNALS["defense"])
-
-def call_gemini(prompt):
-    api_key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-    if not api_key:
-        return "ERROR: GEMINI_API_KEY is not set. Run: export GEMINI_API_KEY='your_key' and restart python3 app.py."
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.65, "maxOutputTokens": 1000}
-    }).encode("utf-8")
-
-    last_err = "Unknown error"
-    for model in GEMINI_MODELS:
-        url = f"https://googleapis.com{model}:generateContent?key={api_key}"
-        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=22) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            return data["candidates"][0]["content"]["parts"][0]["text"]
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")[:160]
-            last_err = f"{model} HTTP {e.code}: {err_body}"
-            continue
-        except Exception as e:
-            last_err = f"{model} {str(e)}"
-            continue
-    return f"AI Fallback Exhausted ({last_err}). Verify your GEMINI_API_KEY in Google AI Studio."
-
-class handler(BaseHTTPRequestHandler):
-    def _send_json(self, code, obj):
-        body = json.dumps(obj).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
+    def _send_json(self, data, status=200):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.startswith("/api/feeds"):
-            sector = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
-            self._send_json(200, {"signals": fetch_rss(sector)})
+        if self.path.startswith("/api/news"):
+            sector = "defense"
+            if "sector=" in self.path:
+                sector = self.path.split("sector=")[1].split("&")[0]
+            feed_url = RSS_FEEDS.get(sector, RSS_FEEDS["defense"])
+            try:
+                req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    xml_data = resp.read()
+                root = ET.fromstring(xml_data)
+                items = []
+                for item in root.findall(".//item")[:14]:
+                    title = item.findtext("title") or ""
+                    link = item.findtext("link") or "#"
+                    pub = item.findtext("pubDate") or "LIVE INTEL"
+                    items.append({"title": title, "link": link, "pubDate": pub[:16], "source": sector.upper()})
+                self._send_json({"items": items})
+            except Exception:
+                self._send_json({"items": []})
             return
-
-        file_path = "index.html" if self.path in ("/", "") else self.path.lstrip("/")
-        if os.path.isfile(file_path):
-            ctype = "text/html; charset=utf-8" if file_path.endswith(".html") else "text/plain"
-            with open(file_path, "rb") as f:
-                content = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(content)))
-            self.end_headers()
-            self.wfile.write(content)
-        else:
-            self._send_json(404, {"error": f"Path not found: {self.path}"})
+        return super().do_GET()
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(length).decode("utf-8") if length else "{}"
-        data = json.loads(raw)
-
-        if self.path == "/api/brief":
-            sector = data.get("sector", "DEFENSE").upper()
-            headlines = data.get("headlines", [])[:8]
-            joined = "\n".join(f"- {h}" for h in headlines) or "No live headlines fetched."
-            prompt = (
-                f"You are an Indian Armed Forces SSB Mentor. Analyze these {sector} headlines:\n{joined}\n\n"
-                "Provide:\n1. KEY STRATEGIC TAKEAWAYS (3 bullets)\n2. NATIONAL SECURITY IMPACT\n3. LIKELY SSB LECTURETTE/GD TOPIC + 2-LINE OPENING STANCE."
-            )
-            self._send_json(200, {"brief": call_gemini(prompt), "result": call_gemini(prompt)})
-            return
-
         if self.path == "/api/ssb_ai":
-            mode = data.get("mode", "prep_outline")
-            topic = data.get("topic", "Indian Defence Modernization")
-            transcript = data.get("transcript", "")
-            wpm = data.get("wpm", 0)
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                raw = self.rfile.read(length).decode("utf-8") if length else "{}"
+                data = json.loads(raw)
 
-            prompts = {
-                "prep_outline": f"Create a 3-Minute SSB Lecturette Prep Sheet for '{topic}':\n• HOOK / DEFINITION (15s)\n• 3 CORE PILLARS WITH HARD DATA (2m)\n• CHALLENGES & WAY FORWARD FOR INDIA (30s)\n• CONCLUSION (15s).",
-                "gto_eval": f"As a senior SSB GTO, evaluate this 3-min Lecturette on '{topic}' (Pace: {wpm} WPM):\n\"{transcript}\"\nGrade Structure, Factual Depth, Expression/Pace (ideal 110-140 WPM), Score /10, and Top 2 Fixes.",
-                "io_grill": f"As an SSB Interviewing Officer, fire 3 sharp cross-examination questions on '{topic}' based on:\n\"{transcript}\"\nAfter each question, add a 1-line '[Recommended Answer Strategy]'.",
-                "signal_angle": f"Break down this headline for an SSB candidate in 3 crisp bullets:\n'{topic}'\n1. CORE CONTEXT\n2. INDIA SECURITY/ECONOMIC IMPACT\n3. LIKELY IO RAPID-FIRE QUESTION.",
-                "ppdt_eval": f"As an SSB Stage-1 Assessor, evaluate this PPDT Box & Story for scenario '{topic}':\n{transcript}\nGrade Perception alignment, Hero action, Practicality, Score /10, and 2 fixes.",
-                "wat_eval": f"As an SSB Psychologist, evaluate these 15-sec WAT responses for OLQs:\n{transcript}\nFlag weak/preachy lines and provide sharper officer-like alternatives.",
-                "srt_eval": f"As an SSB Psychologist, grade these SRT responses on Practicality, Speed, and Completeness (Score /10 + model answers):\n{transcript}",
-                "gd_spar": f"Moderate an SSB Group Discussion on '{topic}' starting from:\n{transcript}\nWrite 2 rival candidate responses (one supportive with data, one counter-argument) + a 2-line GTO tip.",
-                "io_interview": f"As a senior SSB IO, generate a 6-question Rapid-Fire Interview tailored to this PIQ/SDT:\n{transcript}\nFocus areas: {topic}. Include 3 '[IO Stress-Test Tips]'."
-            }
-            prompt = prompts.get(mode, f"Provide 3 crisp SSB officer-level points on: {topic}\n{transcript}")
-            reply = call_gemini(prompt)
-            self._send_json(200, {"result": reply, "brief": reply})
+                mode = data.get("mode", "brief")
+                topic = data.get("topic", "")
+                transcript = data.get("transcript", "")
+                api_key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
+
+                if mode == "parse_piq":
+                    prompt = (
+                        "Extract and organize all Personal Information Questionnaire (PIQ) details from the attached file/text into a structured SSB PIQ summary "
+                        "(Name, Hometown/State, Education & Marks, Family, NCC/Sports/Extracurriculars, Positions of Responsibility, Hobbies, SSB Attempts, Why Armed Forces):\n\n" + transcript
+                    )
+                elif mode == "ppdt_eval":
+                    prompt = f"You are an SSB Psychologist. Evaluate this PPDT/TAT story for Hero framing, positive actionable plot, practical outcome, and 15 OLQs:\nContext: {topic}\nStory:\n{transcript}"
+                elif mode == "psych_eval":
+                    prompt = f"You are an SSB Psychologist. Audit these WAT/SRT/SDT responses for officer-like positivity, speed of decision, social responsibility, and practical action:\n{transcript}"
+                elif mode == "gto_eval":
+                    prompt = f"You are an SSB GTO. Evaluate this Lecturette / GD / GPE plan on structure, prioritization, time-distance logic, and leadership:\nTopic: {topic}\nResponse:\n{transcript}"
+                elif mode == "io_interview":
+                    prompt = f"You are an SSB Interviewing Officer (IO). Based on this candidate's PIQ, ask 5 sharp rapid-fire questions and give brief model answer pointers:\nPIQ:\n{transcript}"
+                else:
+                    prompt = f"You are an SSB Briefing Officer. Give a crisp, structured SSB GD/Lecturette tactical brief (Background, India's Strategic Angle, Challenges, Way Forward) on:\n{topic}"
+
+                if not api_key or "YourRealKey" in api_key or "YOUR_ACTUAL" in api_key:
+                    offline = (
+                        f"[OFFLINE SSB ASSESSOR — {mode.upper()}]\n"
+                        f"• SUBJECT: {topic or 'SSB Tactical Drill'}\n"
+                        f"• OLQ FOCUS: Effective Intelligence, Organizing Ability, Social Adaptability & Initiative.\n"
+                        f"• FRAMEWORK: 1) Identify core objective & constraints. 2) Divide resources & assign sub-leaders. 3) Execute safely & verify outcome.\n"
+                        f"• TIP: Click 🔑 API KEY in the top bar (or set GEMINI_API_KEY in .env) for live Gemini AI grading."
+                    )
+                    self._send_json({"result": offline, "brief": offline})
+                    return
+
+                parts = [{"text": prompt}]
+                if data.get("file_b64"):
+                    parts.append({"inline_data": {"mime_type": data.get("mime_type", "image/jpeg"), "data": data["file_b64"]}})
+                payload = {"contents": [{"parts": parts}]}
+
+                models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
+                answer = None
+                last_err = ""
+                host = "https://" + "https://googleapis.com"
+                path_prefix = "/v1beta/models/"
+
+                for m in models:
+                    try:
+                        url = host + path_prefix + m + ":generateContent?key=" + api_key
+                        req = urllib.request.Request(
+                            url,
+                            data=json.dumps(payload).encode("utf-8"),
+                            headers={"Content-Type": "application/json"}
+                        )
+                        with urllib.request.urlopen(req, timeout=25) as resp:
+                            res_data = json.loads(resp.read().decode("utf-8"))
+                            answer = res_data["candidates"][0]["content"]["parts"][0]["text"]
+                            break
+                    except urllib.error.HTTPError as he:
+                        last_err = f"{m} (HTTP {he.code}): {he.read().decode('utf-8', errors='ignore')[:180]}"
+                    except Exception as ex:
+                        last_err = f"{m}: {str(ex)}"
+
+                if not answer:
+                    answer = (
+                        f"[OFFLINE FALLBACK — {mode.upper()}]\n"
+                        f"• SUBJECT: {topic or 'SSB Evaluation'}\n"
+                        f"• ACTION PLAN: Structure your response into Situation -> Resources/Constraints -> Priority Actions -> Positive Outcome.\n"
+                        f"• API NOTE: {last_err}"
+                    )
+                self._send_json({"result": answer, "brief": answer})
+            except Exception as fatal:
+                self._send_json({"result": f"[SAFE HANDLER] {str(fatal)}", "brief": f"[SAFE HANDLER] {str(fatal)}"})
             return
 
-        self._send_json(404, {"error": f"Unknown API endpoint: {self.path}"})
+        self.send_response(404)
+        self.end_headers()
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8000))
-    print(f"SSB Buddy HUD running at http://localhost:{port}")
-    HTTPServer(("0.0.0.0", port), handler).serve_forever()
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.TCPServer(("", PORT), SSBBuddyHandler) as httpd:
+        print(f"🎖 SSB Buddy HUD running at http://localhost:{PORT}")
+        httpd.serve_forever()
