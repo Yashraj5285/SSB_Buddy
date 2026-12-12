@@ -710,6 +710,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#070d0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -2577,6 +2578,31 @@ function shareSsbJoshDrill() {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
+</script>
+
+
+<script>
+(function() {
+  let completedDrills = parseInt(localStorage.getItem("ssb_drills_count") || "0", 10);
+  function renderDrillCounter() {
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && /DRILLS:\s*\d+/.test(el.textContent)) {
+        el.textContent = el.textContent.replace(/DRILLS:\s*\d+/, "DRILLS: " + completedDrills);
+      }
+    });
+  }
+  window.addEventListener("load", renderDrillCounter);
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const res = await origFetch.apply(this, args);
+    if (typeof args[0] === "string" && args[0].includes("/api/ssb_ai") && res.ok) {
+      completedDrills += 1;
+      localStorage.setItem("ssb_drills_count", String(completedDrills));
+      renderDrillCounter();
+    }
+    return res;
+  };
+})();
 </script>
 
 </body>

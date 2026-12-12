@@ -1,5 +1,5 @@
 {
-  "name": "SSBJosh — 5-Day SSB & OSINT Tactical Suite",
+  "name": "SSBJosh \u2014 5-Day SSB & OSINT Tactical Suite",
   "short_name": "SSBJosh",
   "description": "5-Day Services Selection Board (SSB) Preparatory Suite & OSINT Tactical HUD",
   "start_url": "/",
@@ -9,9 +9,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/assets/preview.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
