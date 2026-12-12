@@ -485,6 +485,11 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <span class="nav-text"><strong>05 // IO INTERVIEW</strong><small>PIQ OCR + OLQ RADAR</small></span>
     </button>
 
+    <button class="rail-btn stage-btn" onclick="switchStage('gpe', this)">
+      <span class="rail-icon">🗺</span>
+      <span class="nav-text"><strong>06 // GPE &amp; 12-TAT</strong><small>SAND-TABLE + TAT SUITE</small></span>
+    </button>
+
     <div class="rail-pad-wrap">
       <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
       <textarea id="railScratchpad" rows="4" placeholder="Quick notes, GK facts, or story pointers..." style="font-size:0.78rem; padding:8px;"></textarea>
@@ -730,7 +735,35 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     </div>
   </section>
 </div>
-</main>
+
+    <!-- VIEW 06: GPE TACTICAL MAP & 12-SLIDE TAT -->
+    <section id="view-gpe" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">🗺 GPE TACTICAL SAND-TABLE &amp; PROBLEM BRIEF</div>
+            <button class="btn btn-primary" onclick="newGPEScenario()">🔄 NEW GPE MODEL</button>
+          </div>
+          <div id="gpeMapBox" style="background:#09100b; border:1px solid var(--accent); border-radius:8px; padding:10px; margin-bottom:10px;"></div>
+          <div class="ai-box" id="gpeBriefText" style="min-height:95px; margin-bottom:10px; border-color:var(--amber);">Click 🔄 NEW GPE MODEL...</div>
+          <textarea id="gpeSolution" rows="5" placeholder="Write your Priority Order (1 to 4), Group Division, Time-Distance calculation, and Resource Allocation..."></textarea>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-green" onclick="evalAI('gto_eval', 'Group Planning Exercise (GPE): ' + document.getElementById('gpeBriefText').textContent, document.getElementById('gpeSolution').value, 'gpeOutput')">🎖 GTO GPE AUDIT</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">🎞 FULL 12-SLIDE TAT &amp; GTO FEEDBACK</div>
+            <button class="btn btn-amber" onclick="startTATMarathon()">▶ START 12-SLIDE TAT</button>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Simulates 11 hazy slides + 12th Blank Slide (4 mins each). Write your TAT story or inspect GTO GPE feedback below:</p>
+          <div class="ai-box" id="gpeOutput" style="min-height:280px;">GTO GPE evaluation &amp; TAT timer guidance appear here...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
 <script>
 const GK_VAULT = {
@@ -1236,7 +1269,51 @@ updateTelemetry();
 renderGKCard();
 loadFeeds();
 drawCard();
+
+const GPE_SCENARIOS = [
+  {
+    title: "SECTOR ALPHA — DAM SABOTAGE, INJURED CYCLIST & VIP CONVOY",
+    brief: "You are 8 college students returning from Rampur to Base Camp (12 km North) in a mini-bus (60 km/h) at 1600 hrs. 1) A villager reports miscreants planted explosives at Krishnapur Dam (4 km East) set for 1645 hrs. 2) A cyclist lies bleeding with a fractured leg 1 km ahead on the highway. 3) Heavy monsoon flash-flood warning threatens Lowland Hamlet (3 km West) by 1700 hrs. 4) Police Checkpost is 5 km North; District Hospital is 8 km North. Formulate your plan.",
+    svg: `<svg viewBox="0 0 440 180" width="100%" style="display:block; background:#0d1610; border-radius:6px;">
+      <line x1="220" y1="10" x2="220" y2="170" stroke="#65a30d" stroke-width="4" stroke-dasharray="6 4"/>
+      <line x1="60" y1="115" x2="380" y2="115" stroke="#eab308" stroke-width="3"/>
+      <circle cx="220" cy="145" r="7" fill="#4ade80"/><text x="232" y="149" fill="#4ade80" font-size="10" font-family="monospace">YOUR TEAM (MINI-BUS 1600h)</text>
+      <circle cx="220" cy="115" r="6" fill="#ef4444"/><text x="232" y="110" fill="#ef4444" font-size="10" font-family="monospace">INJURED CYCLIST (1km N)</text>
+      <rect x="345" y="105" width="18" height="18" fill="#f59e0b"/><text x="285" y="96" fill="#f59e0b" font-size="10" font-family="monospace">DAM BOMB 1645h (4km E)</text>
+      <circle cx="85" cy="115" r="8" fill="#38bdf8"/><text x="35" y="96" fill="#38bdf8" font-size="10" font-family="monospace">FLOOD HAMLET (3km W)</text>
+      <rect x="212" y="25" width="16" height="16" fill="#eab308"/><text x="234" y="37" fill="#eab308" font-size="10" font-family="monospace">POLICE (5km) / HOSP (8km N)</text>
+    </svg>`
+  },
+  {
+    title: "SECTOR BRAVO — FOREST FIRE, LOST TREKKERS & RAILWAY TRACK OBSTRUCTION",
+    brief: "You are 6 NCC cadets at Hill Station Junction at 1500 hrs. 1) A landslide boulders blocked the Express Train track 3 km South; train passes at 1535 hrs. 2) Two junior trekkers are stranded near Pine Ridge (4 km East) as a forest fire spreads. 3) Your team jeep has fuel for 25 km; nearest Forest Ranger & Station Master office is 4 km West. Plan your execution.",
+    svg: `<svg viewBox="0 0 440 180" width="100%" style="display:block; background:#0d1610; border-radius:6px;">
+      <line x1="50" y1="140" x2="390" y2="140" stroke="#ef4444" stroke-width="4"/>
+      <line x1="210" y1="20" x2="210" y2="165" stroke="#eab308" stroke-width="3"/>
+      <circle cx="210" cy="95" r="7" fill="#4ade80"/><text x="222" y="99" fill="#4ade80" font-size="10" font-family="monospace">NCC JEEP (1500h)</text>
+      <rect x="202" y="132" width="16" height="16" fill="#ef4444"/><text x="224" y="155" fill="#ef4444" font-size="10" font-family="monospace">BOULDER ON TRACK 1535h (3km S)</text>
+      <circle cx="350" cy="70" r="9" fill="#f59e0b"/><text x="265" y="55" fill="#f59e0b" font-size="10" font-family="monospace">FOREST FIRE + TREKKERS (4km E)</text>
+      <rect x="75" y="87" width="16" height="16" fill="#eab308"/><text x="35" y="78" fill="#eab308" font-size="10" font-family="monospace">STATION &amp; RANGER (4km W)</text>
+    </svg>`
+  }
+];
+
+let gpeIdx = 0, tatSlide = 0;
+function newGPEScenario() {
+  const sc = GPE_SCENARIOS[gpeIdx++ % GPE_SCENARIOS.length];
+  document.getElementById("gpeMapBox").innerHTML = sc.svg;
+  document.getElementById("gpeBriefText").textContent = sc.title + "\n\n" + sc.brief;
+}
+function startTATMarathon() {
+  tatSlide = 1;
+  switchStage("stage1", document.querySelectorAll(".rail-btn")[1]);
+  newPPDTScene();
+  runPPDTStage(240, "TAT SLIDE 1/12 (4m)");
+  document.getElementById("stage1Output").textContent = "🎞 12-SLIDE TAT MARATHON STARTED: Slide 1 of 12 active (4 mins per slide). Slide 12 will be the Blank Self-Story Slide!";
+}
+
 newPPDTScene();
+newGPEScenario();
 drawOLQRadar();
 </script>
 <script>
