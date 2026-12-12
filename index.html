@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JOSH UPDATES // Tactical Intel HUD</title>
+<style>
+  :root{--bg:#040706;--card:rgba(10,18,15,.88);--bdr:rgba(16,185,129,.28);--em:#10b981;--am:#f59e0b;--cy:#06b6d4;--txt:#ecfdf5;--mut:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;line-height:1.6;padding:20px;background-image:linear-gradient(to right,rgba(16,185,129,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(16,185,129,.05) 1px,transparent 1px);background-size:40px 40px}
+  .wrap{max-width:1160px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--bdr);padding-bottom:16px;margin-bottom:22px}
+  .title-box{display:flex;align-items:center;gap:12px}
+  h1{font-family:monospace;color:var(--em);font-size:1.45rem;letter-spacing:1px}
+  .sub{font-family:monospace;font-size:11px;color:var(--am);letter-spacing:1px}
+  .top-right{display:flex;align-items:center;gap:12px}
+  .clock{font-family:monospace;font-size:11px;color:var(--cy);background:rgba(6,182,212,.1);padding:5px 10px;border-radius:6px;border:1px solid rgba(6,182,212,.3)}
+  .back-btn{color:var(--em);font-family:monospace;font-size:12px;text-decoration:none;border:1px solid var(--bdr);padding:6px 12px;border-radius:6px;transition:.2s}
+  .back-btn:hover{background:var(--em);color:#040706;font-weight:700}
+  .controls{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto auto;gap:10px;margin-bottom:22px}
+  @media(max-width:900px){.controls{grid-template-columns:1fr}}
+  select,input,button{background:var(--card);border:1px solid var(--bdr);color:#fff;padding:10px 14px;border-radius:8px;font-family:monospace;font-size:12px;outline:none}
+  select:focus,input:focus{border-color:var(--em)}
+  button{cursor:pointer;transition:.2s;font-weight:700}
+  button.primary{background:linear-gradient(135deg,var(--em),#059669);color:#040706;border:none;box-shadow:0 0 18px rgba(16,185,129,.3)}
+  button.primary:hover{box-shadow:0 0 26px rgba(16,185,129,.55);transform:translateY(-1px)}
+  button.sec:hover{border-color:var(--am);color:var(--am)}
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:22px;backdrop-filter:blur(10px)}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px}
+  .panel-head h2{font-family:monospace;font-size:13px;color:var(--am);letter-spacing:1.5px}
+  .badge-cnt{font-family:monospace;font-size:11px;color:var(--em);background:rgba(16,185,129,.12);padding:2px 8px;border-radius:4px}
+  .news-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .news-item:last-child{border-bottom:none}
+  .news-item a{color:var(--txt);text-decoration:none;font-weight:600;font-size:14px;display:block;line-height:1.45}
+  .news-item a:hover{color:var(--em)}
+  .news-meta{font-family:monospace;font-size:11px;color:var(--mut);margin-top:4px}
+  .brief-out{background:rgba(16,185,129,.06);border-left:3px solid var(--am);padding:18px;border-radius:8px;font-size:14px;color:#e2e8f0;min-height:240px;line-height:1.7}
+  .brief-out strong{color:#10b981}
+  .brief-actions{display:flex;gap:8px;margin-top:12px}
+  .mini-btn{font-size:11px;padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.05)}
+  .mini-btn:hover{border-color:var(--em);color:var(--em)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-box">
+      <svg width="34" height="34" viewBox="0 0 64 64"><polygon points="32,2 60,17 60,47 32,62 4,47 4,17" fill="#060c0a" stroke="#10b981" stroke-width="4"/><text x="32" y="40" text-anchor="middle" font-family="monospace" font-weight="900" font-size="24" fill="#10b981">YR</text></svg>
+      <div>
+        <h1>JOSH UPDATES // INTEL HUD</h1>
+        <div class="sub">DEFENSE, GEOPOLITICS &amp; SSB BRIEFING ENGINE • BY YASH "JOSH" RAJ</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="ist" class="clock">IST --:--:--</span>
+      <a id="portlink" href="#" target="_blank" class="back-btn">← PORTFOLIO</a>
+    </div>
+  </header>
+
+  <div class="controls">
+    <select id="sector" onchange="loadIntel()">
+      <option value="defense">Sector: Indian Defense &amp; DRDO</option>
+      <option value="geopolitics">Sector: Global Geopolitics</option>
+      <option value="aerospace">Sector: ISRO &amp; Aerospace</option>
+    </select>
+    <input id="search" type="text" placeholder="Filter keyword (e.g. DRDO, Navy)..." oninput="filterNews()" />
+    <input id="apikey" type="password" placeholder="Optional: Gemini API Key..." />
+    <button class="sec" onclick="loadIntel()">↻ REFRESH</button>
+    <button class="primary" onclick="generateBrief()">⚡ GENERATE SSB BRIEF</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📡 INTERCEPTED SIGNALS</h2>
+        <span id="sig-count" class="badge-cnt">0 SIGNALS</span>
+      </div>
+      <div id="feed-list">Scanning frequencies...</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🧠 AI SSB TACTICAL SYNTHESIS</h2>
+        <span class="badge-cnt" style="color:#f59e0b;background:rgba(245,158,11,.12)">GEMINI AI</span>
+      </div>
+      <div id="brief-box" class="brief-out">Select a sector and click <strong>⚡ GENERATE SSB BRIEF</strong> to synthesize today's top strategic takeaways, security posture impact, and a potential SSB Lecturette / GD topic.</div>
+      <div class="brief-actions">
+        <button class="mini-btn" onclick="copyBrief()">📋 COPY BRIEF</button>
+        <button class="mini-btn" onclick="downloadBrief()">💾 SAVE DOSSIER (.TXT)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById("portlink").href = "https:" + "//" + "yashraj5285.github.io";
+
+let allItems = [];
+let rawBriefText = "";
+
+setInterval(() => {
+  document.getElementById("ist").textContent = "IST " + new Date().toLocaleTimeString("en-IN", {timeZone:"Asia/Kolkata", hour12:false});
+}, 1000);
+
+function renderList(items) {
+  const list = document.getElementById("feed-list");
+  document.getElementById("sig-count").textContent = items.length + " SIGNALS";
+  if (!items.length) {
+    list.innerHTML = "<div style='color:#94a3b8;font-family:monospace;font-size:13px'>No matching signals found.</div>";
+    return;
+  }
+  list.innerHTML = items.map((item, idx) => `
+    <div class="news-item">
+      <a href="${item.link}" target="_blank">${idx + 1}. ${item.title}</a>
+      <div class="news-meta">🕒 ${item.published}</div>
+    </div>
+  `).join("");
+}
+
+function filterNews() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  renderList(allItems.filter(i => i.title.toLowerCase().includes(q)));
+}
+
+async function loadIntel() {
+  const sec = document.getElementById("sector").value;
+  document.getElementById("feed-list").innerHTML = "<div style='color:#10b981;font-family:monospace'>Intercepting live RSS transmissions...</div>";
+  try {
+    const res = await fetch(`/api/intel?sector=${sec}`);
+    const data = await res.json();
+    allItems = data.items || [];
+    filterNews();
+  } catch (e) {
+    document.getElementById("feed-list").innerHTML = "Signal disruption. Click REFRESH to retry.";
+  }
+}
+
+function formatMarkdown(txt) {
+  return txt
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/^### (.+)$/gm, "<div style='color:#f59e0b;font-family:monospace;font-weight:700;margin-top:10px'>$1</div>")
+    .replace(/\n/g, "<br>");
+}
+
+async function generateBrief() {
+  const box = document.getElementById("brief-box");
+  const apiKey = document.getElementById("apikey").value.trim();
+  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
+  const headlines = allItems.map(i => "- " + i.title);
+  box.innerHTML = "<span style='color:#10b981;font-family:monospace'>Synthesizing intelligence briefing via Gemini...</span>";
+  try {
+    const res = await fetch("/api/intel", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({apiKey, sector, headlines})
+    });
+    const data = await res.json();
+    if (data.brief) {
+      rawBriefText = data.brief;
+      box.innerHTML = formatMarkdown(data.brief);
+    } else {
+      box.innerHTML = "<span style='color:#f59e0b'>Error: " + (data.error || "Unknown error") + "</span>";
+    }
+  } catch (e) {
+    box.innerHTML = "<span style='color:#f59e0b'>Transmission failed: " + e.message + "</span>";
+  }
+}
+
+function copyBrief() {
+  if (!rawBriefText) return;
+  navigator.clipboard.writeText(rawBriefText);
+  alert("SSB Briefing copied to clipboard!");
+}
+
+function downloadBrief() {
+  if (!rawBriefText) return;
+  const blob = new Blob([rawBriefText], {type: "text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "JOSH_UPDATES_SSB_BRIEF.txt";
+  a.click();
+}
+
+loadIntel();
+</script>
+</body>
+</html>
