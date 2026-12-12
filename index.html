@@ -1104,7 +1104,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <span id="tatDeckStatus" style="font-size:0.74rem; color:#4ade80;">READY • UPLOAD .PPTX, .PDF OR 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
   </div>
   <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-    <input type="file" id="customTatFiles" accept="image/*,.pptx,.ppt,.pdf,application/pdf" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
+    <input type="file" id="customTatFiles" onclick="this.value=null" accept="image/*,.pptx,.ppt,.pdf,application/pdf" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
     <button type="button" class="btn btn-green" onclick="startCustomTatCycle()">▶ START 30s PIC CYCLE</button>
     <button type="button" class="btn" onclick="nextCustomTatSlide()">⏭ NEXT SLIDE</button>
     <button type="button" class="btn btn-red" onclick="stopCustomTatCycle()">⏹ STOP</button>
@@ -2039,9 +2039,9 @@ function loadPdfJs() {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = "https://" + "https://unpkg.com";
+    s.src = "https://unpkg.com";
     s.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://" + "https://unpkg.com";
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://unpkg.com";
       resolve(window.pdfjsLib);
     };
     s.onerror = () => reject(new Error("Could not load PDF engine"));
@@ -2061,21 +2061,21 @@ async function loadCustomTatDeck(fileList) {
   const pdfFile = files.find(f => f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf");
 
   if (pptxFile) {
-    statusEl.textContent = "⏳ EXTRACTING SLIDES FROM PPTX...";
+    statusEl.textContent = "⏳ EXTRACTING 11 TAT SLIDES FROM PPTX...";
     try {
       const extracted = await extractPptxImagesNative(pptxFile);
       customTatImages = extracted.slice(0, 11);
       if (!customTatImages.length) {
-        statusEl.textContent = "⚠️ NO EMBEDDED IMAGES IN PPTX (EXPORT AS PDF IF SLIDES ARE TEXT-ONLY)";
+        statusEl.textContent = "⚠️ NO EMBEDDED IMAGES FOUND IN PPTX (EXPORT AS .PDF IF TEXT-ONLY)";
         return;
       }
-      statusEl.textContent = `✅ EXTRACTED ${customTatImages.length} SLIDES FROM ${pptxFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
+      statusEl.textContent = `✅ EXTRACTED ${customTatImages.length} TAT PICS FROM ${pptxFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
     } catch (err) {
       statusEl.textContent = "❌ PPTX ERROR: " + err.message;
       return;
     }
   } else if (pdfFile) {
-    statusEl.textContent = "⏳ RENDERING PDF PAGES INTO TAT SLIDES...";
+    statusEl.textContent = "⏳ EXTRACTING 11 TAT PAGES FROM PDF...";
     try {
       const pdfLib = await loadPdfJs();
       const buf = await pdfFile.arrayBuffer();
@@ -2088,21 +2088,25 @@ async function loadCustomTatDeck(fileList) {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-        customTatImages.push({ name: `Page ${p}`, url: canvas.toDataURL("image/jpeg", 0.9) });
+        customTatImages.push({ name: `Slide ${p}`, url: canvas.toDataURL("image/jpeg", 0.92) });
       }
-      statusEl.textContent = `✅ RENDERED ${customTatImages.length} PAGES FROM ${pdfFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
+      statusEl.textContent = `✅ EXTRACTED ${customTatImages.length} TAT PICS FROM ${pdfFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
     } catch (err) {
       statusEl.textContent = "❌ PDF ERROR: " + err.message;
       return;
     }
   } else {
     const imgs = files.filter(f => f.type.startsWith("image/")).slice(0, 11);
+    if (!imgs.length) {
+      statusEl.textContent = "⚠️ PLEASE UPLOAD A .PPTX, .PDF, OR IMAGE FILES (.JPG/.PNG)";
+      return;
+    }
     customTatImages = imgs.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
-    statusEl.textContent = `✅ LOADED ${customTatImages.length} CUSTOM PICS + BLANK SLIDE #${customTatImages.length + 1}`;
+    statusEl.textContent = `✅ LOADED ${customTatImages.length} TAT PICS + BLANK SLIDE #${customTatImages.length + 1}`;
   }
 
   document.getElementById("tatSavedCount").textContent = `SAVED STORIES: 0 / ${customTatImages.length + 1}`;
-  if (customTatImages.length > 0) startCustomTatCycle();
+  startCustomTatCycle();
 }
 
 function saveActiveTatStory() {
