@@ -54,14 +54,14 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if self.path == "/api/ssb_ai":
+        if self.path.startswith("/api/"):
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 raw = self.rfile.read(length).decode("utf-8") if length else "{}"
                 data = json.loads(raw)
 
                 mode = data.get("mode", "brief")
-                topic = data.get("topic", "")
+                topic = data.get("topic") or data.get("headline") or data.get("title") or ""
                 transcript = data.get("transcript", "")
                 api_key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
 
