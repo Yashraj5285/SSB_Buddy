@@ -707,26 +707,6 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   }
 }
 </style>
-<script src="/jszip.min.js"></script>
-<script src="/pdf.min.js"></script>
-<script>
-function ensureLib(globalName, urls) {
-  if (window[globalName]) return Promise.resolve(window[globalName]);
-  return new Promise((resolve, reject) => {
-    let i = 0;
-    function tryNext() {
-      if (window[globalName]) return resolve(window[globalName]);
-      if (i >= urls.length) return reject(new Error(globalName + " failed to load"));
-      const s = document.createElement("script");
-      s.src = urls[i++];
-      s.onload = () => window[globalName] ? resolve(window[globalName]) : tryNext();
-      s.onerror = tryNext;
-      document.head.appendChild(s);
-    }
-    tryNext();
-  });
-}
-</script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -2009,6 +1989,66 @@ let tatPhase = "VIEW";
 let tatSecLeft = 30;
 let tatInterval = null;
 
+async function extractPptxImagesNative(file) {
+  const buf = await file.arrayBuffer();
+  const view = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Invalid PPTX archive");
+  const totalEntries = view.getUint16(eocd + 10, true);
+  let ptr = view.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  const images = [];
+
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localOffset = view.getUint32(ptr + 42, true);
+    const name = dec.decode(bytes.slice(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    if (name.startsWith("ppt/media/") && /\.(png|jpe?g|webp|gif|bmp)$/i.test(name)) {
+      const lNameLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const compData = bytes.slice(dataStart, dataStart + compSize);
+      let rawBlob;
+      if (method === 0) {
+        rawBlob = new Blob([compData]);
+      } else if (method === 8) {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        rawBlob = await new Response(ds.readable).blob();
+      }
+      if (rawBlob) images.push({ name: name.split("/").pop(), url: URL.createObjectURL(rawBlob) });
+    }
+  }
+  return images.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://" + "https://unpkg.com";
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://" + "https://unpkg.com";
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = () => reject(new Error("Could not load PDF engine"));
+    document.head.appendChild(s);
+  });
+}
+
 async function loadCustomTatDeck(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
@@ -2023,34 +2063,24 @@ async function loadCustomTatDeck(fileList) {
   if (pptxFile) {
     statusEl.textContent = "⏳ EXTRACTING SLIDES FROM PPTX...";
     try {
-      const JSZipLib = await ensureLib("JSZip", ["https://jsdelivr.net", "https://unpkg.com"]);
-      const zip = await JSZipLib.loadAsync(pptxFile);
-      const mediaNames = Object.keys(zip.files)
-        .filter(n => n.startsWith("ppt/media/") && /\.(png|jpe?g|webp|gif|bmp)$/i.test(n))
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-      for (const name of mediaNames.slice(0, 11)) {
-        const blob = await zip.files[name].async("blob");
-        customTatImages.push({ name: name.split("/").pop(), url: URL.createObjectURL(blob) });
-      }
+      const extracted = await extractPptxImagesNative(pptxFile);
+      customTatImages = extracted.slice(0, 11);
       if (!customTatImages.length) {
-        statusEl.textContent = "⚠️ NO EMBEDDED IMAGES IN PPTX (SAVE AS PDF TO RENDER TEXT SLIDES)";
+        statusEl.textContent = "⚠️ NO EMBEDDED IMAGES IN PPTX (EXPORT AS PDF IF SLIDES ARE TEXT-ONLY)";
         return;
       }
-      statusEl.textContent = `✅ LOADED ${customTatImages.length} SLIDES FROM ${pptxFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
+      statusEl.textContent = `✅ EXTRACTED ${customTatImages.length} SLIDES FROM ${pptxFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
     } catch (err) {
-      statusEl.textContent = "❌ COULD NOT READ PPTX: " + err.message;
+      statusEl.textContent = "❌ PPTX ERROR: " + err.message;
       return;
     }
   } else if (pdfFile) {
     statusEl.textContent = "⏳ RENDERING PDF PAGES INTO TAT SLIDES...";
     try {
-      const pdfLib = await ensureLib("pdfjsLib", ["https://jsdelivr.net"]);
-      pdfLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+      const pdfLib = await loadPdfJs();
       const buf = await pdfFile.arrayBuffer();
       const pdf = await pdfLib.getDocument({ data: buf }).promise;
       const totalPages = Math.min(pdf.numPages, 11);
-
       for (let p = 1; p <= totalPages; p++) {
         const page = await pdf.getPage(p);
         const viewport = page.getViewport({ scale: 1.5 });
@@ -2062,7 +2092,7 @@ async function loadCustomTatDeck(fileList) {
       }
       statusEl.textContent = `✅ RENDERED ${customTatImages.length} PAGES FROM ${pdfFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
     } catch (err) {
-      statusEl.textContent = "❌ COULD NOT READ PDF: " + err.message;
+      statusEl.textContent = "❌ PDF ERROR: " + err.message;
       return;
     }
   } else {
