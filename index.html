@@ -775,6 +775,8 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <div style="display:inline-flex; align-items:center; gap:4px;">
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
       <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
+<button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
+
     </div>
     <button class="btn btn-red" onclick="resetHUDConfig()" title="Clear cached keys, notes & layout">↺ RESET HUD</button>
     <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
@@ -2883,5 +2885,22 @@ function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count"
 function addPeerCode(){const raw=prompt("Paste SSBJOSH-... code:");if(!raw||!raw.startsWith("SSBJOSH-"))return alert("Invalid code");try{const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(8)))));let arr=JSON.parse(localStorage.getItem("ssb_peers")||"[]").filter(z=>z.n!==p.n);arr.push(p);localStorage.setItem("ssb_peers",JSON.stringify(arr));renderSsbBoard();}catch(e){alert("Decode error");}}
 window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
 </script>
+<div id="cadetLoginModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,8,6,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:400px;background:#070d0a;border:1px solid #4ade80;border-radius:10px;padding:18px;box-shadow:0 0 30px rgba(74,222,128,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="color:#4ade80;font-family:monospace;font-size:.9rem;">🪪 SSBJOSH // CADET ACCESS PAD</b>
+      <button type="button" class="btn" onclick="closeCadetLogin()">✕</button>
+    </div>
+    <p style="font-size:.78rem;color:#94b8a3;margin:0 0 10px;">Sign in to isolate your PIQ Dossier, XP Rank, Reporting Date &amp; Drill Logs on this device.</p>
+    <input id="loginCallsign" placeholder="Cadet Name / Chest No. (e.g. Yash Raj)" style="width:100%;padding:8px;margin-bottom:8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
+    <input id="loginEntry" placeholder="SSB Entry (e.g. CDS / AFCAT / NDA / TES)" style="width:100%;padding:8px;margin-bottom:8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
+    <input id="loginPin" type="password" maxlength="6" placeholder="4-Digit Tactical PIN (optional)" style="width:100%;padding:8px;margin-bottom:10px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-green" style="flex:1;" onclick="submitCadetLogin()">⚡ ENTER HUD</button>
+      <button type="button" class="btn btn-amber" onclick="logoutCadet()">🚪 SWITCH / LOGOUT</button>
+    </div>
+    <div id="savedProfilesList" style="margin-top:10px;font-size:.75rem;color:#94b8a3;"></div>
+  </div>
+</div>
 </body>
 </html>
