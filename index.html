@@ -334,6 +334,117 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
   }
 }
+
+/* TACTICAL SIDEBAR COMMAND RAIL */
+.app-shell {
+  display: flex;
+  min-height: calc(100vh - 66px);
+}
+
+.side-rail {
+  width: 268px;
+  flex-shrink: 0;
+  background: rgba(12, 19, 14, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(163, 177, 138, 0.25);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: width 0.22s ease, padding 0.22s ease;
+}
+
+.side-rail.collapsed {
+  width: 68px;
+  padding: 16px 8px;
+}
+
+.side-rail.collapsed .nav-text,
+.side-rail.collapsed .rail-section-lbl,
+.side-rail.collapsed .rail-pad-wrap {
+  display: none;
+}
+
+.rail-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(163, 177, 138, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: rgba(20, 30, 23, 0.75);
+  border: 1px solid rgba(163, 177, 138, 0.2);
+  color: var(--muted);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.rail-btn:hover {
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+.rail-btn.active {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(74, 222, 128, 0.16));
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(234, 179, 8, 0.22);
+}
+
+.rail-icon {
+  font-size: 1.05rem;
+  min-width: 24px;
+  text-align: center;
+}
+
+.nav-text strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+.nav-text small {
+  display: block;
+  color: var(--amber);
+  font-size: 0.65rem;
+  margin-top: 2px;
+}
+
+.rail-pad-wrap {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(163, 177, 138, 0.18);
+}
+
+.main-stage {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-nav { display: none !important; }
+
+@media (max-width: 860px) {
+  .app-shell { flex-direction: column; }
+  .side-rail { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .rail-pad-wrap, .rail-hdr { display: none; }
+}
 </style>
 </head>
 <body>
@@ -342,6 +453,44 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <div id="tacticalCursorRing"></div>
 <div id="cursorGridTag">GR 000-000</div>
 <div id="cursorGridTag">GR 000-000</div>
+<div class="app-shell">
+  <aside class="side-rail" id="sideRail">
+    <div class="rail-hdr">
+      <span class="rail-section-lbl">// COMMAND RAIL</span>
+      <button class="btn" style="padding:4px 8px;" onclick="toggleSideRail()" title="Collapse / Expand Sidebar">⇄</button>
+    </div>
+
+    <button class="rail-btn stage-btn active" onclick="switchStage('intel', this)">
+      <span class="rail-icon">📡</span>
+      <span class="nav-text"><strong>01 // INTEL &amp; GK</strong><small>LIVE + 18 OFFLINE DOCS</small></span>
+    </button>
+
+    <button class="rail-btn stage-btn" onclick="switchStage('stage1', this)">
+      <span class="rail-icon">👁</span>
+      <span class="nav-text"><strong>02 // STAGE-1 OIR/PPDT</strong><small>HAZY SLIDES + 30s/4m</small></span>
+    </button>
+
+    <button class="rail-btn stage-btn" onclick="switchStage('psych', this)">
+      <span class="rail-icon">🧠</span>
+      <span class="nav-text"><strong>03 // PSYCH SUITE</strong><small>WAT 15s + SRT 30s + SDT</small></span>
+    </button>
+
+    <button class="rail-btn stage-btn" onclick="switchStage('gto', this)">
+      <span class="rail-icon">🎖</span>
+      <span class="nav-text"><strong>04 // GTO GROUND</strong><small>45 CARDS + WPM + IO</small></span>
+    </button>
+
+    <button class="rail-btn stage-btn" onclick="switchStage('io', this)">
+      <span class="rail-icon">🪪</span>
+      <span class="nav-text"><strong>05 // IO INTERVIEW</strong><small>PIQ OCR + OLQ RADAR</small></span>
+    </button>
+
+    <div class="rail-pad-wrap">
+      <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
+      <textarea id="railScratchpad" rows="4" placeholder="Quick notes, GK facts, or story pointers..." style="font-size:0.78rem; padding:8px;"></textarea>
+    </div>
+  </aside>
+  <main class="main-stage">
 <div class="container">
   <header>
     <div class="brand">
@@ -581,6 +730,8 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     </div>
   </section>
 </div>
+</main>
+</div>
 <script>
 const GK_VAULT = {
   afspa: `ARMED FORCES (SPECIAL POWERS) ACT (AFSPA), 1958
@@ -792,7 +943,17 @@ function togglePin(title, link) {
   if (idx >= 0) pinnedSignals.splice(idx, 1);
   else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
   localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
-  updateTelemetry(); renderSignals();
+  
+function toggleSideRail() {
+  document.getElementById("sideRail").classList.toggle("collapsed");
+}
+const pad = document.getElementById("railScratchpad");
+if (pad) {
+  pad.value = localStorage.getItem("ssb_scratchpad") || "";
+  pad.addEventListener("input", () => localStorage.setItem("ssb_scratchpad", pad.value));
+}
+
+updateTelemetry(); renderSignals();
 }
 async function loadFeeds() {
   const box = document.getElementById("signalsList");
