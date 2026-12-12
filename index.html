@@ -535,6 +535,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
       <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
     </div>
+    <button class="btn btn-red" onclick="resetHUDConfig()" title="Clear cached keys, notes & layout">↺ RESET HUD</button>
     <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
@@ -1007,6 +1008,13 @@ function togglePin(title, link) {
   else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
   localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
   
+
+function resetHUDConfig() {
+  if (!confirm("Reset all HUD settings, saved API key, pinned signals, and scratchpad?")) return;
+  localStorage.clear();
+  location.reload();
+}
+
 function toggleSideRail() {
   const rail = document.getElementById("sideRail");
   if (!rail) return;
