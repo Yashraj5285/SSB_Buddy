@@ -2491,5 +2491,50 @@ async function submitGpePlan() {
 window.addEventListener("load", () => setTimeout(initGpeSketchPad, 600));
 </script>
 
+
+<div id="boardConferencePanel" style="margin-top:12px; padding:12px; border:1px solid rgba(251,191,36,0.4); border-radius:8px; background:rgba(7,13,10,0.85);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span style="color:#fbbf24; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🎖 DAY-5 BOARD CONFERENCE CONSISTENCY SIMULATOR (PSYCH × GTO × IO)</span>
+    <button type="button" class="btn btn-amber" onclick="runBoardConference()">⚖️ RUN FINAL BOARD CONFERENCE</button>
+  </div>
+  <div style="font-size:0.74rem; color:#94b8a3; margin-bottom:8px;">
+    Cross-checks your PIQ Dossier, TAT/Psych stories, GPE plan, and Lecturette delivery for consistency—then grills you with 3 Board President questions.
+  </div>
+  <pre id="boardConferenceOut" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Click ⚖️ RUN FINAL BOARD CONFERENCE after practicing across Psych, GTO, and PIQ to get your Day-5 Board Verdict &amp; Conference Questions.</pre>
+</div>
+
+
+<script>
+async function runBoardConference() {
+  const out = document.getElementById("boardConferenceOut");
+  const piq = localStorage.getItem("ssb_piq_data") || document.querySelector("#sec-io textarea, [id*='io'] textarea")?.value || "Not filled yet";
+  const tat = typeof customTatStories !== "undefined" && Object.keys(customTatStories).length
+    ? JSON.stringify(customTatStories)
+    : (document.getElementById("tatCurrentStory")?.value || "No custom TAT stories saved yet");
+  const gpe = document.getElementById("gpePlanInput")?.value || "No GPE plan written yet";
+  const lect = document.getElementById("coachTranscript")?.value || "No Lecturette transcript recorded yet";
+
+  const dossier = `PIQ DOSSIER:\n${piq}\n\nPSYCH / TAT STORIES:\n${tat}\n\nGTO GPE PLAN:\n${gpe}\n\nGTO LECTURETTE:\n${lect}`;
+  out.textContent = "⏳ Convening Board President, Psychologist, GTO & IO for Day-5 Conference...";
+
+  try {
+    const res = await fetch("/api/ssb_ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "board_conference",
+        topic: "Day-5 SSB Final Board Conference",
+        transcript: dossier,
+        api_key: localStorage.getItem("ssb_gemini_key") || ""
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "No verdict returned.";
+  } catch (err) {
+    out.textContent = "❌ Conference error: " + err.message;
+  }
+}
+</script>
+
 </body>
 </html>

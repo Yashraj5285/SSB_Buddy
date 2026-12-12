@@ -105,7 +105,17 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "gpe_gto_eval":
+            if mode == "board_conference":
+                prompt = (
+                    "You are the SSB Board President conducting the Day-5 Final Board Conference alongside the Psychologist, GTO, and Interviewing Officer.\n"
+                    f"Candidate Dossier & Multi-Assessor Inputs:\n{transcript}\n\n"
+                    "Evaluate cross-assessor consistency across Psych (TAT/WAT/SRT/SDT), GTO (Lecturette/GPE), and IO (PIQ) and deliver:\n"
+                    "1. BOARD CONFERENCE VERDICT: 'RECOMMENDED' or 'BORDERLINE — DEEP CROSS-EXAMINATION REQUIRED' with confidence %\n"
+                    "2. CROSS-ASSESSOR CONSISTENCY AUDIT: Check if self-image (PIQ/SDT) matches subconscious actions (TAT/SRT) and ground execution (GPE/Lecturette).\n"
+                    "3. 3 TOUGH BOARD PRESIDENT CONFERENCE QUESTIONS: Sharp, realistic questions probing any weak OLQ or discrepancy.\n"
+                    "4. MODEL WINNING ANSWERS: Crisp, honest, officer-like ways to answer those 3 conference questions."
+                )
+            elif mode == "gpe_gto_eval":
                 prompt = (
                     f"You are a Senior SSB GTO grading a candidate's Group Planning Exercise (GPE) Individual Written Solution.\n"
                     f"GPE Model Brief:\n{topic}\n\nCandidate's Tactical Plan:\n{transcript}\n\n"

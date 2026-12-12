@@ -48,12 +48,12 @@
 
 ```bash
 git clone https://github.com
-cd SSB_Buddy
+cd SSB_Josh
 export GEMINI_API_KEY="your_aistudio_api_key"
 python3 app.py
 ```
 
-Open **`http://localhost:8000`** locally or launch the live app at **[ssbbuddy.vercel.app](https://vercel.app)**.
+Open **`http://localhost:8000`** locally or launch the live app at **[josh-updates.vercel.app](https://vercel.app)**.
 
 ---
 
