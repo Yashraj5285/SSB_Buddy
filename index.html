@@ -469,6 +469,95 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   .card, .ai-box, textarea { border: 1px solid #333 !important; background: #fff !important; color: #000 !important; box-shadow: none !important; }
   .view { display: block !important; page-break-inside: avoid; margin-bottom: 16px; }
 }
+
+/* MOBILE-FIRST RESPONSIVE OPTIMIZATION */
+@media (pointer: coarse), (max-width: 860px) {
+  #tacticalCursorDot, #tacticalCursorRing, #cursorGridTag {
+    display: none !important;
+  }
+  body, a, button, input, textarea, select, label {
+    cursor: auto !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .topbar h1 {
+    font-size: 1.05rem !important;
+  }
+  .telemetry {
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .telemetry .btn {
+    padding: 6px 9px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .app-shell {
+    flex-direction: column;
+  }
+  .side-rail {
+    width: 100% !important;
+    flex-direction: row !important;
+    overflow-x: auto;
+    padding: 8px 10px !important;
+    gap: 8px;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    -webkit-overflow-scrolling: touch;
+  }
+  .side-rail.collapsed {
+    display: none !important;
+  }
+  .rail-btn {
+    min-width: 148px;
+    flex-shrink: 0;
+    padding: 8px 10px;
+  }
+  .rail-pad-wrap, .rail-hdr {
+    display: none !important;
+  }
+  .container {
+    padding: 12px !important;
+  }
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .card {
+    padding: 14px !important;
+  }
+  .card-hdr {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 0.76rem;
+  }
+  input, textarea, select {
+    font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+  }
+  .timer-display {
+    font-size: 2.1rem !important;
+  }
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
 </style>
 </head>
 <body>
