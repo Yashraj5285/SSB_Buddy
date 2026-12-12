@@ -71,7 +71,7 @@ class handler(BaseHTTPRequestHandler):
             list_req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?key=" + api_key)
             with urllib.request.urlopen(list_req, timeout=10) as lr:
                 models_data = json.loads(lr.read().decode("utf-8")).get("models", [])
-            valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower()]
+            valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ["tts", "image", "audio", "lite"])]
             if not valid:
                 valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", [])]
             model_path = valid[0] if valid else "models/gemini-2.0-flash"
