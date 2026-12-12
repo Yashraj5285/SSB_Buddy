@@ -68,7 +68,7 @@ class handler(BaseHTTPRequestHandler):
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 
         try:
-            gen_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key
+            gen_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + api_key
             req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=25) as r:
                 res = json.loads(r.read().decode("utf-8"))
