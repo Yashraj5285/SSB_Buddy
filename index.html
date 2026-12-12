@@ -796,7 +796,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <input type="text" id="ssbBoardName" placeholder="e.g. 11 SSB Allahabad" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:155px;">
     <input type="date" id="ssbReportDate" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;">
     <button type="button" class="btn btn-amber" onclick="saveSsbTarget()">💾 SET</button>
-    <span id="ssbTMinusBadge" style="font-family:monospace;font-weight:700;color:#4ade80;font-size:.85rem;">SET REPORTING DATE</span>
+    <span id="ssbTMinusBadge" style="font-family:monospace;font-weight:700;color:#4ade80;font-size:.85rem;">SET REPORTING DATE</span><span id="hudRankPill" style="margin-left:8px;padding:3px 8px;border:1px solid #4ade8077;border-radius:5px;color:#fbbf24;font-family:monospace;font-size:.78rem">🔰 CADET • 0 XP</span>
   </div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.76rem;color:#cbd5e1;">
     <span>TODAY'S QUOTA:</span>
@@ -2848,6 +2848,40 @@ function importSsbBackup(ev) {
   };
   r.readAsText(f);
 }
+</script>
+<section id="sec-leaderboard" style="margin-top:18px;padding:16px;border:1px solid #fbbf2466;border-radius:10px;background:#070d0aeb">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <b style="color:#fbbf24">🏆 09 // MILITARY RANK &amp; BATTALION LEADERBOARD</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <input id="callsignIn" placeholder="Your Callsign" style="padding:4px 8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:135px">
+      <button type="button" class="btn btn-amber" onclick="saveCallsign()">💾 SET</button>
+      <button type="button" class="btn btn-green" onclick="copyRankCode()">📋 SHARE CODE</button>
+      <button type="button" class="btn" onclick="addPeerCode()">➕ ADD PEER</button>
+    </div>
+  </div>
+  <div style="font-size:.8rem;color:#4ade80;margin-bottom:6px" id="rankStatusTxt">RANK: 🔰 CADET (0 XP) → NEXT: ⭐ UO (100 XP)</div>
+  <div style="height:8px;background:#0b1510;border-radius:99px;overflow:hidden;margin-bottom:10px"><div id="rankBar" style="width:0%;height:100%;background:linear-gradient(90deg,#4ade80,#fbbf24)"></div></div>
+  <table style="width:100%;border-collapse:collapse;font-size:.8rem"><tbody id="lbBody"></tbody></table>
+</section>
+<script>
+const RANKS=[[0,"🔰 CADET"],[100,"⭐ UO"],[250,"⭐⭐ SUO"],[500,"🎖 GC"],[850,"⚔ LIEUTENANT"],[1300,"⚔⚔ CAPTAIN"],[2000,"🦁 MAJOR"],[3000,"🦅 COLONEL"]];
+const BOTS=[{n:"Chest 04 • Vikram",d:42,x:2150},{n:"Chest 11 • Ananya",d:29,x:1450},{n:"Chest 07 • Rohan",d:18,x:900},{n:"Chest 19 • Kabir",d:9,x:450}];
+function getRank(x){let c=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++)if(x>=RANKS[i][0]){c=RANKS[i];nx=RANKS[i+1]||null;}return{c,nx};}
+function renderSsbBoard(){
+  const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),x=d*50,n=localStorage.getItem("ssb_callsign")||"Yash Raj (YOU)";
+  const {c,nx}=getRank(x);
+  if(document.getElementById("hudRankPill"))document.getElementById("hudRankPill").textContent=`${c[1]} • ${x} XP`;
+  if(document.getElementById("rankStatusTxt"))document.getElementById("rankStatusTxt").textContent=`RANK: ${c[1]} (${x} XP)`+(nx?` → NEXT: ${nx[1]} (${nx[0]} XP)`:" • MAX RANK");
+  if(document.getElementById("rankBar"))document.getElementById("rankBar").style.width=(nx?Math.min(100,Math.round(((x-c[0])/(nx[0]-c[0]))*100)):100)+"%";
+  let peers=[];try{peers=JSON.parse(localStorage.getItem("ssb_peers")||"[]");}catch(e){}
+  const all=[{n,d,x,me:1},...peers,...BOTS].sort((a,b)=>b.x-a.x);
+  if(document.getElementById("lbBody"))document.getElementById("lbBody").innerHTML=all.map((r,i)=>`<tr style="border-bottom:1px solid #1e3a2a;${r.me?"color:#4ade80;font-weight:700":"color:#e2f1e8"}"><td style="padding:6px">#${i+1}</td><td style="padding:6px">${r.n}</td><td style="padding:6px;color:#fbbf24">${getRank(r.x).c[1]}</td><td style="padding:6px">${r.d} drills</td><td style="padding:6px">${r.x} XP</td></tr>`).join("");
+}
+function saveCallsign(){const v=document.getElementById("callsignIn").value.trim();if(v)localStorage.setItem("ssb_callsign",v);renderSsbBoard();}
+function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Yash Raj";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:
+"+code);}
+function addPeerCode(){const raw=prompt("Paste SSBJOSH-... code:");if(!raw||!raw.startsWith("SSBJOSH-"))return alert("Invalid code");try{const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(8)))));let arr=JSON.parse(localStorage.getItem("ssb_peers")||"[]").filter(z=>z.n!==p.n);arr.push(p);localStorage.setItem("ssb_peers",JSON.stringify(arr));renderSsbBoard();}catch(e){alert("Decode error");}}
+window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
 </script>
 </body>
 </html>
