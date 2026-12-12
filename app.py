@@ -105,7 +105,9 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "board_conference":
+            if mode == "av_delivery_audit":
+                prompt = f"SSB GTO & IO grading recorded video+speech.\nTopic: {topic}\n{transcript}\nScore /100: 1. Posture & Eye Contact (/30) 2. Vocal Pace & Fillers (/25) 3. Content & OLQs (/30) 4. 3 Fixes (/15)."
+            elif mode == "board_conference":
                 prompt = (
                     "You are the SSB Board President conducting the Day-5 Final Board Conference alongside the Psychologist, GTO, and Interviewing Officer.\n"
                     f"Candidate Dossier & Multi-Assessor Inputs:\n{transcript}\n\n"

@@ -1038,6 +1038,18 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <button type="button" class="btn btn-red" onclick="stopLecturetteCoach()">⏹ STOP</button>
       <button type="button" class="btn btn-amber" onclick="runPublicSpeakingAudit()">🧠 SCORE DELIVERY</button>
     </div>
+<div id="avStudioCard" style="margin-top:12px;padding:12px;border:1px solid #4ade8055;border-radius:8px;background:#070d0ad9">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#4ade80;font-size:.8rem">🎥 VIDEO + SPEECH MOCK STUDIO</b><span id="avTimer" style="color:#fbbf24;font-family:monospace">00:00</span></div>
+  <video id="avVid" autoplay muted playsinline style="width:100%;max-height:200px;background:#040806;border-radius:6px;object-fit:cover"></video>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+    <button type="button" id="avRec" class="btn btn-red" onclick="startAv()">⏺ REC VIDEO+MIC</button>
+    <button type="button" id="avStp" class="btn" onclick="stopAv()" disabled>⏹ STOP</button>
+    <button type="button" class="btn btn-green" onclick="evalAv()">🧠 AI FEEDBACK</button>
+    <a id="avDl" download="ssb-mock.webm" class="btn btn-amber" style="display:none;text-decoration:none">⬇ SAVE</a>
+  </div>
+  <textarea id="avTx" rows="3" placeholder="Live speech transcript appears here..." style="width:100%;margin-bottom:6px"></textarea>
+  <pre id="avOut" style="white-space:pre-wrap;font-size:.8rem;color:#e2f1e8;background:#0b1510;padding:8px;border-radius:6px;margin:0">Record your Lecturette/PI to get AI posture + speech feedback.</pre>
+</div>
   </div>
   <div id="coachTelemetry" style="font-size:0.75rem; color:#fbbf24; margin-bottom:8px;">
     STATUS: READY • TARGET PACE: 120–150 WPM • FILLERS TRACKED: um, uh, like, basically, actually, you know
@@ -2605,5 +2617,34 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
+<script>
+let avSt,avMr,avSr,avTi,avSec=0,avCh=[],avSnap="";
+async function startAv(){
+  const v=document.getElementById("avVid"),tx=document.getElementById("avTx");
+  avSt=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
+  v.srcObject=avSt;v.muted=true;v.controls=false;v.play();
+  avCh=[];avSec=0;tx.value="";avSnap="";
+  avMr=new MediaRecorder(avSt);
+  avMr.ondataavailable=e=>e.data.size&&avCh.push(e.data);
+  avMr.onstop=()=>{const u=URL.createObjectURL(new Blob(avCh,{type:"video/webm"}));v.srcObject=null;v.src=u;v.muted=false;v.controls=true;const d=document.getElementById("avDl");d.href=u;d.style.display="inline-flex";};
+  avMr.start();
+  setTimeout(()=>{const c=document.createElement("canvas");c.width=480;c.height=270;c.getContext("2d").drawImage(v,0,0,480,270);avSnap=c.toDataURL("image/jpeg",.7).split(",")[1];},2000);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){avSr=new SR();avSr.continuous=true;avSr.interimResults=true;avSr.lang="en-IN";let f="";avSr.onresult=e=>{let im="";for(let i=e.resultIndex;i<e.results.length;i++)e.results[i].isFinal?f+=e.results[i][0].transcript+" ":im+=e.results[i][0].transcript;tx.value=(f+im).trim();};avSr.start();}
+  document.getElementById("avRec").disabled=true;document.getElementById("avStp").disabled=false;
+  avTi=setInterval(()=>{avSec++;document.getElementById("avTimer").textContent=String(Math.floor(avSec/60)).padStart(2,"0")+":"+String(avSec%60).padStart(2,"0");},1000);
+}
+function stopAv(){
+  clearInterval(avTi);try{avSr.stop()}catch(e){}if(avMr&&avMr.state!=="inactive")avMr.stop();if(avSt)avSt.getTracks().forEach(t=>t.stop());
+  document.getElementById("avRec").disabled=false;document.getElementById("avStp").disabled=true;
+}
+async function evalAv(){
+  const out=document.getElementById("avOut"),tx=document.getElementById("avTx").value.trim();
+  if(!tx&&!avSnap)return out.textContent="Record first!";
+  out.textContent="Analyzing posture & speech...";
+  const r=await fetch("/api/ssb_ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"av_delivery_audit",topic:"Video+Speech Mock",transcript:`Duration:${avSec}s\n${tx}`,file_b64:avSnap,mime_type:avSnap?"image/jpeg":"",api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const d=await r.json();out.textContent=d.result||d.brief||"Done.";
+}
+</script>
 </body>
 </html>
