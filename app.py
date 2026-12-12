@@ -105,7 +105,16 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "public_speaking_coach":
+            if mode == "notebook_tat_audit":
+                prompt = (
+                    "You are an SSB Psychologist. Read the handwritten TAT story (or stories) from the uploaded notebook photo(s) carefully. "
+                    "First transcribe the handwritten story cleanly, then evaluate it on:\n"
+                    "1. HERO FRAMING & PERCEPTION: Age, gender, mood, and realistic connection to the scene.\n"
+                    "2. ACTION & EXECUTION: Did the hero take practical, resourceful, self-initiated steps?\n"
+                    "3. OUTCOME & WORD COUNT: Realistic positive resolution and whether length fits the 4-minute SSB target (90–120 words).\n"
+                    "4. 15 OLQs DEMONSTRATED & IMPROVEMENT FIXES: Specific officer-like qualities shown and 2 actionable tweaks."
+                )
+            elif mode == "public_speaking_coach":
                 wpm = data.get("wpm", 0)
                 fillers = data.get("fillers", 0)
                 duration = data.get("duration", "0s")
