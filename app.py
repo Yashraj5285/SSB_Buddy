@@ -100,7 +100,7 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
                 models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
                 answer = None
                 last_err = ""
-                host = "https://" + "https://googleapis.com"
+                host = "https://generativelanguage.googleapis.com"
                 path_prefix = "/v1beta/models/"
 
                 for m in models:
