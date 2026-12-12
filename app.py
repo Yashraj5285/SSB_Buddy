@@ -5,6 +5,12 @@ if os.path.exists(".env"):
             k, v = line.strip().split("=", 1)
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
+if os.path.exists(".env"):
+    for line in open(".env"):
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.strip().split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
 import json
 import urllib.request
 import urllib.error
@@ -76,7 +82,7 @@ def fetch_rss(sector):
     return items[:12] if items else FALLBACK_SIGNALS.get(sector, FALLBACK_SIGNALS["defense"])
 
 def call_gemini(prompt):
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    api_key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
     if not api_key:
         return "ERROR: GEMINI_API_KEY is not set. Run: export GEMINI_API_KEY='your_key' and restart python3 app.py."
     payload = json.dumps({
