@@ -174,23 +174,70 @@
     </div>
   </section>
 
-  <!-- PLACEHOLDER VIEWS FOR PHASE 2 & 3 -->
+  <!-- VIEW 02: STAGE-1 OIR & PPDT -->
   <section id="view-stage1" class="view">
-    <div class="card">
-      <div class="card-hdr"><div class="card-title">02 // STAGE-1 SCREENING SIMULATOR (PHASE 2)</div></div>
-      <div class="ai-box">Ready for Phase 2 build:
-• OIR Verbal & Non-Verbal 17-Minute Rapid Sprint
-• PPDT Simulator: 30s Hazy Scene Observation -> 1m Character Box Marking -> 4m Story Writing -> 1m Live Mic Narration with strict 60s buzzer.</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">👁 STAGE-1: PPDT SIMULATOR (30s VIEW → 4m WRITE → 1m NARRATE)</div>
+          <button class="btn btn-primary" onclick="newPPDTScene()">🖼 NEW SCENE</button>
+        </div>
+        <div class="ai-box" id="ppdtSceneBox" style="min-height:70px; margin-bottom:10px; border-color:var(--amber);">Click 🖼 NEW SCENE to load a hazy tactical PPDT scenario...</div>
+        <div class="timer-display" id="ppdtTimer">00:30</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button class="btn btn-amber" onclick="runPPDTStage(30, '30s OBSERVATION')">1. 30s VIEW</button>
+          <button class="btn btn-primary" onclick="runPPDTStage(240, '4m STORY WRITING')">2. 4m WRITE</button>
+          <button class="btn btn-green" onclick="startPPDTNarration()">3. 1m MIC NARRATE</button>
+          <button class="btn btn-red" onclick="stopPPDT()">⏹ STOP</button>
+        </div>
+        <input type="text" id="ppdtBoxInput" class="search-input" placeholder="Character Box: e.g., 3 Characters | Main Hero: M, 24, Positive | Action: Organizing flood rescue..." />
+        <textarea id="ppdtStory" rows="5" placeholder="Write your PPDT story (Past/Present tense, clear Hero, practical action, realistic outcome)..."></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn btn-green" onclick="evalPhase2('ppdt_eval', document.getElementById('ppdtSceneBox').textContent, document.getElementById('ppdtBoxInput').value + '\nStory: ' + document.getElementById('ppdtStory').value, 'stage1Output')">🧠 ASSESS PPDT STORY</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🧩 OIR QUICK SPRINT &amp; PPDT FEEDBACK</div>
+          <button class="btn btn-amber" onclick="nextOIR()">⚡ NEXT OIR Q</button>
+        </div>
+        <div id="oirBox" style="background:var(--panel-2); padding:10px; border-radius:4px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">Click ⚡ NEXT OIR Q for rapid Verbal/Non-Verbal Officer Intelligence Rating practice.</div>
+        <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR explanations appear here...</div>
+      </div>
     </div>
   </section>
 
+  <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
-    <div class="card">
-      <div class="card-hdr"><div class="card-title">03 // STAGE-2 PSYCHOLOGICAL BATTERY (PHASE 2)</div></div>
-      <div class="ai-box">Ready for Phase 2 build:
-• WAT (Word Association Test): 60 words @ 15 seconds each with audio beep + Gemini OLQ audit
-• SRT (Situation Reaction Test): 15 tactical/social dilemmas @ 30 seconds each
-• SDT (Self-Description Test): 15-minute 5-paragraph vault saved for IO cross-checking.</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">⚡ WAT (15s RAPID-FIRE) &amp; SRT (30s DILEMMAS)</div>
+          <div>
+            <button class="btn btn-amber" onclick="startWAT()">▶ START WAT (15s)</button>
+            <button class="btn btn-primary" onclick="startSRT()">▶ START SRT (30s)</button>
+          </div>
+        </div>
+        <div class="timer-display" id="psychTimer">00:15</div>
+        <div id="psychPrompt" style="font-family:var(--font-mono); font-size:1.15rem; font-weight:800; color:var(--accent); text-align:center; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:4px; margin-bottom:10px;">PRESS START WAT OR START SRT</div>
+        <input type="text" id="psychResponse" class="search-input" placeholder="Type your immediate natural reaction and press ENTER..." onkeydown="if(event.key==='Enter') submitPsychItem()" />
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="btn btn-green" onclick="submitPsychItem()">↵ SUBMIT &amp; NEXT</button>
+          <button class="btn btn-red" onclick="stopPsych()">⏹ END DRILL</button>
+          <button class="btn btn-primary" onclick="gradePsychBatch()">🧠 GEMINI OLQ AUDIT</button>
+        </div>
+        <textarea id="psychLog" rows="5" placeholder="Your timed WAT / SRT responses log automatically here..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🧠 PSYCHOLOGIST OLQ AUDIT &amp; SDT VAULT</div>
+          <button class="btn" onclick="saveSDT()">💾 SAVE SDT</button>
+        </div>
+        <textarea id="sdtVault" rows="5" placeholder="Self-Description Test (SDT): 1. Parents opinion | 2. Teachers/Superiors | 3. Friends | 4. Self-opinion | 5. Qualities to improve..." style="margin-bottom:10px;"></textarea>
+        <div class="ai-box" id="psychOutput">Complete 5–10 WAT words or SRT situations, then click 🧠 GEMINI OLQ AUDIT for Officer-Like Quality feedback!</div>
+      </div>
     </div>
   </section>
 
@@ -305,7 +352,125 @@ function togglePin(title, link) {
   if (idx >= 0) pinnedSignals.splice(idx, 1);
   else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
   localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
-  updateTelemetry();
+  
+const PPDT_SCENES = [
+  "HAZY SCENE 01: Three young adults standing near a flooded village embankment at dusk; one points toward a damaged wooden bridge while carrying a rope.",
+  "HAZY SCENE 02: Inside a dimly lit workshop, two figures examine a smoking electrical control panel while a third person holds a fire extinguisher.",
+  "HAZY SCENE 03: On a steep mountain trail, four trekkers halt beside an injured teammate sitting against a boulder as mist rolls in.",
+  "HAZY SCENE 04: Outside a rural primary school, a young person speaks to a group of villagers holding blueprints and saplings."
+];
+const OIR_BANK = [
+  { q: "SERIES: 3, 8, 18, 38, 78, ?", opts: ["148", "158", "156", "160"], ans: "158 (x2 + 2 pattern)" },
+  { q: "CODING: If ARMY is coded as BSNZ, how is NAVY coded?", opts: ["OBWZ", "OBXZ", "MBWX", "OCWZ"], ans: "OBWZ (+1 shift per letter)" },
+  { q: "DIRECTION: Facing North, turn 90° CW, then 180° ACW, then 45° CW. Direction now?", opts: ["North-West", "South-West", "North-East", "West"], ans: "North-West" },
+  { q: "ODD ONE OUT: Tejas, Rafale, Vikrant, Sukhoi", opts: ["Tejas", "Rafale", "Vikrant", "Sukhoi"], ans: "Vikrant (Aircraft Carrier; others are fighter jets)" }
+];
+const WAT_WORDS = ["CRISIS", "COMMAND", "FAILURE", "RISK", "BORDER", "TEAM", "PRESSURE", "DISCIPLINE", "STRENGTH", "RESPONSIBILITY", "AFRAID", "INITIATIVE", "DECISION", "DUTY", "COURAGE"];
+const SRT_BANK = [
+  "1. While travelling by train for your SSB interview, you notice smoke coming from under the seat in your coach. You...",
+  "2. You are captain of your college basketball team and your best player is injured 10 minutes before the final. You...",
+  "3. On a solo bike ride at night, you see an injured motorcyclist on a deserted stretch with weak mobile signal. You...",
+  "4. Two members of your NCC camp team refuse to work together during a critical obstacle task. You...",
+  "5. You realize you miscalculated the budget for an event starting in two hours. You..."
+];
+
+let ppdtTimer = null, psychTimer = null, psychMode = "wat", psychIdx = 0, psychSec = 15, oirIdx = 0;
+
+function newPPDTScene() {
+  document.getElementById("ppdtSceneBox").textContent = PPDT_SCENES[Math.floor(Math.random() * PPDT_SCENES.length)];
+}
+function stopPPDT() { clearInterval(ppdtTimer); }
+function runPPDTStage(sec, label) {
+  stopPPDT();
+  let rem = sec;
+  document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
+  ppdtTimer = setInterval(() => {
+    rem--;
+    document.getElementById("ppdtTimer").textContent = formatTime(rem) + " • " + label;
+    if (rem <= 0) { beep(); stopPPDT(); }
+  }, 1000);
+}
+function startPPDTNarration() {
+  runPPDTStage(60, "1m LIVE NARRATION");
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    const rec = new SpeechRec();
+    rec.lang = "en-IN";
+    rec.onresult = (e) => {
+      document.getElementById("stage1Output").textContent = "NARRATION TRANSCRIPT:\n" + e.results[0][0].transcript;
+    };
+    try { rec.start(); } catch (e) {}
+  }
+}
+function nextOIR() {
+  const item = OIR_BANK[oirIdx % OIR_BANK.length];
+  oirIdx++;
+  document.getElementById("oirBox").innerHTML = `<b>${item.q}</b><br><br>` +
+    item.opts.map(o => `<button class="btn" style="margin:3px;" onclick="document.getElementById('stage1Output').textContent='ANSWER: ${item.ans}'">${o}</button>`).join("");
+}
+
+function stopPsych() { clearInterval(psychTimer); }
+function startWAT() {
+  stopPsych(); psychMode = "wat"; psychIdx = 0;
+  document.getElementById("psychLog").value = "";
+  nextPsychStep();
+}
+function startSRT() {
+  stopPsych(); psychMode = "srt"; psychIdx = 0;
+  document.getElementById("psychLog").value = "";
+  nextPsychStep();
+}
+function nextPsychStep() {
+  clearInterval(psychTimer);
+  const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
+  if (psychIdx >= bank.length) {
+    document.getElementById("psychPrompt").textContent = "DRILL COMPLETE — CLICK GEMINI OLQ AUDIT";
+    beep(); return;
+  }
+  psychSec = psychMode === "wat" ? 15 : 30;
+  document.getElementById("psychPrompt").textContent = bank[psychIdx];
+  document.getElementById("psychResponse").value = "";
+  document.getElementById("psychResponse").focus();
+  document.getElementById("psychTimer").textContent = formatTime(psychSec);
+  psychTimer = setInterval(() => {
+    psychSec--;
+    document.getElementById("psychTimer").textContent = formatTime(psychSec);
+    if (psychSec <= 0) { beep(); submitPsychItem(); }
+  }, 1000);
+}
+function submitPsychItem() {
+  const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
+  if (psychIdx >= bank.length) return;
+  const resp = document.getElementById("psychResponse").value.trim() || "[TIMED OUT]";
+  document.getElementById("psychLog").value += `${bank[psychIdx]} -> ${resp}\n`;
+  psychIdx++;
+  nextPsychStep();
+}
+async function evalPhase2(mode, topic, transcript, outId) {
+  const out = document.getElementById(outId);
+  out.textContent = "Evaluating via Gemini SSB Assessor...";
+  const res = await fetch("/api/ssb_ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode, topic, transcript })
+  });
+  const data = await res.json();
+  out.textContent = data.result || "No response.";
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
+}
+function gradePsychBatch() {
+  const log = document.getElementById("psychLog").value.trim();
+  if (!log) return;
+  evalPhase2(psychMode === "wat" ? "wat_eval" : "srt_eval", psychMode.toUpperCase(), log, "psychOutput");
+}
+function saveSDT() {
+  localStorage.setItem("ssb_sdt", document.getElementById("sdtVault").value);
+  document.getElementById("psychOutput").textContent = "✅ SDT saved locally to your SSB Dossier!";
+}
+document.getElementById("sdtVault").value = localStorage.getItem("ssb_sdt") || "";
+newPPDTScene();
+
+updateTelemetry();
   renderSignals();
 }
 

@@ -164,6 +164,26 @@ class handler(BaseHTTPRequestHandler):
                     "2. WHY IT MATTERS FOR INDIA'S SECURITY / ECONOMY\n"
                     "3. LIKELY IO RAPID-FIRE QUESTION ON THIS."
                 )
+            elif mode == "ppdt_eval":
+                prompt = (
+                    f"You are an SSB Stage-1 Assessor evaluating a PPDT story.\n"
+                    f"Scenario Prompt: {topic}\n"
+                    f"Candidate Box & Story:\n{transcript}\n\n"
+                    "Evaluate strictly on:\n"
+                    "1. PERCEPTION & CHARACTER BOX ALIGNMENT (Age/Sex/Mood/Action clarity)\n"
+                    "2. HERO IDENTIFICATION & CONSTRUCTIVE ACTION (Did the hero solve the problem practically?)\n"
+                    "3. OUTCOME & 1-MINUTE NARRATION READINESS (Score /10 + 2 crisp fixes)."
+                )
+            elif mode == "wat_eval":
+                prompt = (
+                    f"You are an SSB Psychologist evaluating a 15-second Word Association Test (WAT) batch:\n{transcript}\n\n"
+                    "For each word-sentence pair, rate OLQ projection (Positive Action vs Passive/Preachy), flag weak responses, and rewrite them into crisp, natural officer-like sentences."
+                )
+            elif mode == "srt_eval":
+                prompt = (
+                    f"You are an SSB Psychologist evaluating Situation Reaction Test (SRT) responses:\n{transcript}\n\n"
+                    "Grade each response on Practicality, Speed of Action, Resourcefulness, and Completeness. Give an overall score /10 and sharper model responses."
+                )
             else:
                 prompt = f"Give 3 SSB points on {topic}"
 
