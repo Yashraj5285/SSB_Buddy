@@ -1,65 +1,25 @@
-<div align="center">
+# 🇮🇳 SSBJosh — 5-Day SSB Preparatory & Tactical OSINT Suite
 
-# 🛡 SSBJosh
-### *5-Day Services Selection Board (SSB) Preparatory Suite & OSINT Tactical HUD*
+**Live Tactical HUD:** https://ssb-josh.vercel.app • **Portfolio:** https://yashraj5285.github.io
 
-[![Live App](https://shields.io)](https://vercel.app)
-[![Python](https://shields.io)](https://python.org)
-[![Gemini AI](https://shields.io)](https://google.com)
-[![Portfolio](https://shields.io)](https://github.io)
+Full-stack Services Selection Board (SSB) training simulator engineered by **Yash Raj**—covering every stage from Stage-1 Screening to the Day-5 Board Conference with real-time Google Gemini AI evaluation.
 
-**Train across all 5 days of SSB—Screening, Psychology, GTO, and Personal Interview—in one zero-dependency tactical HUD.**
-
-<br/>
-
-<img src="./assets/preview.png" alt="SSBJosh Tactical HUD Preview" width="95%"/>
-
-</div>
+![SSBJosh Tactical Preview](assets/preview.png)
 
 ---
 
-## ⚡ System Architecture
+## Core Modules (All 5 Days Covered)
 
-```text
-┌──────────────────────┐     ┌─────────────────────────┐     ┌──────────────────────────┐
-│  OSINT & GK ENGINE   │────▶│   5-DAY DRILL MODULES   │────▶│   GEMINI AI ASSESSOR     │
-│  Defence • PIB • MEA │     │  OIR • PPDT • WAT • SRT │     │  OLQ Audit • IO Cross-Q  │
-│  ISRO • 18 Offline   │     │  GTO • GPE • 12-TAT     │     │  PIQ Parser • GD Briefs  │
-└──────────────────────┘     └─────────────────────────┘     └──────────────────────────┘
-```
-
----
-
-## 🎯 6-Module SSB Training Suite
-
-| Module | SSB Stage | Core Capabilities |
-| :--- | :--- | :--- |
-| **00 // Command Home** | Overview | Mission launchpad, live telemetry, and 1-click drill navigation |
-| **01 // Intel & GK Vault** | Current Affairs & GD | Live Defence, PIB, Geopolitics & ISRO feeds, AI SSB angles, and 18 offline study briefs |
-| **02 // Stage-1 Screening** | Day 1 (OIR & PPDT) | Timed Verbal/Non-Verbal OIR sprint + PPDT simulator (*30s view → 4m story → 1m voice*) |
-| **03 // Psych Suite** | Day 2 (WAT, SRT & SDT) | 15s WAT & 30s SRT rapid-fire drills with `Enter`-submission + persistent SDT vault |
-| **04 // GTO Ground** | Days 3–4 (Lecturette) | 3-Min Lecturette timer with **45+ real board cards**, live WPM/filler tracker & IO follow-ups |
-| **05 // IO & OLQ Radar** | Days 2–4 (Interview) | Persistent PIQ dossier, tailored rapid-fire IO simulator, and HTML5 `<canvas>` **15-OLQ Radar** |
-| **06 // GPE & 12-TAT** | Tactical Planning | Interactive Group Planning Exercise sand-table, 12-slide TAT mode & printable PDF dossier |
+* **01 // Intel & GK Vault:** Live Defence, PIB, Geopolitics & ISRO feeds with 1-click AI SSB angles and 18 offline study/GD briefs.
+* **02 // Stage-1 Screening:** OIR Quick Sprint + PPDT Simulator (`30s view → 4m write → 1m mic narration`) with AI Psychologist audit & notebook photo upload.
+* **03 // Psych Suite:** Rapid-fire WAT (`15s`), SRT (`30s`), and SDT Vault with OLQ scoring and handwritten notebook OCR audit.
+* **04 // GTO Ground & Video+Speech Studio:** 45+ real SSB Lecturette cards, live WPM/filler tracking, and **Real-Time Camera + Mic Video Recorder** with AI posture, eye-contact & delivery scoring.
+* **05 // IO Interview & Blind Audio Rapid-Fire:** Persistent PIQ Dossier, `15-OLQ` Readiness Radar, Tailored IO Rapid-Fire, and **Voice-Only Blind Audio Stress Mode**.
+* **06 // GPE Sand-Table & 12-Slide TAT:** Interactive tactical map canvas (`Team Alpha / Bravo / Danger Routes`), GTO Time-Distance-Speed grader, and custom `.pptx`/`.pdf`/image 12-slide TAT player.
+* **07 // Unified GTO & IO Command Console:** Expanded side-by-side assessment panes with a 1-click full-screen browser tab pop-out.
+* **08 // Multi-Candidate GD & Command Task Arena:** Live 3-lead GD sparring (`Chest No. 4, 9 & 14`) and GTO obstacle scenarios with stress variations.
+* **HUD Telemetry & Mobile PWA:** SSB Reporting Date `T-Minus` countdown, daily drill checklist, and 1-tap mobile app install (`manifest.json` + Service Worker).
 
 ---
 
-## 🚀 Local Quick Start
-
-```bash
-git clone https://github.com
-cd SSB_Josh
-export GEMINI_API_KEY="your_aistudio_api_key"
-python3 app.py
-```
-
-Open **`http://localhost:8000`** locally or launch the live app at **[ssb-josh.vercel.app](https://vercel.app)**.
-
----
-
-<div align="center">
-
-**Engineered by [Yash Raj](https://github.io)** • Sainik School Purulia '26 • B.Tech CSE @ Techno India University  
-*Service Before Self • Jai Hind 🇮🇳*
-
-</div>
+*Service Before Self • Engineered by Yash Raj • Jai Hind*
