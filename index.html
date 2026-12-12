@@ -788,7 +788,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <button class="stage-btn" onclick="switchStage('io', this)">05 // STAGE-2: IO INTERVIEW<span>PIQ + OLQ RADAR</span></button>
   </nav>
   <!-- VIEW 01: INTEL & OFFLINE STUDY DOCS VAULT -->
-  <section id="view-home" class="panel active">
+  <section id="view-home" class="view active">
       <div class="hero-banner">
         <div class="hero-status">● SYSTEM ONLINE // 5-DAY SSB &amp; OSINT ENGINE ACTIVE</div>
         <div class="hero-eyebrow">✦ NEXT-GEN AI SSB PREPARATORY &amp; TACTICAL BRIEFING STUDIO</div>
@@ -797,9 +797,9 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           Full-stack Services Selection Board simulator engineered by <strong>Yash Raj</strong>—combining live defense OSINT briefings, Stage-1 OIR &amp; PPDT timers, rapid-fire WAT/SRT psych drills, GTO Lecturette WPM tracking, GPE sand-tables, and AI Interviewer cross-examination.
         </p>
         <div class="hero-actions">
-          <button class="btn btn-green" style="padding:11px 18px; font-size:0.84rem;" onclick="document.querySelectorAll('.rail-btn')[2].click()">⚡ LAUNCH STAGE-1 PPDT →</button>
-          <button class="btn btn-amber" style="padding:11px 18px; font-size:0.84rem;" onclick="document.querySelectorAll('.rail-btn')[1].click()">📡 OPEN OSINT INTEL VAULT</button>
-          <button class="btn" style="padding:11px 18px; font-size:0.84rem;" onclick="document.querySelectorAll('.rail-btn')[5].click()">🎯 15-OLQ RADAR &amp; IO</button>
+          <button class="btn btn-green" style="padding:11px 18px; font-size:0.84rem;" onclick="switchStage('stage1', document.querySelectorAll('.rail-btn')[2])">⚡ LAUNCH STAGE-1 PPDT →</button>
+          <button class="btn btn-amber" style="padding:11px 18px; font-size:0.84rem;" onclick="switchStage('intel', document.querySelectorAll('.rail-btn')[1])">📡 OPEN OSINT INTEL VAULT</button>
+          <button class="btn" style="padding:11px 18px; font-size:0.84rem;" onclick="switchStage('io', document.querySelectorAll('.rail-btn')[5])">🎯 15-OLQ RADAR &amp; IO</button>
         </div>
         <div class="hero-stats">
           <div class="hstat"><b>5 DAYS</b><span>COMPLETE SSB COVERAGE</span></div>
@@ -810,32 +810,32 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       </div>
 
       <div class="mod-launch-grid">
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[1].click()">
+        <div class="mod-tile" onclick="switchStage('intel', document.querySelectorAll('.rail-btn')[1])">
           <span style="color:#fbbf24; font-size:0.72rem; font-weight:700;">01 // INTEL &amp; GK VAULT</span>
           <h4>Live Defense OSINT &amp; Study Docs</h4>
           <p>Real-time Defence, PIB, Geopolitics &amp; ISRO feeds paired with 1-click AI SSB angles and 18 offline GD briefs.</p>
         </div>
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[2].click()">
+        <div class="mod-tile" onclick="switchStage('stage1', document.querySelectorAll('.rail-btn')[2])">
           <span style="color:#4ade80; font-size:0.72rem; font-weight:700;">02 // STAGE-1 SCREENING</span>
           <h4>OIR Sprint &amp; PPDT Simulator</h4>
           <p>30-second hazy picture perception, 4-minute story writing, and 1-minute live narration with AI Psychologist audit.</p>
         </div>
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[3].click()">
+        <div class="mod-tile" onclick="switchStage('psych', document.querySelectorAll('.rail-btn')[3])">
           <span style="color:#4ade80; font-size:0.72rem; font-weight:700;">03 // PSYCH SUITE</span>
           <h4>WAT (15s), SRT (30s) &amp; SDT Vault</h4>
           <p>High-tempo rapid-fire Word Association and Situation Reaction drills with instant Enter-submission and OLQ scoring.</p>
         </div>
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[4].click()">
+        <div class="mod-tile" onclick="switchStage('gto', document.querySelectorAll('.rail-btn')[4])">
           <span style="color:#fbbf24; font-size:0.72rem; font-weight:700;">04 // GTO GROUND</span>
           <h4>3-Min Lecturette &amp; WPM Tracker</h4>
           <p>45+ real SSB board cards, 3-minute prep scratchpad, live speech-to-text WPM/filler tracking, and IO cross-questions.</p>
         </div>
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[5].click()">
+        <div class="mod-tile" onclick="switchStage('io', document.querySelectorAll('.rail-btn')[5])">
           <span style="color:#4ade80; font-size:0.72rem; font-weight:700;">05 // IO INTERVIEW</span>
           <h4>PIQ Dossier &amp; 15-OLQ Radar</h4>
           <p>Persistent PIQ profile, tailored rapid-fire IO interview simulator, 3-lead GD sparring, and interactive OLQ radar chart.</p>
         </div>
-        <div class="mod-tile" onclick="document.querySelectorAll('.rail-btn')[6].click()">
+        <div class="mod-tile" onclick="switchStage('gpe', document.querySelectorAll('.rail-btn')[6])">
           <span style="color:#fbbf24; font-size:0.72rem; font-weight:700;">06 // GPE &amp; 12-TAT</span>
           <h4>Tactical Sand-Table &amp; Full TAT</h4>
           <p>Interactive Group Planning Exercise map canvas, 12-slide TAT battery mode, and 1-click printable PDF dossier export.</p>
@@ -1391,7 +1391,7 @@ async function loadFeeds() {
   try {
     const res = await fetch(`/api/feeds?sector=${currentSector}`);
     const data = await res.json();
-    allSignals = data.signals || [];
+    allSignals = (data.signals || data.items || []);
     renderSignals();
   } catch (e) { box.textContent = "Offline mode active — use Study Docs Vault below."; }
 }
