@@ -1,7 +1,8 @@
+import json
 import os
-import feedparser
+import urllib.request
+import xml.etree.ElementTree as ET
 from flask import Flask, jsonify, render_template_string, request
-from google import genai
 
 app = Flask(__name__)
 
@@ -51,12 +52,12 @@ HTML = """<!DOCTYPE html>
       <option value="geopolitics">Sector: Global Geopolitics</option>
       <option value="aerospace">Sector: ISRO &amp; Aerospace</option>
     </select>
-    <input id="apikey" type="password" placeholder="Paste Gemini API Key..." style="flex:1;min-width:220px" />
+    <input id="apikey" type="password" placeholder="Optional: Gemini API Key..." style="flex:1;min-width:220px" />
     <button class="primary" onclick="generateBrief()">⚡ GENERATE AI SSB BRIEF</button>
   </div>
   <div class="grid">
     <div class="panel"><h2>📡 INTERCEPTED SIGNALS (LIVE)</h2><div id="feed-list">Scanning...</div></div>
-    <div class="panel"><h2>🧠 AI SSB TACTICAL SYNTHESIS</h2><div id="brief-box" class="brief-out">Paste your Gemini API key above and click "GENERATE AI SSB BRIEF" to synthesize today's takeaways and SSB Lecturette topics.</div></div>
+    <div class="panel"><h2>🧠 AI SSB TACTICAL SYNTHESIS</h2><div id="brief-box" class="brief-out">Click "GENERATE AI SSB BRIEF" to synthesize today's takeaways and SSB Lecturette topics.</div></div>
   </div>
 </div>
 <script>
@@ -93,8 +94,18 @@ def index():
 def intel():
     if request.method == "GET":
         sector = request.args.get("sector", "defense")
-        feed = feedparser.parse(FEEDS.get(sector, FEEDS["defense"]))
-        items = [{"title": e.title, "published": e.get("published", "Recent"), "link": e.link} for e in feed.entries[:10]]
+        url = FEEDS.get(sector, FEEDS["defense"])
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            xml_data = r.read()
+        root = ET.fromstring(xml_data)
+        items = []
+        for item in root.findall(".//item")[:10]:
+            items.append({
+                "title": item.findtext("title", ""),
+                "published": item.findtext("pubDate", "Recent"),
+                "link": item.findtext("link", "#")
+            })
         return jsonify({"items": items})
 
     body = request.get_json(silent=True) or {}
@@ -102,15 +113,15 @@ def intel():
     sector = body.get("sector", "Defense")
     headlines = body.get("headlines", [])
     if not api_key:
-        return jsonify({"error": "Paste your Gemini API key in the input box above first."}), 400
+        return jsonify({"error": "Missing Gemini API key."}), 400
 
     prompt = f"Military intelligence analyst SSB brief for {sector}:\n" + "\n".join(headlines) + "\nProvide: 1) Top 3 Strategic Takeaways 2) Impact on India's National Security 3) 1 Potential SSB Lecturette / GD Topic."
+    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
     try:
-        client = genai.Client(api_key=api_key)
-        resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-        return jsonify({"brief": resp.text})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+        text = res["candidates"][0]["content"]["parts"][0]["text"]
+        return jsonify({"brief": text})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
