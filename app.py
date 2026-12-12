@@ -132,7 +132,7 @@ class handler(BaseHTTPRequestHandler):
 
         prompt = f"Military intelligence analyst SSB brief for {sector}:\n" + "\n".join(headlines) + "\nProvide: 1) Top 3 Strategic Takeaways 2) Impact on India's National Security 3) 1 Potential SSB Lecturette / GD Topic."
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
                 res = json.loads(r.read().decode("utf-8"))
