@@ -4,6 +4,7 @@ import json
 import os
 import urllib.request
 import urllib.error
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 if os.path.exists(".env"):
@@ -14,14 +15,14 @@ if os.path.exists(".env"):
 
 PORT = int(os.environ.get("PORT", 8000))
 
-RSS_FEEDS = {
-    "defense": "https://google.com",
-    "pib": "https://google.com",
-    "geopolitics": "https://google.com",
-    "space": "https://google.com"
+RSS_QUERIES = {
+    "defense": "Indian+Armed+Forces+DRDO+Defence",
+    "pib": "Ministry+of+Defence+India+PIB",
+    "geopolitics": "India+Foreign+Policy+Geopolitics+Indo+Pacific",
+    "space": "ISRO+Space+Technology+India"
 }
 
-class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
+class handler(http.server.SimpleHTTPRequestHandler):
     def _send_json(self, data, status=200):
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
@@ -35,7 +36,8 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
             sector = "defense"
             if "sector=" in self.path:
                 sector = self.path.split("sector=")[1].split("&")[0]
-            feed_url = RSS_FEEDS.get(sector, RSS_FEEDS["defense"])
+            q = RSS_QUERIES.get(sector, RSS_QUERIES["defense"])
+            feed_url = "https://google.com" + "/rss/search?q=" + q + "&hl=en-IN&gl=IN&ceid=IN:en"
             try:
                 req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=8) as resp:
@@ -87,7 +89,7 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
                         f"• SUBJECT: {topic or 'SSB Tactical Drill'}\n"
                         f"• OLQ FOCUS: Effective Intelligence, Organizing Ability, Social Adaptability & Initiative.\n"
                         f"• FRAMEWORK: 1) Identify core objective & constraints. 2) Divide resources & assign sub-leaders. 3) Execute safely & verify outcome.\n"
-                        f"• TIP: Click 🔑 API KEY in the top bar (or set GEMINI_API_KEY in .env) for live Gemini AI grading."
+                        f"• TIP: Paste a free AIzaSy... key from https://google.com via 🔑 API KEY."
                     )
                     self._send_json({"result": offline, "brief": offline})
                     return
@@ -95,12 +97,15 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
                 parts = [{"text": prompt}]
                 if data.get("file_b64"):
                     parts.append({"inline_data": {"mime_type": data.get("mime_type", "image/jpeg"), "data": data["file_b64"]}})
-                payload = {"contents": [{"parts": parts}]}
+                payload = {
+                    "contents": [{"parts": parts}],
+                    "generationConfig": {"thinkingConfig": {"thinkingBudget": 0}}
+                }
 
-                models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
+                models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
                 answer = None
                 last_err = ""
-                host = "https://generativelanguage.googleapis.com"
+                host = "https://generativelanguage." + "googleapis.com"
                 path_prefix = "/v1beta/models/"
 
                 for m in models:
@@ -111,12 +116,12 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
                             data=json.dumps(payload).encode("utf-8"),
                             headers={"Content-Type": "application/json"}
                         )
-                        with urllib.request.urlopen(req, timeout=25) as resp:
+                        with urllib.request.urlopen(req, timeout=20) as resp:
                             res_data = json.loads(resp.read().decode("utf-8"))
                             answer = res_data["candidates"][0]["content"]["parts"][0]["text"]
                             break
                     except urllib.error.HTTPError as he:
-                        last_err = f"{m} (HTTP {he.code}): {he.read().decode('utf-8', errors='ignore')[:180]}"
+                        last_err = f"{m} (HTTP {he.code}): {he.read().decode('utf-8', errors='ignore')[:160]}"
                     except Exception as ex:
                         last_err = f"{m}: {str(ex)}"
 
@@ -137,6 +142,6 @@ class SSBBuddyHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), SSBBuddyHandler) as httpd:
+    with socketserver.TCPServer(("", PORT), handler) as httpd:
         print(f"🎖 SSB Buddy HUD running at http://localhost:{PORT}")
         httpd.serve_forever()
