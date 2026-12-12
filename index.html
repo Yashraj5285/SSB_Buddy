@@ -271,9 +271,13 @@
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">🪪 DIGITAL PIQ DOSSIER &amp; IO SIMULATOR</div>
-          <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-amber" style="cursor:pointer;">📂 UPLOAD PIQ (PDF/IMG/TXT)<input type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" style="display:none;" onchange="handlePIQUpload(event)" /></label>
+            <button class="btn" onclick="dictatePIQ()">🎙 DICTATE</button>
+            <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button>
+          </div>
         </div>
-        <textarea id="piqForm" rows="6" placeholder="Fill PIQ details (Name, Hometown, School/College, NCC, Sports, Hobbies, Why Armed Forces)..."></textarea>
+        <textarea id="piqForm" rows="6" placeholder="Type, dictate, or upload your PIQ (.pdf, photo/screenshot of PIQ form, .txt, .json)..."></textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
           <button class="btn btn-primary" onclick="startIOInterview()">🎙 TAILORED IO RAPID-FIRE</button>
           <button class="btn btn-amber" onclick="sparGDFromGK()">🗣 SPAR ON SELECTED GD BRIEF</button>
@@ -707,6 +711,50 @@ function gradePsychBatch() { const log = document.getElementById("psychLog").val
 function saveSDT() { localStorage.setItem("ssb_sdt", document.getElementById("sdtVault").value); document.getElementById("psychOutput").textContent = "✅ SDT saved locally!"; }
 
 function savePIQ() { localStorage.setItem("ssb_piq", document.getElementById("piqForm").value); document.getElementById("ioOutput").textContent = "✅ PIQ saved locally!"; drawOLQRadar(); }
+
+function dictatePIQ() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) { document.getElementById("ioOutput").textContent = "Speech recognition not supported in this browser."; return; }
+  const rec = new SpeechRec(); rec.lang = "en-IN";
+  document.getElementById("ioOutput").textContent = "🎙 Listening... Speak your PIQ summary (Name, Hometown, College, NCC, Sports, Hobbies)...";
+  rec.onresult = (e) => {
+    const box = document.getElementById("piqForm");
+    box.value = (box.value ? box.value + "\n" : "") + e.results[0][0].transcript;
+    savePIQ();
+  };
+  try { rec.start(); } catch (err) {}
+}
+
+async function handlePIQUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const out = document.getElementById("ioOutput");
+  const box = document.getElementById("piqForm");
+  if (file.type.startsWith("text/") || /\.(txt|md|csv|json)$/i.test(file.name)) {
+    box.value = await file.text();
+    savePIQ();
+    out.textContent = `✅ Loaded PIQ from ${file.name} and saved locally!`;
+    return;
+  }
+  out.textContent = `⏳ Extracting PIQ details from ${file.name} via Gemini OCR...`;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const b64 = ev.target.result.split(",")[1];
+    try {
+      const res = await fetch("/api/ssb_ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "parse_piq", topic: file.name, transcript: "", file_b64: b64, mime_type: file.type || "application/pdf" })
+      });
+      const data = await res.json();
+      box.value = data.result || data.brief || "";
+      savePIQ();
+      out.textContent = `✅ Extracted & saved structured PIQ from ${file.name}! Click 🎙 TAILORED IO RAPID-FIRE to begin.`;
+    } catch (err) {
+      out.textContent = "Error parsing PIQ file: " + err.message;
+    }
+  };
+  reader.readAsDataURL(file);
+}
 async function startIOInterview() {
   const piq = document.getElementById("piqForm").value.trim();
   if (!piq) { document.getElementById("ioOutput").textContent = "Fill and save your PIQ details on the left first!"; return; }
