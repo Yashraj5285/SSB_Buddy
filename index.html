@@ -1097,6 +1097,33 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <div class="card-hdr">
             <div class="card-title">🎞 FULL 12-SLIDE TAT &amp; GTO FEEDBACK</div>
             <button class="btn btn-amber" onclick="startTATMarathon()">▶ START 12-SLIDE TAT</button>
+
+<div id="customTatDeckPanel" style="margin:10px 0; padding:12px; border:1px solid rgba(251,191,36,0.35); border-radius:8px; background:rgba(7,13,10,0.8);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span style="color:#fbbf24; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🖼 CUSTOM TAT SLIDE DECK (30s VIEW → 4m WRITE AUTO-CYCLE)</span>
+    <span id="tatDeckStatus" style="font-size:0.74rem; color:#4ade80;">READY • UPLOAD 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+    <input type="file" id="customTatFiles" accept="image/*" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
+    <button type="button" class="btn btn-green" onclick="startCustomTatCycle()">▶ START 30s PIC CYCLE</button>
+    <button type="button" class="btn" onclick="nextCustomTatSlide()">⏭ NEXT SLIDE</button>
+    <button type="button" class="btn btn-red" onclick="stopCustomTatCycle()">⏹ STOP</button>
+    <button type="button" class="btn btn-amber" onclick="evaluateCustomTatSet()">🧠 AI AUDIT ALL STORIES</button>
+  </div>
+  <div id="tatSlideViewport" style="display:none; text-align:center; padding:10px; background:#050a07; border:1px solid #1e3a2a; border-radius:8px; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span id="tatSlideBadge" style="color:#fbbf24; font-weight:700; font-size:0.8rem;">SLIDE 1 / 12 • VIEWING (30s)</span>
+      <span id="tatSlideTimer" style="color:#4ade80; font-family:monospace; font-size:1.15rem; font-weight:700;">00:30</span>
+    </div>
+    <img id="tatSlideImg" src="" alt="TAT Slide" style="max-height:280px; max-width:100%; border-radius:6px; border:1px solid #2d5a40; object-fit:contain;"/>
+    <div id="tatBlankNotice" style="display:none; padding:55px 16px; color:#94b8a3; font-size:0.95rem; border:1px dashed #2d5a40; border-radius:6px;">
+      ⬜ SLIDE 12 — BLANK SLIDE (Imagine your own positive scene and write your story below)
+    </div>
+  </div>
+  <textarea id="tatCurrentStory" rows="4" placeholder="Write your story for the active slide here (auto-saves when moving to next slide)..." style="width:100%; margin-bottom:6px;"></textarea>
+  <div id="tatSavedCount" style="font-size:0.74rem; color:#94b8a3;">SAVED STORIES: 0 / 12</div>
+</div>
+
           </div>
           <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Simulates 11 hazy slides + 12th Blank Slide (4 mins each). Write your TAT story or inspect GTO GPE feedback below:</p>
           <div class="ai-box" id="gpeOutput" style="min-height:280px;">GTO GPE evaluation &amp; TAT timer guidance appear here...</div>
@@ -1949,6 +1976,150 @@ async function runPublicSpeakingAudit() {
     out.textContent = data.result || data.brief || "No feedback returned.";
   } catch (err) {
     out.textContent = "❌ Error scoring delivery: " + err.message;
+  }
+}
+</script>
+
+
+<script>
+let customTatImages = [];
+let customTatStories = {};
+let tatIdx = 0;
+let tatPhase = "VIEW";
+let tatSecLeft = 30;
+let tatInterval = null;
+
+function loadCustomTatDeck(fileList) {
+  const files = Array.from(fileList || []).slice(0, 11);
+  customTatImages = files.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
+  customTatStories = {};
+  tatIdx = 0;
+  document.getElementById("tatDeckStatus").textContent = `LOADED ${customTatImages.length} CUSTOM PICS + BLANK SLIDE #${customTatImages.length + 1}`;
+  document.getElementById("tatSavedCount").textContent = `SAVED STORIES: 0 / ${customTatImages.length + 1}`;
+}
+
+function saveActiveTatStory() {
+  const txt = (document.getElementById("tatCurrentStory")?.value || "").trim();
+  if (txt) customTatStories[tatIdx + 1] = txt;
+  const total = Math.max(customTatImages.length + 1, 1);
+  document.getElementById("tatSavedCount").textContent = `SAVED STORIES: ${Object.keys(customTatStories).length} / ${total}`;
+}
+
+function renderCustomTatSlide() {
+  const total = customTatImages.length + 1;
+  const vp = document.getElementById("tatSlideViewport");
+  const img = document.getElementById("tatSlideImg");
+  const blank = document.getElementById("tatBlankNotice");
+  const badge = document.getElementById("tatSlideBadge");
+  const timerEl = document.getElementById("tatSlideTimer");
+  const box = document.getElementById("tatCurrentStory");
+
+  vp.style.display = "block";
+  box.value = customTatStories[tatIdx + 1] || "";
+
+  const isBlank = tatIdx >= customTatImages.length;
+  if (tatPhase === "VIEW") {
+    badge.textContent = `SLIDE ${tatIdx + 1} / ${total} • VIEW PICTURE (30s)`;
+    badge.style.color = "#fbbf24";
+    if (isBlank) {
+      img.style.display = "none";
+      blank.style.display = "block";
+    } else {
+      img.src = customTatImages[tatIdx].url;
+      img.style.display = "inline-block";
+      blank.style.display = "none";
+    }
+  } else {
+    badge.textContent = `SLIDE ${tatIdx + 1} / ${total} • WRITE STORY (4m)`;
+    badge.style.color = "#4ade80";
+    img.style.display = "none";
+    blank.style.display = "block";
+    blank.textContent = `✍️ PICTURE HIDDEN — WRITE YOUR STORY FOR SLIDE ${tatIdx + 1} (4 MINUTES)`;
+  }
+
+  const m = String(Math.floor(tatSecLeft / 60)).padStart(2, "0");
+  const s = String(tatSecLeft % 60).padStart(2, "0");
+  timerEl.textContent = `${m}:${s}`;
+}
+
+function startCustomTatCycle() {
+  if (!customTatImages.length) {
+    alert("Select 1 to 11 TAT picture files first using Choose Files!");
+    return;
+  }
+  clearInterval(tatInterval);
+  tatIdx = 0;
+  tatPhase = "VIEW";
+  tatSecLeft = 30;
+  renderCustomTatSlide();
+
+  tatInterval = setInterval(() => {
+    tatSecLeft--;
+    if (tatSecLeft <= 0) {
+      if (tatPhase === "VIEW") {
+        tatPhase = "WRITE";
+        tatSecLeft = 240; // 4 minutes story writing after 30s picture view
+      } else {
+        saveActiveTatStory();
+        if (tatIdx + 1 < customTatImages.length + 1) {
+          tatIdx++;
+          tatPhase = "VIEW";
+          tatSecLeft = 30; // Next picture automatically displays for 30s
+        } else {
+          stopCustomTatCycle();
+          document.getElementById("tatDeckStatus").textContent = "✅ FULL TAT CYCLE COMPLETE! CLICK 🧠 AI AUDIT ALL STORIES.";
+          return;
+        }
+      }
+    }
+    renderCustomTatSlide();
+  }, 1000);
+}
+
+function nextCustomTatSlide() {
+  if (!customTatImages.length) return;
+  saveActiveTatStory();
+  if (tatIdx + 1 < customTatImages.length + 1) {
+    tatIdx++;
+    tatPhase = "VIEW";
+    tatSecLeft = 30;
+    renderCustomTatSlide();
+  } else {
+    stopCustomTatCycle();
+  }
+}
+
+function stopCustomTatCycle() {
+  saveActiveTatStory();
+  clearInterval(tatInterval);
+  tatInterval = null;
+}
+
+async function evaluateCustomTatSet() {
+  stopCustomTatCycle();
+  const entries = Object.entries(customTatStories);
+  if (!entries.length) {
+    alert("Write at least one TAT story first!");
+    return;
+  }
+  const combined = entries.map(([num, st]) => `--- SLIDE ${num} ---\n${st}`).join("\n\n");
+  const out = document.querySelector("#sec-gpe pre, [id*='gpe'] pre") || document.createElement("pre");
+  out.textContent = "⏳ Running SSB Psychologist TAT Battery OLQ Audit...";
+  try {
+    const res = await fetch("/api/ssb_ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "psych_eval",
+        topic: "Custom 12-Slide TAT Battery",
+        transcript: combined,
+        api_key: localStorage.getItem("ssb_gemini_key") || ""
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "No feedback returned.";
+  } catch (e) {
+    out.textContent = "❌ Error auditing TAT stories: " + e.message;
   }
 }
 </script>
