@@ -68,17 +68,9 @@ class handler(BaseHTTPRequestHandler):
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 
         try:
-            list_req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?key=" + api_key)
-            with urllib.request.urlopen(list_req, timeout=10) as lr:
-                models_data = json.loads(lr.read().decode("utf-8")).get("models", [])
-            valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower() and not any(x in m["name"].lower() for x in ["tts", "image", "audio", "lite"])]
-            if not valid:
-                valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", [])]
-            model_path = valid[0] if valid else "models/gemini-2.0-flash"
-
-            gen_url = "https://generativelanguage.googleapis.com/v1beta/" + model_path + ":generateContent?key=" + api_key
+            gen_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key
             req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 res = json.loads(r.read().decode("utf-8"))
             text = res["candidates"][0]["content"]["parts"][0]["text"]
             self.wfile.write(json.dumps({"brief": text}).encode("utf-8"))
