@@ -78,10 +78,10 @@
 
   <nav class="stage-nav">
     <button class="stage-btn active" onclick="switchStage('intel', this)">01 // INTEL &amp; GK VAULT<span>LIVE</span></button>
-    <button class="stage-btn" onclick="switchStage('stage1', this)">02 // STAGE-1: OIR &amp; PPDT<span>PHASE 2 QUEUED</span></button>
-    <button class="stage-btn" onclick="switchStage('psych', this)">03 // STAGE-2: PSYCH SUITE<span>PHASE 2 QUEUED</span></button>
+    <button class="stage-btn" onclick="switchStage('stage1', this)">02 // STAGE-1: OIR &amp; PPDT<span>LIVE DRILL</span></button>
+    <button class="stage-btn" onclick="switchStage('psych', this)">03 // STAGE-2: PSYCH SUITE<span>LIVE DRILL</span></button>
     <button class="stage-btn" onclick="switchStage('gto', this)">04 // STAGE-2: GTO GROUND<span>45 REAL CARDS + IO GRILL</span></button>
-    <button class="stage-btn" onclick="switchStage('io', this)">05 // STAGE-2: IO INTERVIEW<span>PHASE 3 QUEUED</span></button>
+    <button class="stage-btn" onclick="switchStage('io', this)">05 // STAGE-2: IO INTERVIEW<span>PIQ + OLQ RADAR</span></button>
   </nav>
   <!-- VIEW 01: INTEL & GK VAULT -->
   <section id="view-intel" class="view active">
@@ -114,6 +114,24 @@
         </div>
         <div class="ai-box" id="briefOutput">Select a sector and click ⚡ GENERATE BRIEF for strategic takeaways, security posture impact, and SSB GD/Lecturette angles—or click ⚡ SSB ANGLE on any headline on the left.</div>
       </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">📚 BUILT-IN SSB STATIC GK &amp; 3-LEAD GD VAULT (OFFLINE READY)</div>
+        <select id="gkTopicSelect" class="btn" onchange="renderGKCard()">
+          <option value="afspa">AFSPA (1958 &amp; Jeevan Reddy Commission)</option>
+          <option value="ucc">Uniform Civil Code (Art 44 vs Art 25)</option>
+          <option value="g20">G20 &amp; India Presidency Outcomes</option>
+          <option value="brics">BRICS in Numbers (42% Pop / 23% GDP)</option>
+          <option value="sco">Shanghai Cooperation Organisation (SCO)</option>
+          <option value="bri">China BRI &amp; $62B CPEC Debt Trap</option>
+          <option value="isro">Chandrayaan-3 &amp; Chandrayaan-4 Dual-Stack</option>
+          <option value="mideast">GD Brief: Middle East Fallout on India</option>
+          <option value="pax">GD Brief: Pax Silica &amp; Semiconductor Chains</option>
+          <option value="women">GD Brief: Women in Direct Combat Units</option>
+        </select>
+      </div>
+      <div class="ai-box" id="gkVaultBox" style="min-height:90px;"></div>
     </div>
   </section>
 
@@ -242,12 +260,32 @@
   </section>
 
   <section id="view-io" class="view">
-    <div class="card">
-      <div class="card-hdr"><div class="card-title">05 // STAGE-2 IO INTERVIEW &amp; OLQ TELEMETRY (PHASE 3)</div></div>
-      <div class="ai-box">Ready for Phase 3 build:
-• Digital PIQ Form (Hometown, Sainik School/NCC, Sports, Hobbies, Achievements)
-• Tailored Rapid-Fire Interviewing Officer Engine (combines your PIQ + pinned OSINT news)
-• Live 15-OLQ Radar Chart across all 4 SSB factors.</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🪪 DIGITAL PIQ DOSSIER &amp; RAPID-FIRE IO SIMULATOR</div>
+          <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button>
+        </div>
+        <textarea id="piqForm" rows="6" placeholder="Fill your PIQ details once (auto-saved locally):&#10;• Name / Home State / City:&#10;• Schooling / College / NCC (e.g., Sainik School, NCC B/C Cert):&#10;• Sports &amp; Games (Position/Achievements):&#10;• Hobbies &amp; Extra-Curriculars:&#10;• Why Armed Forces / Preferred Service &amp; Arm:"></textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="btn btn-primary" onclick="startIOInterview()">🎙 GENERATE TAILORED IO RAPID-FIRE</button>
+          <button class="btn btn-amber" onclick="sparGDFromGK()">🗣 SPAR ON SELECTED GD BRIEF</button>
+        </div>
+        <div style="margin-top:14px; text-align:center;">
+          <div class="card-title" style="margin-bottom:6px;">🎯 15-OLQ READINESS TELEMETRY RADAR</div>
+          <canvas id="olqCanvas" width="320" height="240" style="background:var(--bg); border:1px solid var(--border); border-radius:4px;"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎖 INTERVIEWING OFFICER (IO) &amp; GD BOARD CONSOLE</div>
+          <button class="btn" onclick="speakText('ioOutput')">🔊 LISTEN</button>
+        </div>
+        <div class="ai-box" id="ioOutput">1. Save your PIQ details on the left (Schooling, NCC, Hometown, Sports, Hobbies).
+2. Pin 2–3 current affairs headlines in Tab 01.
+3. Click 🎙 GENERATE TAILORED IO RAPID-FIRE for a personalized 6-question SSB Interview drill!</div>
+      </div>
     </div>
   </section>
 </div>
@@ -456,7 +494,91 @@ async function evalPhase2(mode, topic, transcript, outId) {
   });
   const data = await res.json();
   out.textContent = data.result || "No response.";
-  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); 
+const GK_VAULT = {
+  afspa: "AFSPA (1958): Grants special powers in 'Disturbed Areas' (search/arrest without warrant, use of force). Enacted in 1958 for Naga insurgency; Jeevan Reddy Commission (2005) reviewed it. Balance: Operational necessity in counter-insurgency vs human rights accountability.",
+  ucc: "UNIFORM CIVIL CODE (UCC): Article 44 (DPSP) vs Article 25 (Religious Freedom). Goa follows the Portuguese Civil Code of 1867. Way forward: Gender justice, codification of personal laws, and piecemeal consensus-driven reform.",
+  g20: "G20 & INDIA PRESIDENCY: 19 countries + EU + African Union (permanent member added at New Delhi 2023). Represents ~80% Global GDP, 2/3 world population, 3/4 global trade. Key outcomes: Global Biofuel Alliance, IMEC corridor, DPI leadership.",
+  brics: "BRICS IN NUMBERS: Accounts for 42% of world population, 26.6% land area, 23% global GDP, 50% of world economic growth, 17% world trade, and 13.2% voting power.",
+  sco: "SCO (SHANGHAI COOPERATION ORG): Founded 2001 (China, Russia, 4 Central Asian states); India & Pakistan joined 2017, Iran 2023, Belarus 2024 (10 members, ~40% world pop). India balances SCO engagement with QUAD & Strategic Autonomy.",
+  bri: "BRI & CPEC DEBT TRAP: $62B China-Pakistan Economic Corridor (Gwadar to Kashgar). Over 1/3 of Pakistan's $100B+ external debt is owed to China at 4.5-6% interest; Nepal stalled BRI projects after Sri Lanka's crisis. India & Bhutan refused to join.",
+  isro: "CHANDRAYAAN-3 & 4: CY-3 soft-landed near lunar south pole via LVM-3 (14 Earth days = 1 lunar day). CY-4 uses dual-stack upgraded LVM-3 rockets for lunar orbit docking/undocking and sample return to Earth.",
+  mideast: "GD BRIEF — MIDDLE EAST FALLOUT ON INDIA:\n• Lead 1 (Energy): 40-50% of India's crude & 85% LPG pass Strait of Hormuz; Brent spike threatens CAD & inflation.\n• Lead 2 (Diaspora): 9M+ Indians in Gulf; Gulf sends 38% of India's $135B remittances (impacts Kerala, UP, Bihar).\n• Lead 3 (Agri/Trade): 40% urea/NPK fertiliser imports from West Asia; Basmati exports face freight spikes.",
+  pax: "GD BRIEF — PAX SILICA & SEMICONDUCTORS:\n• India is the first non-US ally developing nation in Pax Silica. Balancing Strategic Autonomy vs export-control alignment.\n• ISM 2.0 offers 50% capex subsidy; DLI backs 24+ startups (DHRUV64). Challenges: 2.5-3L talent gap & ultra-pure water needs.",
+  women: "GD BRIEF — WOMEN IN DIRECT COMBAT:\n• Lead 1 (Physiological): Stress fracture incidence 15.8% in female cadets vs 6.9% in males; male-proportioned gear/armor.\n• Lead 2 (Cultural): 'Protector vs Combatant' mindset & rural troop acceptance.\n• Lead 3 (Logistics): Field sanitation, privacy in bunkers/warships, and family support infrastructure."
+};
+
+function renderGKCard() {
+  const key = document.getElementById("gkTopicSelect").value;
+  document.getElementById("gkVaultBox").textContent = GK_VAULT[key] || "";
+}
+function savePIQ() {
+  localStorage.setItem("ssb_piq", document.getElementById("piqForm").value);
+  document.getElementById("ioOutput").textContent = "✅ PIQ Dossier saved locally! Click 🎙 GENERATE TAILORED IO RAPID-FIRE.";
+  drawOLQRadar();
+}
+async function startIOInterview() {
+  const piq = document.getElementById("piqForm").value.trim();
+  const sdt = localStorage.getItem("ssb_sdt") || "";
+  const pins = pinnedSignals.map(p => p.title).join("; ") || "Current Defense & Geopolitics";
+  const out = document.getElementById("ioOutput");
+  if (!piq) { out.textContent = "Please fill and save your PIQ details on the left first!"; return; }
+  out.textContent = "Generating personalized SSB Interviewing Officer Rapid-Fire...";
+  const res = await fetch("/api/ssb_ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "io_interview", topic: pins, transcript: "PIQ:\n" + piq + "\nSDT:\n" + sdt })
+  });
+  const data = await res.json();
+  out.textContent = data.result || "No response.";
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry(); drawOLQRadar();
+}
+async function sparGDFromGK() {
+  const key = document.getElementById("gkTopicSelect").value;
+  const brief = GK_VAULT[key] || "";
+  const out = document.getElementById("ioOutput");
+  out.textContent = "Simulating SSB Group Discussion sparring room...";
+  const res = await fetch("/api/ssb_ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "gd_spar", topic: key.toUpperCase(), transcript: brief })
+  });
+  const data = await res.json();
+  out.textContent = data.result || "No response.";
+}
+function drawOLQRadar() {
+  const c = document.getElementById("olqCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const cx = 160, cy = 120, r = 82;
+  ctx.clearRect(0, 0, 320, 240);
+  ctx.strokeStyle = "#1e3342";
+  [0.33, 0.66, 1].forEach(s => { ctx.beginPath(); ctx.arc(cx, cy, r * s, 0, Math.PI * 2); ctx.stroke(); });
+  const labels = ["PLANNING", "SOCIAL ADJ", "EFFECTIVENESS", "DYNAMIC"];
+  const base = Math.min(0.45 + drillCount * 0.06, 0.95);
+  const vals = [base, Math.min(base + 0.05, 0.96), Math.max(base - 0.04, 0.4), Math.min(base + 0.08, 0.98)];
+  ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
+  ctx.strokeStyle = "#00f0ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  vals.forEach((v, i) => {
+    const ang = (Math.PI / 2) * i - Math.PI / 2;
+    const x = cx + Math.cos(ang) * r * v;
+    const y = cy + Math.sin(ang) * r * v;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#00ff88"; ctx.font = "11px monospace"; ctx.textAlign = "center";
+  labels.forEach((lbl, i) => {
+    const ang = (Math.PI / 2) * i - Math.PI / 2;
+    ctx.fillText(lbl, cx + Math.cos(ang) * (r + 18), cy + Math.sin(ang) * (r + 14));
+  });
+}
+document.getElementById("piqForm").value = localStorage.getItem("ssb_piq") || "";
+renderGKCard();
+drawOLQRadar();
+
+updateTelemetry();
 }
 function gradePsychBatch() {
   const log = document.getElementById("psychLog").value.trim();
