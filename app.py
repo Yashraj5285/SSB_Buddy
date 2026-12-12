@@ -82,5 +82,8 @@ class handler(BaseHTTPRequestHandler):
                 res = json.loads(r.read().decode("utf-8"))
             text = res["candidates"][0]["content"]["parts"][0]["text"]
             self.wfile.write(json.dumps({"brief": text}).encode("utf-8"))
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="ignore")
+            self.wfile.write(json.dumps({"error": f"HTTP {e.code}: {err_body}"}).encode("utf-8"))
         except Exception as e:
             self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
