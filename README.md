@@ -1,15 +1,22 @@
-# 🛡️ JOSH UPDATES // Tactical Intel & SSB HUD
+# 🛡 SSB Buddy // 5-Day SSB Preparatory & Tactical Intel HUD
 
-**Live Application:** [https://joshupdates.vercel.app](https://joshupdates.vercel.app)  
-**Author Portfolio:** [https://yashraj5285.github.io](https://yashraj5285.github.io)
+**Live Application:** https://vercel.app  
+**Author Portfolio:** https://yashraj5285.github.io
 
-A lightweight, zero-dependency Defense, Geopolitics & Aerospace intelligence aggregator and SSB preparation workbench built by **Yash "Josh" Raj** (Sainik School Purulia '26 • B.Tech CSE @ Techno India University).
+A zero-dependency, full-stack **5-Day Services Selection Board (SSB) Preparatory Suite & OSINT Tactical Briefing HUD** engineered by **Yash "Josh" Raj** (Sainik School Purulia '26 • B.Tech CSE @ Techno India University, Kolkata).
 
-## Capabilities
-* **Multi-Sector OSINT Feeds:** Real-time headlines across Indian Defense & DRDO, Official PIB Defence Releases, Global Geopolitics, and ISRO/Aerospace.
-* **Resilient Multi-Model AI Briefing:** Synthesizes daily strategic takeaways, national security impact notes, and SSB Lecturette/GD topics using an automatic Gemini model fallback chain.
-* **3-Minute SSB Lecturette Simulator:** Interactive countdown timer with random topic draws and audio completion chime.
-* **Zero External Python Packages:** Powered purely by Python's standard library (`http.server`, `xml.etree.ElementTree`, `urllib`) for instant serverless execution on Vercel.
+## 5-Day SSB Training Architecture
 
----
+* **01 // Intel & Static GK Vault:** Multi-sector OSINT aggregator (Defense/DRDO, PIB Defence, Geopolitics, ISRO) with keyword filtering, local dossier pinning, single-headline SSB Interview breakdowns, and offline-ready static GK & 3-Lead GD briefs (*AFSPA, UCC, G20, BRICS, SCO, BRI/CPEC, Chandrayaan-3/4, Pax Silica*).
+* **02 // Stage-1 Screening (OIR & PPDT):** Timed OIR Verbal/Non-Verbal sprint and full PPDT Simulator (*30s Observation → 4m Story Writing → 1m Live Mic Narration* with Gemini story evaluation).
+* **03 // Stage-2 Psychological Battery:** 15-second rapid-fire **WAT** (Word Association Test), 30-second **SRT** (Situation Reaction Test) with audio auto-advance, and a `localStorage` **SDT** (Self-Description Test) vault audited for Officer-Like Qualities (OLQs).
+* **04 // Stage-2 GTO Ground:** 3-Minute Lecturette Simulator loaded with **45+ real SSB board cards**, a 3-minute prep scratchpad, live speech-to-text WPM/filler tracking, GTO assessment, and **Post-Speech IO Cross-Examination**.
+* **05 // Stage-2 IO Interview & 15-OLQ Radar:** Persistent **PIQ Dossier**, tailored 6-question **Rapid-Fire IO Simulator**, 3-Lead GD sparring room, and a live HTML5 `<canvas>` **OLQ Readiness Radar**.
+
+## Stack & Architecture
+
+* **Backend:** 100% Python Standard Library (`http.server`, `urllib`, `xml.etree.ElementTree`) — zero external `pip` dependencies for instant Vercel serverless execution.
+* **AI Engine:** Resilient Gemini API model fallback chain (`gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`).
+* **Frontend:** Single-file Stealth Radar HUD (`HTML5`, `CSS3`, `Vanilla JS`, `Web Speech API`, `Canvas API`).
+
 *Service Before Self • Educational & SSB Preparation Tool • Jai Hind*
