@@ -531,7 +531,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       </div>
     </div>
     <div class="telemetry">
-    <button class="btn btn-green" onclick="setGeminiKey()">🔑 API KEY</button>
+    <div style="display:inline-flex; align-items:center; gap:4px;">
+      <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
+      <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
+    </div>
     <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
@@ -1040,7 +1043,22 @@ function exportSSBDossier() {
 }
 
 
-function setGeminiKey() {
+
+function toggleKeyBox() {
+  const inp = document.getElementById("apiKeyInput");
+  inp.style.display = inp.style.display === "none" ? "inline-block" : "none";
+  if (inp.style.display === "inline-block") {
+    inp.value = localStorage.getItem("ssb_gemini_key") || "";
+    inp.focus();
+  }
+}
+function saveInlineKey(val) {
+  localStorage.setItem("ssb_gemini_key", val.trim());
+  document.getElementById("apiKeyInput").style.display = "none";
+  alert(val.trim() ? "✅ Gemini API Key saved!" : "Cleared API Key.");
+}
+
+function _unusedSetKey() {
   const cur = localStorage.getItem("ssb_gemini_key") || "";
   const k = prompt("Paste your Gemini API Key (from https://google.com):", cur);
   if (k !== null) {
