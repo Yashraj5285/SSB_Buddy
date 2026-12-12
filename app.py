@@ -1,140 +1,178 @@
-from http.server import BaseHTTPRequestHandler
-import json
 import os
-import urllib.parse
+import json
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-FEEDS = {
-    "defense": "https://news.google.com/rss/search?q=Indian+Defense+DRDO+Armed+Forces&hl=en-IN&gl=IN&ceid=IN:en",
-    "geopolitics": "https://news.google.com/rss/search?q=India+Geopolitics+Foreign+Policy&hl=en-IN&gl=IN&ceid=IN:en",
-    "pib": "https://news.google.com/rss/search?q=site:pib.gov.in+Defence+Ministry+of+Defence&hl=en-IN&gl=IN&ceid=IN:en",
-    "aerospace": "https://news.google.com/rss/search?q=ISRO+Aerospace+Defense+Tech+India&hl=en-IN&gl=IN&ceid=IN:en"
+GEMINI_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash"
+]
+
+RSS_FEEDS = {
+    "defense": [
+        "https://google.com",
+        "https://pib.gov.in"
+    ],
+    "pib": [
+        "https://pib.gov.in",
+        "https://google.com"
+    ],
+    "geopolitics": [
+        "https://google.com"
+    ],
+    "isro": [
+        "https://google.com"
+    ]
 }
 
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/intel":
-            params = urllib.parse.parse_qs(parsed.query)
-            sector = params.get("sector", ["defense"])[0]
-            url = FEEDS.get(sector, FEEDS["defense"])
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                xml_data = r.read()
+def fetch_rss(sector):
+    urls = RSS_FEEDS.get(sector, RSS_FEEDS["defense"])
+    items = []
+    seen = set()
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 SSBBuddy/4.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                xml_data = resp.read()
             root = ET.fromstring(xml_data)
-            items = [
-                {
-                    "title": item.findtext("title", ""),
-                    "published": item.findtext("pubDate", "Recent"),
-                    "link": item.findtext("link", "#")
-                }
-                for item in root.findall(".//item")[:12]
-            ]
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps({"items": items}).encode("utf-8"))
+            for item in root.findall(".//item")[:10]:
+                title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "#").strip()
+                pub = (item.findtext("pubDate") or "Recent").strip()
+                if title and title not in seen:
+                    seen.add(title)
+                    items.append({"title": title, "link": link, "pubDate": pub, "sector": sector.upper()})
+        except Exception:
+            continue
+    return items[:12]
+
+def call_gemini(prompt):
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return "ERROR: GEMINI_API_KEY environment variable not set on server."
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.65, "maxOutputTokens": 950}
+    }).encode("utf-8")
+
+    last_err = "Unknown error"
+    for model in GEMINI_MODELS:
+        url = f"https://googleapis.com{model}:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=22) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            return text
+        except urllib.error.HTTPError as e:
+            last_err = f"{model} HTTP {e.code}"
+            continue
+        except Exception as e:
+            last_err = f"{model} {str(e)}"
+            continue
+    return f"AI Fallback Exhausted ({last_err}). Check API quota or key."
+
+class handler(BaseHTTPRequestHandler):
+    def _send_json(self, code, obj):
+        body = json.dumps(obj).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.startswith("/api/feeds"):
+            sector = "defense"
+            if "sector=" in self.path:
+                sector = self.path.split("sector=")[1].split("&")[0]
+            signals = fetch_rss(sector)
+            self._send_json(200, {"signals": signals})
             return
 
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.end_headers()
-        with open("index.html", "rb") as f:
-            self.wfile.write(f.read())
+        file_path = "index.html" if self.path in ("/", "") else self.path.lstrip("/")
+        if os.path.isfile(file_path):
+            ctype = "text/html; charset=utf-8" if file_path.endswith(".html") else "text/plain"
+            with open(file_path, "rb") as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+        else:
+            self._send_json(404, {"error": "Not found"})
 
     def do_POST(self):
-        parsed = urllib.parse.urlparse(self.path)
         length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
-        api_key = body.get("apiKey") or os.getenv("GEMINI_API_KEY", "")
+        raw = self.rfile.read(length).decode("utf-8") if length else "{}"
+        data = json.loads(raw)
 
-        if parsed.path == "/api/prep":
-            topic = body.get("topic", "General SSB Topic")
-            self.send_response(200 if api_key else 400)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            if not api_key:
-                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
-                return
+        if self.path == "/api/brief":
+            sector = data.get("sector", "DEFENSE").upper()
+            headlines = data.get("headlines", [])[:8]
+            joined = "\n".join(f"- {h}" for h in headlines) or "No live headlines fetched."
             prompt = (
-                f"You are an SSB mentor helping a candidate prepare a 3-minute Lecturette on: '{topic}'.\n"
-                f"Give a crisp, easy-to-memorize speaking outline:\n"
-                f"1. **Opening Hook (20 sec)** — 2 strong opening sentences.\n"
-                f"2. **3 Core Key Points (2 min)** — 3 bullet points with facts/examples.\n"
-                f"3. **Conclusion & Way Forward (30 sec)** — 2 impactful closing sentences."
+                f"You are an Indian Armed Forces SSB Mentor & Strategic Analyst. Analyze these {sector} headlines:\n{joined}\n\n"
+                "Provide a crisp tactical SSB briefing with:\n"
+                "1. KEY STRATEGIC TAKEAWAYS (3 bullet points with facts)\n"
+                "2. NATIONAL SECURITY POSTURE IMPACT\n"
+                "3. POTENTIAL SSB LECTURETTE & GD TOPIC + 2-LINE OPENING STANCE."
             )
-        elif parsed.path == "/api/evaluate":
-            topic = body.get("topic", "General Defense Topic")
-            transcript = body.get("transcript", "").strip()
-            duration = body.get("duration", 0)
-            self.send_response(200 if (api_key and transcript) else 400)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            if not api_key:
-                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
-                return
-            if not transcript:
-                self.wfile.write(json.dumps({"error": "No speech transcript recorded. Speak into your mic first."}).encode("utf-8"))
-                return
-            prompt = (
-                f"You are an SSB GTO (Group Testing Officer) evaluating a candidate's 3-minute Lecturette.\n"
-                f"Topic: {topic}\nSpeaking Duration: {duration} seconds\nTranscript:\n{transcript}\n\n"
-                f"Give a crisp, constructive SSB assessment with:\n"
-                f"1. **Structure & Content Score (out of 10)**\n"
-                f"2. **Strengths** (what went well)\n"
-                f"3. **Issues Detected** (filler words, abrupt ending, missing intro/conclusion, pacing)\n"
-                f"4. **2 Actionable Fixes** for the next drill."
-            )
-        else:
-            sector = body.get("sector", "Defense")
-            headlines = body.get("headlines", [])
+            self._send_json(200, {"brief": call_gemini(prompt)})
+            return
 
-            self.send_response(200 if api_key else 400)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            if not api_key:
-                self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
-                return
-            prompt = (
-                f"You are a military intelligence analyst preparing an SSB candidate.\n"
-                f"Analyze these latest headlines under '{sector}':\n" + "\n".join(headlines) +
-                "\n\nProvide a sharp briefing with:\n"
-                "1. **Top 3 Strategic Takeaways** (bullet points)\n"
-                "2. **Impact on India's National Security / Tech Posture** (2 sentences)\n"
-                "3. **1 Potential SSB Lecturette / GD Topic** based on today's news."
-            )
-        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+        if self.path == "/api/ssb_ai":
+            mode = data.get("mode", "prep_outline")
+            topic = data.get("topic", "Indian Defence Modernization")
+            transcript = data.get("transcript", "")
+            wpm = data.get("wpm", 0)
 
-        models_chain = [
-            "gemini-3.5-flash-lite",
-            "gemini-2.5-flash",
-            "gemini-2.0-flash",
-            "gemini-flash-latest"
-        ]
-        last_err = "No models responded."
-        success = False
-        try:
-            for m in models_chain:
-                try:
-                    gen_url = "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + api_key
-                    req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
-                    with urllib.request.urlopen(req, timeout=8) as r:
-                        res = json.loads(r.read().decode("utf-8"))
-                    text = res["candidates"][0]["content"]["parts"][0]["text"]
-                    self.wfile.write(json.dumps({"brief": text, "model": m}).encode("utf-8"))
-                    success = True
-                    break
-                except urllib.error.HTTPError as he:
-                    last_err = f"{m} -> HTTP {he.code}"
-                    continue
-                except Exception as ex:
-                    last_err = f"{m} -> {str(ex)}"
-                    continue
-            if not success:
-                self.wfile.write(json.dumps({"error": f"All fallback models failed. Last status: {last_err}"}).encode("utf-8"))
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")
-            self.wfile.write(json.dumps({"error": f"HTTP {e.code}: {err_body}"}).encode("utf-8"))
-        except Exception as e:
-            self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+            if mode == "prep_outline":
+                prompt = (
+                    f"Create a crisp 3-Minute SSB Lecturette Prep Sheet for the topic: '{topic}'.\n"
+                    "Structure strictly into:\n"
+                    "• HOOK / DEFINITION (15 sec)\n"
+                    "• 3 CORE PILLARS WITH HARD FACTS/DATA (2 min)\n"
+                    "• CHALLENGES & WAY FORWARD FOR INDIA (30 sec)\n"
+                    "• POWERFUL CONCLUSION (15 sec). Keep bullets punchy and easy to memorize in 3 minutes."
+                )
+            elif mode == "gto_eval":
+                prompt = (
+                    f"You are a senior GTO at an Indian SSB Board evaluating a 3-minute Lecturette on '{topic}'.\n"
+                    f"Measured Pace: {wpm} WPM.\nTranscript:\n\"{transcript}\"\n\n"
+                    "Evaluate strictly on:\n"
+                    "1. STRUCTURE & CLARITY (Intro -> Body -> Conclusion)\n"
+                    "2. FACTUAL DEPTH & LOGICAL FLOW\n"
+                    "3. POWER OF EXPRESSION & PACE FEEDBACK (Ideal SSB pace is 110-140 WPM)\n"
+                    "4. SCORE OUT OF 10 + TOP 2 ACTIONABLE FIXES."
+                )
+            elif mode == "io_grill":
+                prompt = (
+                    f"You are an experienced Interviewing Officer (IO) at an SSB Board. A candidate just spoke on '{topic}'.\n"
+                    f"Their transcript was:\n\"{transcript}\"\n\n"
+                    "Fire 3 sharp, realistic cross-examination follow-up questions to test their depth, presence of mind, and logical consistency. "
+                    "After each question, add a 1-line '[IO Hint: what a recommended candidate answers]'."
+                )
+            elif mode == "signal_angle":
+                prompt = (
+                    f"For an SSB candidate, break down this news headline in 3 crisp bullets:\n'{topic}'\n"
+                    "1. CORE CONTEXT (What happened)\n"
+                    "2. WHY IT MATTERS FOR INDIA'S SECURITY / ECONOMY\n"
+                    "3. LIKELY IO RAPID-FIRE QUESTION ON THIS."
+                )
+            else:
+                prompt = f"Give 3 SSB points on {topic}"
+
+            self._send_json(200, {"result": call_gemini(prompt)})
+            return
+
+        self._send_json(404, {"error": "Unknown endpoint"})
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
+    print(f"SSB Buddy HUD running at http://localhost:{port}")
+    HTTPServer(("0.0.0.0", port), handler).serve_forever()

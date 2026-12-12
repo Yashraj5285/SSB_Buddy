@@ -1,481 +1,510 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>JOSH UPDATES // Tactical Intel HUD</title>
-<style>
-  :root{--bg:#040706;--card:rgba(10,18,15,.88);--bdr:rgba(16,185,129,.28);--em:#10b981;--am:#f59e0b;--cy:#06b6d4;--txt:#ecfdf5;--mut:#94a3b8}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;line-height:1.6;padding:20px;background-image:linear-gradient(to right,rgba(16,185,129,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(16,185,129,.05) 1px,transparent 1px);background-size:40px 40px}
-  .wrap{max-width:1160px;margin:0 auto}
-  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--bdr);padding-bottom:16px;margin-bottom:22px}
-  .title-box{display:flex;align-items:center;gap:12px}
-  h1{font-family:monospace;color:var(--em);font-size:1.45rem;letter-spacing:1px}
-  .sub{font-family:monospace;font-size:11px;color:var(--am);letter-spacing:1px}
-  .top-right{display:flex;align-items:center;gap:12px}
-  .clock{font-family:monospace;font-size:11px;color:var(--cy);background:rgba(6,182,212,.1);padding:5px 10px;border-radius:6px;border:1px solid rgba(6,182,212,.3)}
-  .back-btn{color:var(--em);font-family:monospace;font-size:12px;text-decoration:none;border:1px solid var(--bdr);padding:6px 12px;border-radius:6px;transition:.2s}
-  .back-btn:hover{background:var(--em);color:#040706;font-weight:700}
-  .controls{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto auto;gap:10px;margin-bottom:22px}
-  @media(max-width:900px){.controls{grid-template-columns:1fr}}
-  select,input,button{background:var(--card);border:1px solid var(--bdr);color:#fff;padding:10px 14px;border-radius:8px;font-family:monospace;font-size:12px;outline:none}
-  select:focus,input:focus{border-color:var(--em)}
-  button{cursor:pointer;transition:.2s;font-weight:700}
-  button.primary{background:linear-gradient(135deg,var(--em),#059669);color:#040706;border:none;box-shadow:0 0 18px rgba(16,185,129,.3)}
-  button.primary:hover{box-shadow:0 0 26px rgba(16,185,129,.55);transform:translateY(-1px)}
-  button.sec:hover{border-color:var(--am);color:var(--am)}
-  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}}
-  .panel{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:22px;backdrop-filter:blur(10px)}
-  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px}
-  .panel-head h2{font-family:monospace;font-size:13px;color:var(--am);letter-spacing:1.5px}
-  .badge-cnt{font-family:monospace;font-size:11px;color:var(--em);background:rgba(16,185,129,.12);padding:2px 8px;border-radius:4px}
-  .news-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-  .news-item:last-child{border-bottom:none}
-  .news-item a{color:var(--txt);text-decoration:none;font-weight:600;font-size:14px;display:block;line-height:1.45}
-  .news-item a:hover{color:var(--em)}
-  .news-meta{font-family:monospace;font-size:11px;color:var(--mut);margin-top:4px}
-  .brief-out{background:rgba(16,185,129,.06);border-left:3px solid var(--am);padding:18px;border-radius:8px;font-size:14px;color:#e2e8f0;min-height:240px;line-height:1.7}
-  .brief-out strong{color:#10b981}
-  .brief-actions{display:flex;gap:8px;margin-top:12px}
-  .mini-btn{font-size:11px;padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.05)}
-  .mini-btn:hover{border-color:var(--em);color:var(--em)}
-
-  .ticker-wrap{background:rgba(16,185,129,.08);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
-  .ticker-lbl{font-family:monospace;font-size:11px;font-weight:900;color:#040706;background:var(--am);padding:2px 8px;border-radius:4px;white-space:nowrap}
-  .ticker-move{font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#ecfdf5;transition:opacity 0.5s ease;opacity:1}}
-  .drill-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:16px;margin-top:18px}
-  .timer-num{font-family:monospace;font-size:2rem;font-weight:900;color:var(--em);letter-spacing:2px}
-  .pin-btn{background:none;border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-size:11px;padding:3px 8px;border-radius:5px;float:right;margin-left:8px}
-  .pin-btn.pinned{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.15)}
-
-  .src-badge{display:inline-block;font-family:monospace;font-size:10px;font-weight:700;color:#10b981;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:1px 7px;border-radius:4px;margin-right:8px}
-  .hud-footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--bdr);text-align:center;font-family:monospace;font-size:11px;color:var(--mut)}
-
-  .mob-nav { display: none; }
-  @media (max-width: 640px) {
-    body { padding: 14px 14px 74px; }
-    header { padding-bottom: 12px; margin-bottom: 14px; }
-    h1 { font-size: 1.15rem; }
-    .sub { font-size: 10px; }
-    .clock { display: none; }
-    .controls { gap: 8px; margin-bottom: 16px; }
-    select, input, button { font-size: 16px; padding: 11px 12px; }
-    .panel { padding: 16px; }
-    .news-item a { font-size: 13.5px; }
-    .brief-actions { flex-direction: column; }
-    .mini-btn { width: 100%; padding: 10px; font-size: 12px; }
-    .timer-num { font-size: 1.6rem; }
-    .mob-nav {
-      display: flex; justify-content: space-around; align-items: center;
-      position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
-      background: rgba(4, 7, 6, 0.95); backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(16, 185, 129, 0.35); z-index: 50;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSB Buddy // 5-Day SSB & Tactical Intel HUD</title>
+  <style>
+    :root {
+      --bg: #070b0e; --panel: #0d141a; --panel-2: #121c24;
+      --border: #1e3342; --accent: #00f0ff; --green: #00ff88;
+      --amber: #ffb800; --red: #ff3b5c; --text: #e2edf5; --muted: #7f9bb0;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans: system-ui, -apple-system, sans-serif;
     }
-    .mob-nav button {
-      background: none; border: none; color: #94a3b8;
-      font-family: monospace; font-size: 11px; font-weight: 700;
-      padding: 8px 10px;
-    }
-    .mob-nav button:active { color: #10b981; }
-  }
-
-  .tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--bdr);padding-bottom:12px}
-  .tab-btn{background:var(--card);border:1px solid var(--bdr);color:var(--mut);padding:10px 18px;border-radius:8px;font-family:monospace;font-size:13px;font-weight:800;cursor:pointer;transition:.2s}
-  .tab-btn.active{background:var(--em);color:#040706;border-color:var(--em);box-shadow:0 0 18px rgba(16,185,129,.35)}
-  .view-sec.hidden{display:none!important}
-  .card-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
-  .choice-pill{background:rgba(16,185,129,.08);border:1px solid var(--bdr);color:#ecfdf5;padding:10px 12px;border-radius:8px;text-align:left;font-size:12.5px;cursor:pointer;transition:.2s}
-  .choice-pill:hover,.choice-pill.selected{border-color:#f59e0b;background:rgba(245,158,11,.15);color:#f59e0b}
-</style>
-
-
-
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.5; padding-bottom: 70px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge { width: 42px; height: 42px; border: 1px solid var(--accent); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; color: var(--accent); background: rgba(0,240,255,0.08); }
+    h1 { font-family: var(--font-mono); font-size: 1.35rem; letter-spacing: 1px; color: #fff; }
+    .sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+    .telemetry { display: flex; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; }
+    .pill { background: var(--panel); border: 1px solid var(--border); padding: 6px 10px; border-radius: 4px; color: var(--accent); }
+    .stage-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .stage-btn { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; font-family: var(--font-mono); font-size: 0.76rem; text-align: left; cursor: pointer; border-radius: 4px; transition: 0.15s; }
+    .stage-btn:hover { border-color: var(--accent); color: #fff; }
+    .stage-btn.active { background: rgba(0,240,255,0.1); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .stage-btn span { display: block; font-size: 0.65rem; color: var(--green); margin-top: 2px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .card-title { font-family: var(--font-mono); font-size: 0.92rem; color: var(--accent); font-weight: 700; }
+    .btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; border-radius: 4px; transition: 0.15s; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: rgba(0,240,255,0.14); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .btn-green { background: rgba(0,255,136,0.12); border-color: var(--green); color: var(--green); font-weight: 700; }
+    .btn-amber { background: rgba(255,184,0,0.12); border-color: var(--amber); color: var(--amber); font-weight: 700; }
+    .btn-red { background: rgba(255,59,92,0.14); border-color: var(--red); color: var(--red); font-weight: 700; }
+    .sector-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sector-btn.active { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.1); }
+    .search-input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 8px 10px; font-family: var(--font-mono); font-size: 0.78rem; border-radius: 4px; margin-bottom: 10px; }
+    .signal-item { background: var(--panel-2); border: 1px solid var(--border); padding: 10px; border-radius: 4px; margin-bottom: 8px; }
+    .signal-item a { color: #fff; text-decoration: none; font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px; }
+    .signal-item a:hover { color: var(--accent); }
+    .signal-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+    .ai-box { background: var(--bg); border: 1px solid var(--border); padding: 12px; border-radius: 4px; font-size: 0.86rem; white-space: pre-wrap; min-height: 110px; max-height: 420px; overflow-y: auto; }
+    .timer-display { font-family: var(--font-mono); font-size: 2.3rem; font-weight: 800; color: var(--green); text-align: center; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
+    .lect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 600px) { .lect-grid { grid-template-columns: 1fr; } }
+    .topic-opt { background: var(--panel-2); border: 1px solid var(--border); padding: 10px; border-radius: 4px; cursor: pointer; text-align: left; color: var(--text); font-family: var(--font-mono); font-size: 0.78rem; }
+    .topic-opt:hover, .topic-opt.selected { border-color: var(--accent); background: rgba(0,240,255,0.12); color: #fff; }
+    .topic-lvl { font-size: 0.65rem; color: var(--amber); display: block; margin-bottom: 3px; }
+    textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px; font-family: var(--font-mono); font-size: 0.8rem; border-radius: 4px; resize: vertical; }
+    .stat-strip { display: flex; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.72rem; margin: 8px 0; color: var(--muted); }
+    .stat-strip b { color: var(--accent); }
+  </style>
 </head>
 <body>
-<div class="wrap">
+<div class="container">
   <header>
-    <div class="title-box">
-      <svg width="34" height="34" viewBox="0 0 64 64"><polygon points="32,2 60,17 60,47 32,62 4,47 4,17" fill="#060c0a" stroke="#10b981" stroke-width="4"/><text x="32" y="40" text-anchor="middle" font-family="monospace" font-weight="900" font-size="24" fill="#10b981">YR</text></svg>
+    <div class="brand">
+      <div class="badge">SSB</div>
       <div>
-        <h1>JOSH UPDATES // INTEL HUD</h1>
-        <div class="sub">DEFENSE, GEOPOLITICS &amp; SSB BRIEFING ENGINE • BY YASH "JOSH" RAJ</div>
+        <h1>SSB BUDDY // 5-DAY PREP &amp; INTEL HUD</h1>
+        <div class="sub">COMPLETE SSB TRAINING SUITE &amp; OSINT BRIEFING ENGINE • BY YASH "JOSH" RAJ</div>
       </div>
     </div>
-    <div class="top-right">
-      <span id="ist" class="clock">IST --:--:--</span>
-      <a id="portlink" href="#" target="_blank" class="back-btn">← PORTFOLIO</a>
+    <div class="telemetry">
+      <div class="pill" id="istClock">IST --:--:--</div>
+      <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
+      <a class="btn" href="https://yashraj5285.github.io" target="_blank">← PORTFOLIO</a>
     </div>
   </header>
-  <div class="ticker-wrap">
-    <span class="ticker-lbl">LIVE WIRE</span>
-    <div class="ticker-track"><div id="ticker-text" class="ticker-move">Initializing tactical satellite feed...</div></div>
-  </div>
 
-  <div class="controls">
-    <select id="sector" onchange="loadIntel()">
-      <option value="defense">Sector: Indian Defense &amp; DRDO</option>
-      <option value="pib">Sector: Official PIB Defence Releases</option>
-      <option value="geopolitics">Sector: Global Geopolitics</option>
-      <option value="aerospace">Sector: ISRO &amp; Aerospace</option>
-    </select>
-    <input id="search" type="text" placeholder="Filter keyword (e.g. DRDO, Navy)..." oninput="filterNews()" />
-    <input id="apikey" type="password" placeholder="Optional: Gemini API Key..." />
-    <button class="sec" onclick="loadIntel()">↻ REFRESH</button>
-    <button class="primary" onclick="generateBrief()">⚡ GENERATE SSB BRIEF</button>
-  </div>
-
-  <div style="display:flex;gap:16px;font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:14px">
-    <span>📊 BRIEFS GENERATED: <strong id="cnt-brief" style="color:#10b981">0</strong></span>
-    <span>🎙️ LECTURETTE DRILLS: <strong id="cnt-drill" style="color:#f59e0b">0</strong></span>
-  </div>
-  <div class="grid">
-    <div class="panel">
-      <div class="panel-head">
-        <h2>📡 INTERCEPTED SIGNALS</h2>
-        <span id="sig-count" class="badge-cnt">0 SIGNALS</span>
+  <nav class="stage-nav">
+    <button class="stage-btn active" onclick="switchStage('intel', this)">01 // INTEL &amp; GK VAULT<span>LIVE</span></button>
+    <button class="stage-btn" onclick="switchStage('stage1', this)">02 // STAGE-1: OIR &amp; PPDT<span>PHASE 2 QUEUED</span></button>
+    <button class="stage-btn" onclick="switchStage('psych', this)">03 // STAGE-2: PSYCH SUITE<span>PHASE 2 QUEUED</span></button>
+    <button class="stage-btn" onclick="switchStage('gto', this)">04 // STAGE-2: GTO GROUND<span>45 REAL CARDS + IO GRILL</span></button>
+    <button class="stage-btn" onclick="switchStage('io', this)">05 // STAGE-2: IO INTERVIEW<span>PHASE 3 QUEUED</span></button>
+  </nav>
+  <!-- VIEW 01: INTEL & GK VAULT -->
+  <section id="view-intel" class="view active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">📡 INTERCEPTED OSINT SIGNALS</div>
+          <div>
+            <button class="btn" onclick="togglePinnedOnly()" id="pinFilterBtn">📌 PINNED (0)</button>
+            <button class="btn btn-primary" onclick="loadFeeds()">↻ SYNC</button>
+          </div>
+        </div>
+        <div class="sector-bar">
+          <button class="btn sector-btn active" onclick="setSector('defense', this)">DEFENSE &amp; DRDO</button>
+          <button class="btn sector-btn" onclick="setSector('pib', this)">PIB DEFENCE</button>
+          <button class="btn sector-btn" onclick="setSector('geopolitics', this)">GEOPOLITICS</button>
+          <button class="btn sector-btn" onclick="setSector('isro', this)">ISRO &amp; SPACE</button>
+        </div>
+        <input type="text" id="signalSearch" class="search-input" placeholder="Filter signals by keyword (e.g., DRDO, Hormuz, Rafale, Gaganyaan)..." oninput="renderSignals()" />
+        <div id="signalsList">Scanning tactical frequencies...</div>
       </div>
-      <div id="feed-list">Scanning frequencies...</div>
-    </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2>🧠 AI SSB TACTICAL SYNTHESIS</h2>
-        <span id="model-badge" class="badge-cnt" style="color:#f59e0b;background:rgba(245,158,11,.12)">AUTO-FALLBACK AI</span>
-      </div>
-      <div id="brief-box" class="brief-out">Select a sector and click <strong>⚡ GENERATE SSB BRIEF</strong> to synthesize today's top strategic takeaways, security posture impact, and a potential SSB Lecturette / GD topic.</div>
-      <div class="brief-actions" style="flex-wrap:wrap">
-        <button class="mini-btn" onclick="copyBrief()">📋 COPY</button>
-        <button class="mini-btn" onclick="exportPDF()" style="border-color:#10b981;color:#10b981">📄 PDF DOSSIER</button>
-        <button class="mini-btn" onclick="downloadFile('md')">📝 MARKDOWN (.MD)</button>
-        <button class="mini-btn" onclick="downloadFile('txt')">💾 TEXT (.TXT)</button>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🧠 AI SSB TACTICAL SYNTHESIS</div>
+          <div>
+            <button class="btn" onclick="speakText('briefOutput')">🔊 LISTEN</button>
+            <button class="btn btn-green" onclick="generateBrief()">⚡ GENERATE BRIEF</button>
+          </div>
+        </div>
+        <div class="ai-box" id="briefOutput">Select a sector and click ⚡ GENERATE BRIEF for strategic takeaways, security posture impact, and SSB GD/Lecturette angles—or click ⚡ SSB ANGLE on any headline on the left.</div>
       </div>
     </div>
-  </div>
-  </div>
+  </section>
 
-  <div id="view-drill" class="view-sec hidden">
-    <div class="panel" style="max-width:860px;margin:0 auto">
-      <div class="panel-head">
-        <h2>🎙️ SSB 3-MINUTE LECTURETTE SIMULATOR</h2>
-        <span id="drill-timer" class="timer-num">03:00</span>
+  <!-- VIEW 04: STAGE-2 GTO GROUND (ACTIVE IN PHASE 1) -->
+  <section id="view-gto" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎙 SSB 3-MIN LECTURETTE &amp; PREP SIMULATOR</div>
+          <select id="deckSelect" class="btn" onchange="drawCard()">
+            <option value="april4">DECK: APRIL '26 SET-2 (20 REAL CARDS)</option>
+            <option value="april3">DECK: APRIL '26 SET-1 (25 REAL CARDS)</option>
+            <option value="jalandhar">DECK: SSB JALANDHAR RECENT</option>
+          </select>
+        </div>
+
+        <div class="timer-display" id="lectTimer">03:00</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="drawCard()">🎴 DRAW 4-TOPIC CARD</button>
+          <button class="btn btn-amber" onclick="startPrepPhase()">⏱ 3-MIN PREP MODE</button>
+          <button class="btn btn-green" onclick="startSpeechPhase()">▶ START 3-MIN SPEECH</button>
+          <button class="btn btn-red" onclick="stopAllTimers()">⏹ STOP</button>
+        </div>
+
+        <div class="lect-grid" id="cardOptions"></div>
+
+        <div class="stat-strip">
+          <span>TOPIC: <b id="selectedTopicLabel">None</b></span>
+          <span>MODE: <b id="timerModeLabel">STANDBY</b></span>
+          <span>PACE: <b id="wpmLabel">0 WPM</b></span>
+          <span>FILLERS: <b id="fillerLabel">0</b></span>
+        </div>
+
+        <label style="font-family:var(--font-mono); font-size:0.72rem; color:var(--amber); display:block; margin:8px 0 4px;">📝 3-MINUTE PREP SCRATCHPAD (JOT KEY BULLETS BEFORE SPEAKING):</label>
+        <textarea id="prepNotes" rows="3" placeholder="1. Intro / Definition...&#10;2. Three core facts / data points...&#10;3. Way forward & conclusion..."></textarea>
+
+        <label style="font-family:var(--font-mono); font-size:0.72rem; color:var(--green); display:block; margin:10px 0 4px;">🎤 LIVE SPEECH TRANSCRIPT (AUTO-MIC OR MANUAL PASTE):</label>
+        <textarea id="speechTranscript" rows="5" placeholder="Click ▶ START 3-MIN SPEECH to transcribe via mic (Chrome/Brave) or type/paste your speech here..."></textarea>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="btn btn-amber" onclick="runLecturetteAI('prep_outline')">📋 AI 3-MIN PREP OUTLINE</button>
+          <button class="btn btn-green" onclick="runLecturetteAI('gto_eval')">🧠 GTO SPEECH EVALUATION</button>
+          <button class="btn btn-primary" onclick="runLecturetteAI('io_grill')">⚔️ FACE IO CROSS-EXAMINATION</button>
+        </div>
       </div>
-      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">Draw a realistic 4-topic SSB Lecturette card (Level 1 High Strategy to Level 4 Everyday), pick 1 topic, and speak for 3 minutes with live mic transcription &amp; GTO evaluation.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <button class="sec" onclick="drawSSBCard()">🎴 DRAW NEW 4-TOPIC CARD</button>
-        <button class="sec" style="border-color:#06b6d4;color:#06b6d4" onclick="getPrepOutline()">📋 GET KEY POINTS (PREP)</button>
-        <button class="primary" onclick="startSelectedDrill()">▶ START 3-MIN SPEECH &amp; RECORD</button>
-        <button class="mini-btn" onclick="stopDrill()">⏹ STOP</button>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎖 GTO &amp; IO ASSESSMENT CONSOLE</div>
+          <button class="btn" onclick="speakText('gtoOutput')">🔊 LISTEN</button>
+        </div>
+        <div class="ai-box" id="gtoOutput">1. Draw a real SSB 4-topic card on the left and click one topic.
+2. Use ⏱ 3-MIN PREP MODE (or click 📋 AI 3-MIN PREP OUTLINE) to organize your thoughts.
+3. Click ▶ START 3-MIN SPEECH to record your delivery with live WPM & filler tracking.
+4. Run 🧠 GTO SPEECH EVALUATION, then click ⚔️ FACE IO CROSS-EXAMINATION to defend your talk!</div>
       </div>
-      <div id="prep-box" style="display:none;margin-bottom:14px;padding:14px;background:rgba(6,182,212,.08);border-left:3px solid #06b6d4;border-radius:8px;font-size:13.5px;line-height:1.65"></div>
-      <div id="ssb-card-grid" class="card-choices"></div>
-      <div id="drill-topic" style="font-size:14px;color:#f59e0b;margin-bottom:10px;font-weight:700">Selected Topic: None (Draw a card above to pick a topic)</div>
-      <div id="mic-status" style="font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:8px">🎤 Mic: Standby</div>
-      <textarea id="speech-text" rows="5" placeholder="Your live spoken words appear here as you speak (or type/paste your speech)..." style="width:100%;background:rgba(4,7,6,.85);border:1px solid rgba(16,185,129,.3);color:#ecfdf5;border-radius:8px;padding:12px;font-size:14px;margin-bottom:12px;resize:vertical"></textarea>
-      <button class="mini-btn" style="border-color:#f59e0b;color:#f59e0b;padding:10px 16px;font-size:12px" onclick="evaluateSpeech()">🧠 ANALYZE SPEECH &amp; DETECT ISSUES</button>
-      <div id="eval-box" style="display:none;margin-top:14px;padding:16px;background:rgba(4,7,6,.85);border-left:3px solid #10b981;border-radius:8px;font-size:14px;line-height:1.65"></div>
     </div>
-  </div>
+  </section>
+
+  <!-- PLACEHOLDER VIEWS FOR PHASE 2 & 3 -->
+  <section id="view-stage1" class="view">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">02 // STAGE-1 SCREENING SIMULATOR (PHASE 2)</div></div>
+      <div class="ai-box">Ready for Phase 2 build:
+• OIR Verbal & Non-Verbal 17-Minute Rapid Sprint
+• PPDT Simulator: 30s Hazy Scene Observation -> 1m Character Box Marking -> 4m Story Writing -> 1m Live Mic Narration with strict 60s buzzer.</div>
+    </div>
+  </section>
+
+  <section id="view-psych" class="view">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">03 // STAGE-2 PSYCHOLOGICAL BATTERY (PHASE 2)</div></div>
+      <div class="ai-box">Ready for Phase 2 build:
+• WAT (Word Association Test): 60 words @ 15 seconds each with audio beep + Gemini OLQ audit
+• SRT (Situation Reaction Test): 15 tactical/social dilemmas @ 30 seconds each
+• SDT (Self-Description Test): 15-minute 5-paragraph vault saved for IO cross-checking.</div>
+    </div>
+  </section>
+
+  <section id="view-io" class="view">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">05 // STAGE-2 IO INTERVIEW &amp; OLQ TELEMETRY (PHASE 3)</div></div>
+      <div class="ai-box">Ready for Phase 3 build:
+• Digital PIQ Form (Hometown, Sainik School/NCC, Sports, Hobbies, Achievements)
+• Tailored Rapid-Fire Interviewing Officer Engine (combines your PIQ + pinned OSINT news)
+• Live 15-OLQ Radar Chart across all 4 SSB factors.</div>
+    </div>
+  </section>
 </div>
 <script>
-document.getElementById("portlink").href = "https:" + "//" + "yashraj5285.github.io";
+const SSB_DECKS = {
+  april4: [
+    ["US/ISRAEL - IRAN CONFLICT", "CYBER CRIME", "ATMA NIRBHAR BHARAT", "YOU TUBE"],
+    ["RURAL DEVELOPMENT IN INDIA", "GAGANYAAN MISSION", "AGRI BUSINESS", "SPORTS EDUCATION"],
+    ["INDO-BHUTAN RELATIONS", "CRYPTO CURRENCY", "DOWRY SYSTEM", "SMART PHONE"],
+    ["THE STRAIT OF HORMUZ", "NAXALISM", "COP 28", "MY GOALS IN LIFE"],
+    ["INDO-SRI LANKA RELATIONS", "E-GOVERNANCE", "106th CONSTITUTIONAL AMDT", "MORAL VALUES"],
+    ["INDO-MALDIVES RELATIONS", "WORLD BANK", "RAFALE", "MY FAVOURITE HOLIDAY DESTINATION"],
+    ["SCO (SHANGHAI COOPERATION ORG)", "NATIONAL GREEN TRIBUNAL", "INDIAN COAST GUARD", "YOGA"],
+    ["US-IRAN PEACE TALKS", "JUDICIAL ACTIVISM", "ARTIFICIAL RAIN", "CINEMA"],
+    ["THE TARIFF WAR", "INDIAN ECONOMIC REFORMS", "POVERTY ERADICATION", "GENDER BIAS"],
+    ["INDIA'S FOREIGN POLICY", "AFSPA", "EMOTIONAL INTELLIGENCE", "PETS"],
+    ["ROLE OF UN: RELEVANCE", "INDIAN MISSILE PROGRAMME", "DISINVESTMENT OF PSUs", "MY FAVOURITE DIET"],
+    ["INDIAN BORDER MANAGEMENT", "RTI", "INDIAN TAX REFORMS", "VIDEO GAMES"],
+    ["CROSS BORDER TERRORISM", "WTO", "ELECTORAL BONDS", "MY FAVOURITE MOVIE"],
+    ["SEPARATISM", "FALLING VALUE OF INDIAN RUPEE", "CONSTITUTIONAL REFORMS", "MY MENTOR"],
+    ["OPERATION SINDOOR", "WOMEN IN DEFENSE FORCES", "GATI SHAKTI", "MY FAVORITE BOOK"],
+    ["ISIS", "INFORMATION WARFARE", "INDIAN NAVY", "MY FAVORITE PASTIME"],
+    ["INDO-UAE RELATIONS", "CHILD LABOUR", "IMPACT OF OTT", "MY AMBITION"],
+    ["WARFARE OF THE FUTURE", "IRON DOME", "WOMEN EMPOWERMENT", "CRICKET IN INDIA"],
+    ["UNIPOLAR VS MULTIPOLAR WORLD", "INTEGRATED THEATER COMMAND", "PLANNING COMMISSION", "INDIAN RAILWAYS"],
+    ["STRING OF PEARLS", "CAPITAL PUNISHMENT", "SOLID WASTE MANAGEMENT", "MY FAVOURITE LEADER"]
+  ],
+  april3: [
+    ["BRICS", "DIGNITY OF LABOUR", "INDIAN CONSTITUTION", "MY FAVOURITE BOOK"],
+    ["INDO-BHUTAN RELATIONS", "SWACHH BHARAT ABHIYAN", "POLLUTION", "MEDIA"],
+    ["INDO-AFGHANISTAN RELATIONS", "OLD AGE HOME", "SPORTS IN INDIA", "CINEMA"],
+    ["DRONE WARFARE", "NEW EDUCATION POLICY", "SMART WORK", "MY FATHER"],
+    ["ANTI-SATELLITE WEAPON SYSTEM", "CAPITAL MARKETS", "BULLET TRAIN", "MY HOBBY"],
+    ["RUSSIA-UKRAINE CONFLICT", "INTERNATIONAL YEAR OF MILLET", "INDIAN DEMOCRACY", "MY FAVOURITE FRUIT"],
+    ["ONE NATION ONE ELECTION", "JUVENILE CRIME", "JOINT FAMILY", "BLUETOOTH"],
+    ["INDO-MALDIVES RELATIONS", "RIGHT TO EDUCATION (RTE)", "FUNDAMENTAL RIGHTS", "MY FAVOURITE CAR"],
+    ["INDO-BANGLADESH RELATIONS", "ISRO", "GST", "ROLE OF DISCIPLINE IN LIFE"],
+    ["G20", "DIGITAL INDIA", "MEDICAL TOURISM", "MY MENTOR"],
+    ["BELT AND ROAD INITIATIVE (BRI)", "ARTIFICIAL INTELLIGENCE", "E-COMMERCE", "MY FAVOURITE ACTOR"],
+    ["INDO-PAK RELATIONS", "FDI", "AADHAAR", "LIVE-IN RELATIONSHIPS"],
+    ["GLOBAL WARMING", "NITI AAYOG", "ONLINE EDUCATION", "SENIOR CITIZENS MANAGEMENT"],
+    ["INDO-RUSSIA RELATIONS", "INDIAN AIR FORCE", "BRAIN DRAIN", "INDIAN CULTURE"],
+    ["INDO-MYANMAR RELATIONS", "NANOTECHNOLOGY", "WATER MANAGEMENT", "DOWRY SYSTEM"],
+    ["INDIA'S NEIGHBOURHOOD FIRST POLICY", "NPCI & UPI", "CHATGPT", "MY HOBBY"],
+    ["NPT", "NEP 2020", "RTE", "MY FAVOURITE HOLIDAY"],
+    ["CLIMATE CHANGE", "PLASTIC WASTE", "SECTION 377", "MY IDOL"],
+    ["MULTILATERALISM", "RTI", "DECLINING SEX RATIO IN INDIA", "INDIAN CUISINE"],
+    ["WEST ASIAN CRISIS", "ARTICLE 370", "SMART CITY MISSION", "ROLE OF PETS IN A FAMILY"],
+    ["ENERGY SECURITY", "NDRF", "FARMER EMPOWERMENT", "MY FAVOURITE BIKE"],
+    ["CPEC", "PLASTIC WASTE", "NEW GEN HEALTH DISEASES", "CINEMA"],
+    ["INDO-NEPAL RELATIONS", "AGNIPATH SCHEME", "NDRF", "MY FAVOURITE GAME"],
+    ["QUAD", "CHANDRAYAAN MISSIONS", "AFFORDABLE HOUSING", "MY BEST FRIEND"]
+  ],
+  jalandhar: [
+    ["INDIA-PAKISTAN RELATIONS", "THEATRE COMMANDS", "JUDICIAL ACTIVISM", "BOOK READING"],
+    ["DRONE WARFARE", "INDO-MALDIVES RELATIONS", "AQI IN METRO CITIES", "SOCIAL MEDIA"],
+    ["ARTIFICIAL INTELLIGENCE", "WOMEN EMPOWERMENT", "RESERVATION", "ADVENTURE TOURISM IN INDIA"],
+    ["NDRF", "ROAD CONNECTIVITY", "JOURNALISM", "POLLUTION"]
+  ]
+};
+let currentSector = "defense";
+let allSignals = [];
+let pinnedSignals = JSON.parse(localStorage.getItem("ssb_pinned") || "[]");
+let drillCount = parseInt(localStorage.getItem("ssb_drills") || "0", 10);
+let showPinnedOnly = false;
+let selectedTopic = "";
+let timerInterval = null;
+let secondsLeft = 180;
+let speechStartTime = null;
+let recognition = null;
 
-let allItems = [];
-let rawBriefText = "";
+function updateTelemetry() {
+  const now = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false });
+  document.getElementById("istClock").textContent = "IST " + now;
+  document.getElementById("drillStats").textContent = `DRILLS: ${drillCount} | PINNED: ${pinnedSignals.length}`;
+  document.getElementById("pinFilterBtn").textContent = `📌 PINNED (${pinnedSignals.length})`;
+}
+setInterval(updateTelemetry, 1000);
 
-setInterval(() => {
-  document.getElementById("ist").textContent = "IST " + new Date().toLocaleTimeString("en-IN", {timeZone:"Asia/Kolkata", hour12:false});
-}, 1000);
-
-
-let tickerTimer = null;
-function startGentleTicker(list) {
-  clearInterval(tickerTimer);
-  const el = document.getElementById("ticker-text");
-  if (!list.length || !el) return;
-  let idx = 0;
-  el.textContent = "⚡ " + list[0].title;
-  tickerTimer = setInterval(() => {
-    el.style.opacity = 0;
-    setTimeout(() => {
-      idx = (idx + 1) % list.length;
-      el.textContent = "⚡ " + list[idx].title;
-      el.style.opacity = 1;
-    }, 500);
-  }, 6000);
+function switchStage(stageId, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".stage-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + stageId).classList.add("active");
+  btn.classList.add("active");
 }
 
-function renderList(items) {
-  const list = document.getElementById("feed-list");
-  document.getElementById("sig-count").textContent = items.length + " SIGNALS";
-  if (!items.length) {
-    list.innerHTML = "<div style='color:#94a3b8;font-family:monospace;font-size:13px'>No matching signals found.</div>";
-    return;
+function setSector(sector, btn) {
+  currentSector = sector;
+  showPinnedOnly = false;
+  document.querySelectorAll(".sector-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  loadFeeds();
+}
+
+function togglePinnedOnly() {
+  showPinnedOnly = !showPinnedOnly;
+  renderSignals();
+}
+
+function togglePin(title, link) {
+  const idx = pinnedSignals.findIndex(s => s.title === title);
+  if (idx >= 0) pinnedSignals.splice(idx, 1);
+  else pinnedSignals.unshift({ title, link, pubDate: "Pinned Dossier", sector: "SAVED" });
+  localStorage.setItem("ssb_pinned", JSON.stringify(pinnedSignals));
+  updateTelemetry();
+  renderSignals();
+}
+
+async function loadFeeds() {
+  const box = document.getElementById("signalsList");
+  box.textContent = "Scanning tactical satellite frequencies...";
+  try {
+    const res = await fetch(`/api/feeds?sector=${currentSector}`);
+    const data = await res.json();
+    allSignals = data.signals || [];
+    renderSignals();
+  } catch (e) {
+    box.textContent = "Feed sync failed. Check local connection.";
   }
-  if (items.length) {
-    startGentleTicker(items.slice(0, 8));
-  }
-  list.innerHTML = items.map((item, idx) => {
-    const safeTitle = item.title.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
-    const isPin = pinnedTitles.has(item.title);
-    const parts = item.title.split(" - ");
-    const source = parts.length > 1 ? parts.pop() : "INTEL WIRE";
-    const cleanHeadline = parts.join(" - ");
-    return `
-    <div class="news-item">
-      <button class="pin-btn ${isPin ? 'pinned' : ''}" onclick='togglePin("${safeTitle}", this)'>${isPin ? '★ PINNED' : '☆ PIN'}</button>
-      <a href="${item.link}" target="_blank" rel="noopener noreferrer">${idx + 1}. ${cleanHeadline}</a>
-      <div class="news-meta"><span class="src-badge">${source}</span>🕒 ${item.published}</div>
+}
+
+function renderSignals() {
+  const box = document.getElementById("signalsList");
+  const q = document.getElementById("signalSearch").value.toLowerCase();
+  const source = showPinnedOnly ? pinnedSignals : allSignals;
+  const filtered = source.filter(s => s.title.toLowerCase().includes(q));
+  if (!filtered.length) { box.textContent = "No matching signals found."; return; }
+  box.innerHTML = filtered.map(s => {
+    const isPinned = pinnedSignals.some(p => p.title === s.title);
+    const safeTitle = s.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    return `<div class="signal-item">
+      <a href="${s.link}" target="_blank">${s.title}</a>
+      <div class="signal-meta">
+        <span>${s.sector} • ${s.pubDate.slice(0, 16)}</span>
+        <div>
+          <button class="btn" onclick="togglePin('${safeTitle}', '${s.link}')">${isPinned ? "✅ PINNED" : "📌 PIN"}</button>
+          <button class="btn btn-amber" onclick="analyzeHeadline('${safeTitle}')">⚡ SSB ANGLE</button>
+        </div>
+      </div>
     </div>`;
   }).join("");
 }
-
-function filterNews() {
-  const q = document.getElementById("search").value.trim().toLowerCase();
-  renderList(allItems.filter(i => i.title.toLowerCase().includes(q)));
-}
-
-async function loadIntel() {
-  const sec = document.getElementById("sector").value;
-  document.getElementById("feed-list").innerHTML = "<div style='color:#10b981;font-family:monospace'>Intercepting live RSS transmissions...</div>";
-  try {
-    const res = await fetch(`/api/intel?sector=${sec}`);
-    const data = await res.json();
-    allItems = data.items || [];
-    filterNews();
-  } catch (e) {
-    document.getElementById("feed-list").innerHTML = "Signal disruption. Click REFRESH to retry.";
-  }
-}
-
-function formatMarkdown(txt) {
-  return txt
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/^### (.+)$/gm, "<div style='color:#f59e0b;font-family:monospace;font-weight:700;margin-top:10px'>$1</div>")
-    .replace(/\n/g, "<br>");
-}
-
 async function generateBrief() {
-  const box = document.getElementById("brief-box");
-  const apiKey = document.getElementById("apikey").value.trim();
-  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
-  const sourceList = pinnedTitles.size > 0 ? Array.from(pinnedTitles) : allItems.map(i => i.title); const headlines = sourceList.map(t => "- " + t);
-  box.innerHTML = "<span style='color:#10b981;font-family:monospace'>Synthesizing intelligence briefing via Gemini...</span>";
-  try {
-    const res = await fetch("/api/intel", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({apiKey, sector, headlines})
-    });
-    const data = await res.json();
-    if (data.brief) {
-      bCnt++; localStorage.setItem("ju_briefs", bCnt); document.getElementById("cnt-brief").textContent = bCnt;
-      rawBriefText = data.brief;
-      if (data.model) document.getElementById("model-badge").textContent = data.model.toUpperCase();
-      box.innerHTML = formatMarkdown(data.brief);
-    } else {
-      box.innerHTML = "<span style='color:#f59e0b'>Error: " + (data.error || "Unknown error") + "</span>";
-    }
-  } catch (e) {
-    box.innerHTML = "<span style='color:#f59e0b'>Transmission failed: " + e.message + "</span>";
-  }
+  const out = document.getElementById("briefOutput");
+  out.textContent = "Synthesizing tactical SSB brief via Gemini...";
+  const headlines = allSignals.slice(0, 8).map(s => s.title);
+  const res = await fetch("/api/brief", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sector: currentSector, headlines })
+  });
+  const data = await res.json();
+  out.textContent = data.brief || "No response.";
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
 }
 
-function copyBrief() {
-  if (!rawBriefText) return;
-  navigator.clipboard.writeText(rawBriefText);
-  alert("SSB Briefing copied to clipboard!");
+async function analyzeHeadline(title) {
+  const out = document.getElementById("briefOutput");
+  out.textContent = `Extracting SSB Interview & GD angle for:\n"${title}"...`;
+  const res = await fetch("/api/ssb_ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "signal_angle", topic: title })
+  });
+  const data = await res.json();
+  out.textContent = data.result || "No response.";
 }
 
-function downloadFile(ext) {
-  if (!rawBriefText) { alert("Generate an SSB Brief first!"); return; }
-  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
-  const stamp = new Date().toLocaleString("en-IN", {timeZone: "Asia/Kolkata"});
-  const header = ext === "md"
-    ? `# JOSH UPDATES // SSB INTELLIGENCE BRIEF\n**Sector:** ${sector}  \n**Generated:** ${stamp} IST\n\n---\n\n`
-    : `JOSH UPDATES // SSB INTELLIGENCE BRIEF\nSector: ${sector}\nGenerated: ${stamp} IST\n========================================\n\n`;
-  const blob = new Blob([header + rawBriefText], {type: "text/plain;charset=utf-8"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `JOSH_UPDATES_SSB_BRIEF.${ext}`;
-  a.click();
-}
-
-function exportPDF() {
-  if (!rawBriefText) { alert("Generate an SSB Brief first!"); return; }
-  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
-  const stamp = new Date().toLocaleString("en-IN", {timeZone: "Asia/Kolkata"});
-  const bodyHtml = document.getElementById("brief-box").innerHTML;
-  const w = window.open("", "_blank");
-  w.document.write(`<!DOCTYPE html><html><head><title>JOSH UPDATES - SSB Briefing Dossier</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; color: #111; padding: 36px; line-height: 1.65; max-width: 780px; margin: 0 auto; }
-    .hdr { border-bottom: 2px solid #059669; padding-bottom: 12px; margin-bottom: 20px; }
-    .hdr h1 { margin: 0; font-size: 20px; color: #064e3b; font-family: monospace; }
-    .meta { font-size: 12px; color: #555; font-family: monospace; margin-top: 4px; }
-    .content { font-size: 14px; }
-    .content strong { color: #065f46; }
-    .ftr { margin-top: 32px; border-top: 1px solid #ddd; padding-top: 10px; font-size: 11px; color: #666; font-family: monospace; }
-  </style></head><body>
-  <div class="hdr"><h1>🛡️ JOSH UPDATES // SSB INTELLIGENCE DOSSIER</h1>
-  <div class="meta">SECTOR: ${sector} | DATE: ${stamp} IST | PREPARED BY: YASH "JOSH" RAJ</div></div>
-  <div class="content">${bodyHtml}</div>
-  <div class="ftr">Generated via JOSH UPDATES (joshupdates.vercel.app) • For Educational &amp; SSB Preparation Only</div>
-  <script>window.onload = () => { window.print(); };<\/script></body></html>`);
-  w.document.close();
-}
-
-
-let pinnedTitles = new Set();
-let drillInterval = null;
-let timeLeft = 180;
-
-function togglePin(title, btn) {
-  if (pinnedTitles.has(title)) {
-    pinnedTitles.delete(title);
-    btn.classList.remove("pinned");
-    btn.textContent = "☆ PIN";
-  } else {
-    pinnedTitles.add(title);
-    btn.classList.add("pinned");
-    btn.textContent = "★ PINNED";
-  }
-}
-
-function startDrill() {
-  dCnt++; localStorage.setItem("ju_drills", dCnt); document.getElementById("cnt-drill").textContent = dCnt;
-  clearInterval(drillInterval);
-  timeLeft = 180;
-  const fallbackTopics = [
-    "India's Defense Indigenization (Atmanirbhar Bharat) & DRDO Innovations",
-    "Role of AI & Autonomous Drones in Modern Warfare",
-    "India's Strategic Posture in the Indo-Pacific Region",
-    "ISRO & Commercial Space Diplomacy in the 21st Century"
-  ];
-  const pool = allItems.length ? allItems.map(i => i.title) : fallbackTopics;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-  document.getElementById("drill-topic").innerHTML = "TOPIC: <span style='color:#10b981'>" + chosen + "</span>";
-  updateTimerUI();
-  drillInterval = setInterval(() => {
-    timeLeft--;
-    updateTimerUI();
-    if (timeLeft <= 0) {
-      clearInterval(drillInterval);
-      document.getElementById("drill-topic").innerHTML += " <span style='color:#f59e0b'>[ TIME UP — CONCLUDE BRIEF ]</span>";
-      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } catch(e) {}
-    }
-  }, 1000);
-}
-
-function stopDrill() {
-  clearInterval(drillInterval);
-  timeLeft = 180;
-  updateTimerUI();
-  document.getElementById("drill-topic").textContent = "Drill reset. Click 'DRAW TOPIC & START' for a new prompt.";
-}
-
-function updateTimerUI() {
-  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
-  const sec = String(timeLeft % 60).padStart(2, "0");
-  const el = document.getElementById("drill-timer");
-  el.textContent = `${m}:${sec}`;
-  el.style.color = timeLeft <= 30 ? "#ef4444" : (timeLeft <= 60 ? "#f59e0b" : "#10b981");
-}
-
-
-let bCnt = Number(localStorage.getItem("ju_briefs") || 0);
-let dCnt = Number(localStorage.getItem("ju_drills") || 0);
-document.getElementById("cnt-brief").textContent = bCnt;
-document.getElementById("cnt-drill").textContent = dCnt;
-
-
-const SSB_CARDS = [
-  ["India's Space Diplomacy & ISRO", "Role of NCC in Youth Nation-Building", "Social Media: Boon or Bane for Students", "Importance of Physical Fitness & Sports"],
-  ["Atmanirbhar Bharat in Defense Manufacturing", "Artificial Intelligence in Everyday Life", "Work-Life Balance vs Hustle Culture", "My Favorite Book or Leader"],
-  ["Indo-Pacific Maritime Security", "Climate Change & Renewable Energy in India", "Online Education vs Classroom Learning", "Value of Discipline in Student Life"],
-  ["Cyber Security & Digital India", "Women Empowerment in Armed Forces", "Tourism Potential in India", "Time Management for Aspirants"],
-  ["Disaster Management & Armed Forces Relief", "Electric Vehicles & Future Mobility", "Importance of Public Speaking Skills", "Teamwork in Sports & Leadership"]
-];
-
-function switchTab(tab) {
-  document.getElementById("view-news").classList.toggle("hidden", tab !== "news");
-  document.getElementById("view-drill").classList.toggle("hidden", tab !== "drill");
-  document.getElementById("tab-news").classList.toggle("active", tab === "news");
-  document.getElementById("tab-drill").classList.toggle("active", tab === "drill");
-}
-
-
-async function getPrepOutline() {
-  if (!currentTopic) drawSSBCard();
-  const prepBox = document.getElementById("prep-box");
-  const apiKey = document.getElementById("apikey").value.trim();
-  prepBox.style.display = "block";
-  prepBox.innerHTML = "<span style='color:#06b6d4;font-family:monospace'>Generating 3-minute SSB speaking outline &amp; key points...</span>";
-  try {
-    const res = await fetch("/api/prep", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({apiKey, topic: currentTopic})
-    });
-    const data = await res.json();
-    prepBox.innerHTML = data.brief ? formatMarkdown(data.brief) : ("<span style='color:#f87171'>Error: " + data.error + "</span>");
-  } catch (e) {
-    prepBox.innerHTML = "<span style='color:#f87171'>Failed: " + e.message + "</span>";
-  }
-}
-
-function drawSSBCard() {
-  const card = SSB_CARDS[Math.floor(Math.random() * SSB_CARDS.length)];
-  const grid = document.getElementById("ssb-card-grid");
-  grid.innerHTML = card.map((topic, i) => `
-    <button class="choice-pill" onclick="selectTopic(this, '${topic.replace(/'/g, "&#39;")}')">
-      <div style="font-family:monospace;font-size:10px;color:#10b981;margin-bottom:3px">TOPIC 0${i + 1}</div>
-      <strong>${topic}</strong>
+function drawCard() {
+  const deckKey = document.getElementById("deckSelect").value;
+  const deck = SSB_DECKS[deckKey];
+  const card = deck[Math.floor(Math.random() * deck.length)];
+  const levels = ["LEVEL 1 // HIGH STRATEGY", "LEVEL 2 // NATIONAL & POLICY", "LEVEL 3 // SOCIO-ECONOMIC", "LEVEL 4 // PERSONAL / EVERYDAY"];
+  const grid = document.getElementById("cardOptions");
+  grid.innerHTML = card.map((t, i) => `
+    <button class="topic-opt" onclick="selectTopic('${t.replace(/'/g, "\\'")}', this)">
+      <span class="topic-lvl">${levels[i]}</span>${t}
     </button>
   `).join("");
-  selectTopic(grid.children[0], card[0]);
+  selectTopic(card[0], grid.firstElementChild);
 }
 
-function selectTopic(btn, topic) {
-  document.querySelectorAll(".choice-pill").forEach(b => b.classList.remove("selected"));
-  if (btn) btn.classList.add("selected");
-  currentTopic = topic; document.getElementById("prep-box").style.display = "none";
-  document.getElementById("drill-topic").innerHTML = "SELECTED TOPIC: <span style='color:#10b981'>" + topic + "</span>";
+function selectTopic(topic, el) {
+  selectedTopic = topic;
+  document.getElementById("selectedTopicLabel").textContent = topic;
+  document.querySelectorAll(".topic-opt").forEach(b => b.classList.remove("selected"));
+  if (el) el.classList.add("selected");
 }
 
-function startSelectedDrill() {
-  if (!currentTopic) drawSSBCard();
-  clearInterval(drillInterval);
-  timeLeft = 180;
-  dCnt++; localStorage.setItem("ju_drills", dCnt); document.getElementById("cnt-drill").textContent = dCnt;
-  finalTranscript = "";
-  document.getElementById("speech-text").value = "";
-  document.getElementById("eval-box").style.display = "none";
-  if (!recognition) recognition = initSpeech();
-  if (recognition) { try { recognition.start(); } catch(e) {} }
-  updateTimerUI();
-  drillInterval = setInterval(() => {
-    timeLeft--;
-    updateTimerUI();
-    if (timeLeft <= 0) {
-      clearInterval(drillInterval);
-      if (recognition) { try { recognition.stop(); } catch(e) {} }
-      document.getElementById("drill-topic").innerHTML += " <span style='color:#f59e0b'>[ TIME UP — CONCLUDE ]</span>";
-      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } catch(e) {}
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start(); setTimeout(() => osc.stop(), 220);
+  } catch (e) {}
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function stopAllTimers() {
+  clearInterval(timerInterval);
+  if (recognition) { try { recognition.stop(); } catch (e) {} }
+  document.getElementById("timerModeLabel").textContent = "STOPPED";
+}
+
+function startPrepPhase() {
+  stopAllTimers();
+  secondsLeft = 180;
+  document.getElementById("timerModeLabel").textContent = "3-MIN PREP (JOT NOTES)";
+  document.getElementById("lectTimer").style.color = "var(--amber)";
+  document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
+    if (secondsLeft <= 0) {
+      beep();
+      startSpeechPhase();
     }
   }, 1000);
 }
+function startSpeechPhase() {
+  stopAllTimers();
+  secondsLeft = 180;
+  speechStartTime = Date.now();
+  document.getElementById("timerModeLabel").textContent = "LIVE SPEECH + MIC";
+  document.getElementById("lectTimer").style.color = "var(--green)";
+  document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
 
-drawSSBCard();
-loadIntel();
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    recognition = new SpeechRec();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-IN";
+    const box = document.getElementById("speechTranscript");
+    let finalTxt = box.value ? box.value + " " : "";
+    recognition.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTxt += e.results[i].transcript + " ";
+        else interim += e.results[i].transcript;
+      }
+      box.value = finalTxt + interim;
+      updateSpeechMetrics();
+    };
+    try { recognition.start(); } catch (e) {}
+  }
+
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    document.getElementById("lectTimer").textContent = formatTime(secondsLeft);
+    updateSpeechMetrics();
+    if (secondsLeft === 30) beep();
+    if (secondsLeft <= 0) { beep(); stopAllTimers(); }
+  }, 1000);
+}
+
+function updateSpeechMetrics() {
+  const txt = document.getElementById("speechTranscript").value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const elapsedMin = speechStartTime ? Math.max((Date.now() - speechStartTime) / 60000, 0.25) : 1;
+  const wpm = Math.round(words / elapsedMin);
+  const fillers = (txt.match(/\b(um|uh|like|basically|actually)\b/gi) || []).length;
+  document.getElementById("wpmLabel").textContent = `${wpm} WPM`;
+  document.getElementById("fillerLabel").textContent = fillers;
+}
+
+async function runLecturetteAI(mode) {
+  const out = document.getElementById("gtoOutput");
+  const transcript = document.getElementById("speechTranscript").value.trim();
+  if ((mode === "gto_eval" || mode === "io_grill") && !transcript) {
+    out.textContent = "Please record or paste your Lecturette speech in the transcript box first!";
+    return;
+  }
+  out.textContent = `Running ${mode.toUpperCase()} via Gemini...`;
+  const wpm = parseInt(document.getElementById("wpmLabel").textContent, 10) || 120;
+  const res = await fetch("/api/ssb_ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode, topic: selectedTopic, transcript, wpm })
+  });
+  const data = await res.json();
+  out.textContent = data.result || "No response.";
+  drillCount++; localStorage.setItem("ssb_drills", drillCount); updateTelemetry();
+}
+
+function speakText(elemId) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(document.getElementById(elemId).textContent);
+  u.rate = 1.02;
+  window.speechSynthesis.speak(u);
+}
+
+document.getElementById("speechTranscript").addEventListener("input", updateSpeechMetrics);
+updateTelemetry();
+loadFeeds();
+drawCard();
 </script>
-  <div class="mob-nav">
-    <button onclick="switchTab('news');document.getElementById('feed-list').scrollIntoView({behavior:'smooth'})">📡 SIGNALS</button>
-    <button onclick="switchTab('news');document.getElementById('brief-box').scrollIntoView({behavior:'smooth'})">🧠 BRIEF</button>
-    <button onclick="switchTab('drill');window.scrollTo({top:0,behavior:'smooth'})">🎙️ DRILL</button>
-    <button onclick="loadIntel()" style="color:#10b981">↻ SYNC</button>
-  </div>
 </body>
 </html>
