@@ -59,7 +59,7 @@ Open **`http://localhost:8000`** locally or launch the live app at **[ssb-josh.v
 
 <div align="center">
 
-**Engineered by [Yash "Josh" Raj](https://github.io)** • Sainik School Purulia '26 • B.Tech CSE @ Techno India University  
+**Engineered by [Yash Raj](https://github.io)** • Sainik School Purulia '26 • B.Tech CSE @ Techno India University  
 *Service Before Self • Jai Hind 🇮🇳*
 
 </div>
