@@ -1,10 +1,9 @@
+from http.server import BaseHTTPRequestHandler
 import json
 import os
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from flask import Flask, jsonify, render_template_string, request
-
-app = Flask(__name__)
 
 FEEDS = {
     "defense": "https://news.google.com/rss/search?q=Indian+Defense+DRDO+Armed+Forces&hl=en-IN&gl=IN&ceid=IN:en",
@@ -86,42 +85,58 @@ loadIntel();
 </body>
 </html>"""
 
-@app.route("/")
-def index():
-    return render_template_string(HTML)
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/intel":
+            params = urllib.parse.parse_qs(parsed.query)
+            sector = params.get("sector", ["defense"])[0]
+            url = FEEDS.get(sector, FEEDS["defense"])
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                xml_data = r.read()
+            root = ET.fromstring(xml_data)
+            items = [
+                {
+                    "title": item.findtext("title", ""),
+                    "published": item.findtext("pubDate", "Recent"),
+                    "link": item.findtext("link", "#")
+                }
+                for item in root.findall(".//item")[:10]
+            ]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"items": items}).encode("utf-8"))
+            return
 
-@app.route("/api/intel", methods=["GET", "POST"])
-def intel():
-    if request.method == "GET":
-        sector = request.args.get("sector", "defense")
-        url = FEEDS.get(sector, FEEDS["defense"])
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as r:
-            xml_data = r.read()
-        root = ET.fromstring(xml_data)
-        items = []
-        for item in root.findall(".//item")[:10]:
-            items.append({
-                "title": item.findtext("title", ""),
-                "published": item.findtext("pubDate", "Recent"),
-                "link": item.findtext("link", "#")
-            })
-        return jsonify({"items": items})
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(HTML.encode("utf-8"))
 
-    body = request.get_json(silent=True) or {}
-    api_key = body.get("apiKey") or os.getenv("GEMINI_API_KEY", "")
-    sector = body.get("sector", "Defense")
-    headlines = body.get("headlines", [])
-    if not api_key:
-        return jsonify({"error": "Missing Gemini API key."}), 400
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        api_key = body.get("apiKey") or os.getenv("GEMINI_API_KEY", "")
+        sector = body.get("sector", "Defense")
+        headlines = body.get("headlines", [])
 
-    prompt = f"Military intelligence analyst SSB brief for {sector}:\n" + "\n".join(headlines) + "\nProvide: 1) Top 3 Strategic Takeaways 2) Impact on India's National Security 3) 1 Potential SSB Lecturette / GD Topic."
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            res = json.loads(r.read().decode("utf-8"))
-        text = res["candidates"][0]["content"]["parts"][0]["text"]
-        return jsonify({"brief": text})
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        self.send_response(200 if api_key else 400)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+
+        if not api_key:
+            self.wfile.write(json.dumps({"error": "Missing Gemini API key."}).encode("utf-8"))
+            return
+
+        prompt = f"Military intelligence analyst SSB brief for {sector}:\n" + "\n".join(headlines) + "\nProvide: 1) Top 3 Strategic Takeaways 2) Impact on India's National Security 3) 1 Potential SSB Lecturette / GD Topic."
+        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                res = json.loads(r.read().decode("utf-8"))
+            text = res["candidates"][0]["content"]["parts"][0]["text"]
+            self.wfile.write(json.dumps({"brief": text}).encode("utf-8"))
+        except Exception as e:
+            self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
