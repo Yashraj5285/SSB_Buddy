@@ -105,7 +105,22 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "av_delivery_audit":
+            if mode == "gd_sparring_audit":
+                prompt = (
+                    f"You are an SSB GTO moderating a 10-candidate Group Discussion on: {topic}.\n"
+                    f"Simulate 3 realistic co-candidates (Chest No. 4, Chest No. 9, Chest No. 14) arguing different leads, "
+                    f"then grade the user's GD intervention:\n{transcript}\n\n"
+                    "Output:\n1. CO-CANDIDATES' COUNTER-POINTS (Chest 4, 9, 14)\n"
+                    "2. GTO GD SCORECARD (/100): Group Adaptability & Co-operation (/35), Logical Substance (/35), Polite Entry & Consensus Building (/30)\n"
+                    "3. 2 SHARPER PHRASES to steer the group without sounding aggressive."
+                )
+            elif mode == "command_task_eval":
+                prompt = (
+                    f"You are an SSB GTO testing a candidate's Command Task leadership.\n"
+                    f"Obstacle Scenario: {topic}\nCandidate's Briefing & Subordinate Plan:\n{transcript}\n\n"
+                    "Grade strictly out of 100:\n1. PHYSICS & LOAD/FULCRUM LOGIC (/35)\n2. SUBORDINATE BRIEFING & COMMAND CLARITY (/35)\n3. GTO STRESS VARIATION (give 1 sudden rule change like 'Red rope is now out of bounds—what next?')."
+                )
+            elif mode == "av_delivery_audit":
                 prompt = f"SSB GTO & IO grading recorded video+speech.\nTopic: {topic}\n{transcript}\nScore /100: 1. Posture & Eye Contact (/30) 2. Vocal Pace & Fillers (/25) 3. Content & OLQs (/30) 4. 3 Fixes (/15)."
             elif mode == "board_conference":
                 prompt = (

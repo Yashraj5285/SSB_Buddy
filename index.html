@@ -2646,5 +2646,69 @@ async function evalAv(){
   const d=await r.json();out.textContent=d.result||d.brief||"Done.";
 }
 </script>
+
+<section id="sec-gd-ct" style="margin-top:18px;padding:18px;border:1px solid rgba(74,222,128,0.45);border-radius:10px;background:rgba(7,13,10,0.92)">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div>
+      <span style="color:#4ade80;font-size:.75rem;font-weight:700;letter-spacing:.1em">08 // GTO GROUP TESTING ARENA</span>
+      <h3 style="margin:2px 0 0;color:#e2f1e8;font-size:1.15rem">⚔ LIVE MULTI-CANDIDATE GD &amp; COMMAND TASK SIMULATOR</h3>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px">
+    <div style="border:1px solid #1e3a2a;border-radius:8px;padding:12px;background:#0b1510">
+      <b style="color:#4ade80;font-size:.82rem">🗣 3-LEAD GROUP DISCUSSION (CHEST 4, 9 &amp; 14)</b>
+      <select id="gdTopicSel" style="width:100%;margin:8px 0;padding:8px;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px">
+        <option>India's Defense Indigenization (Atmanirbhar Bharat) vs Urgent Foreign Imports</option>
+        <option>Women in Direct Combat Arms: Operational Readiness vs Social Integration</option>
+        <option>AI &amp; Autonomous Drones in Modern Warfare: Biggest Threat or Force Multiplier?</option>
+        <option>India's Strategic Autonomy Amid US-China-Russia Geopolitical Rivalry</option>
+        <option>Brain Drain of Indian STEM Talent: Economic Loss or Global Soft Power?</option>
+      </select>
+      <textarea id="gdEntryInput" rows="4" placeholder="Write your 45-second GD entry (acknowledge Chest 4/9, add a crisp fact/lead, and invite group consensus)..." style="width:100%;margin-bottom:8px"></textarea>
+      <button type="button" class="btn btn-green" onclick="runGdSparring()">⚔ ENTER GD &amp; GET GTO SCORE</button>
+    </div>
+    <div style="border:1px solid #1e3a2a;border-radius:8px;padding:12px;background:#0b1510">
+      <b style="color:#fbbf24;font-size:.82rem">🏗 GTO COMMAND TASK OBSTACLE BRIEF</b>
+      <div style="display:flex;gap:6px;margin:8px 0">
+        <button type="button" class="btn btn-amber" onclick="newCommandTask()">🔄 NEW OBSTACLE</button>
+        <button type="button" class="btn btn-green" onclick="evalCommandTask()">🎖 BRIEF GTO &amp; SUBORDINATES</button>
+      </div>
+      <div id="ctScenarioBox" style="font-size:.8rem;color:#94b8a3;background:#070d0a;padding:8px;border-radius:6px;border:1px solid #1e3a2a;margin-bottom:8px">
+        MISSION: Cross a 12-ft mined nullah with 2 subordinates + 1 heavy ammo box (40 kg). Gear: 1 wooden plank (8 ft), 1 balli (10 ft), 1 rope (15 ft). Red-painted drum in center cannot be touched by planks.
+      </div>
+      <textarea id="ctPlanInput" rows="3" placeholder="Write your Command Task briefing: how you position the balli/plank/rope, which subordinate goes first, and safety checks..." style="width:100%"></textarea>
+    </div>
+  </div>
+  <pre id="gdCtConsoleOut" style="white-space:pre-wrap;min-height:280px;max-height:520px;overflow-y:auto;font-size:.9rem;line-height:1.6;color:#e2f1e8;background:#0b1510;padding:14px;border-radius:8px;border:1px solid #1e3a2a;margin-top:12px;margin-bottom:0">Enter a Group Discussion lead or solve a Command Task obstacle above—GTO feedback &amp; co-candidate counter-arguments appear here.</pre>
+</section>
+<script>
+const ctScenarios = [
+  "MISSION: Cross a 12-ft mined nullah with 2 subordinates + 1 heavy ammo box (40 kg). Gear: 1 wooden plank (8 ft), 1 balli (10 ft), 1 rope (15 ft). Red-painted drum in center cannot be touched by planks.",
+  "MISSION: Evacuate an injured pilot across a 14-ft fast-flowing stream using 2 high wooden posts (red top = no human weight), 1 plank (9 ft), and 1 rope (20 ft). Bomb explodes in 10 minutes.",
+  "MISSION: Scale a 9-ft boundary wall with 2 subordinates and a fragile radar unit. Gear: 1 A-frame ladder (6 ft), 1 balli (11 ft), 1 rope (12 ft). Ground beyond wall is marked red (out of bounds for 4 ft)."
+];
+function newCommandTask() {
+  document.getElementById("ctScenarioBox").textContent = ctScenarios[Math.floor(Math.random() * ctScenarios.length)];
+}
+async function runGdSparring() {
+  const out = document.getElementById("gdCtConsoleOut");
+  const topic = document.getElementById("gdTopicSel").value;
+  const tx = document.getElementById("gdEntryInput").value.trim();
+  if (!tx) return out.textContent = "⚠️ Write your GD intervention first!";
+  out.textContent = "⏳ Chest No. 4, 9 & 14 are responding and GTO is grading your entry...";
+  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"gd_sparring_audit",topic,transcript:tx,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const d = await r.json(); out.textContent = d.result || d.brief || "Done.";
+}
+async function evalCommandTask() {
+  const out = document.getElementById("gdCtConsoleOut");
+  const topic = document.getElementById("ctScenarioBox").textContent;
+  const tx = document.getElementById("ctPlanInput").value.trim();
+  if (!tx) return out.textContent = "⚠️ Write your Command Task subordinate briefing & gear plan first!";
+  out.textContent = "⏳ GTO is auditing your Command Task physics, leadership & throwing a stress variation...";
+  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"command_task_eval",topic,transcript:tx,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const d = await r.json(); out.textContent = d.result || d.brief || "Done.";
+}
+</script>
+
 </body>
 </html>
