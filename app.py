@@ -132,9 +132,19 @@ class handler(BaseHTTPRequestHandler):
 
         prompt = f"Military intelligence analyst SSB brief for {sector}:\n" + "\n".join(headlines) + "\nProvide: 1) Top 3 Strategic Takeaways 2) Impact on India's National Security 3) 1 Potential SSB Lecturette / GD Topic."
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + api_key, data=payload, headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=15) as r:
+            # Auto-discover an active generateContent Flash model for this API key
+            list_req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?key=" + api_key)
+            with urllib.request.urlopen(list_req, timeout=10) as lr:
+                models_data = json.loads(lr.read().decode("utf-8")).get("models", [])
+            valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"].lower()]
+            if not valid:
+                valid = [m["name"] for m in models_data if "generateContent" in m.get("supportedGenerationMethods", [])]
+            model_path = valid[0] if valid else "models/gemini-2.0-flash"
+
+            gen_url = "https:" + "//" + "https://googleapis.com" + model_path + ":generateContent?key=" + api_key
+            req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
                 res = json.loads(r.read().decode("utf-8"))
             text = res["candidates"][0]["content"]["parts"][0]["text"]
             self.wfile.write(json.dumps({"brief": text}).encode("utf-8"))
