@@ -136,9 +136,11 @@
         <span id="model-badge" class="badge-cnt" style="color:#f59e0b;background:rgba(245,158,11,.12)">AUTO-FALLBACK AI</span>
       </div>
       <div id="brief-box" class="brief-out">Select a sector and click <strong>⚡ GENERATE SSB BRIEF</strong> to synthesize today's top strategic takeaways, security posture impact, and a potential SSB Lecturette / GD topic.</div>
-      <div class="brief-actions">
-        <button class="mini-btn" onclick="copyBrief()">📋 COPY BRIEF</button>
-        <button class="mini-btn" onclick="downloadBrief()">💾 SAVE DOSSIER (.TXT)</button>
+      <div class="brief-actions" style="flex-wrap:wrap">
+        <button class="mini-btn" onclick="copyBrief()">📋 COPY</button>
+        <button class="mini-btn" onclick="exportPDF()" style="border-color:#10b981;color:#10b981">📄 PDF DOSSIER</button>
+        <button class="mini-btn" onclick="downloadFile('md')">📝 MARKDOWN (.MD)</button>
+        <button class="mini-btn" onclick="downloadFile('txt')">💾 TEXT (.TXT)</button>
       </div>
       <div class="drill-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -265,13 +267,42 @@ function copyBrief() {
   alert("SSB Briefing copied to clipboard!");
 }
 
-function downloadBrief() {
-  if (!rawBriefText) return;
-  const blob = new Blob([rawBriefText], {type: "text/plain"});
+function downloadFile(ext) {
+  if (!rawBriefText) { alert("Generate an SSB Brief first!"); return; }
+  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
+  const stamp = new Date().toLocaleString("en-IN", {timeZone: "Asia/Kolkata"});
+  const header = ext === "md"
+    ? `# JOSH UPDATES // SSB INTELLIGENCE BRIEF\n**Sector:** ${sector}  \n**Generated:** ${stamp} IST\n\n---\n\n`
+    : `JOSH UPDATES // SSB INTELLIGENCE BRIEF\nSector: ${sector}\nGenerated: ${stamp} IST\n========================================\n\n`;
+  const blob = new Blob([header + rawBriefText], {type: "text/plain;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "JOSH_UPDATES_SSB_BRIEF.txt";
+  a.download = `JOSH_UPDATES_SSB_BRIEF.${ext}`;
   a.click();
+}
+
+function exportPDF() {
+  if (!rawBriefText) { alert("Generate an SSB Brief first!"); return; }
+  const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
+  const stamp = new Date().toLocaleString("en-IN", {timeZone: "Asia/Kolkata"});
+  const bodyHtml = document.getElementById("brief-box").innerHTML;
+  const w = window.open("", "_blank");
+  w.document.write(`<!DOCTYPE html><html><head><title>JOSH UPDATES - SSB Briefing Dossier</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #111; padding: 36px; line-height: 1.65; max-width: 780px; margin: 0 auto; }
+    .hdr { border-bottom: 2px solid #059669; padding-bottom: 12px; margin-bottom: 20px; }
+    .hdr h1 { margin: 0; font-size: 20px; color: #064e3b; font-family: monospace; }
+    .meta { font-size: 12px; color: #555; font-family: monospace; margin-top: 4px; }
+    .content { font-size: 14px; }
+    .content strong { color: #065f46; }
+    .ftr { margin-top: 32px; border-top: 1px solid #ddd; padding-top: 10px; font-size: 11px; color: #666; font-family: monospace; }
+  </style></head><body>
+  <div class="hdr"><h1>🛡️ JOSH UPDATES // SSB INTELLIGENCE DOSSIER</h1>
+  <div class="meta">SECTOR: ${sector} | DATE: ${stamp} IST | PREPARED BY: YASH "JOSH" RAJ</div></div>
+  <div class="content">${bodyHtml}</div>
+  <div class="ftr">Generated via JOSH UPDATES (joshupdates.vercel.app) • For Educational &amp; SSB Preparation Only</div>
+  <script>window.onload = () => { window.print(); };<\/script></body></html>`);
+  w.document.close();
 }
 
 
