@@ -48,7 +48,11 @@
   .timer-num{font-family:monospace;font-size:2rem;font-weight:900;color:var(--em);letter-spacing:2px}
   .pin-btn{background:none;border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-size:11px;padding:3px 8px;border-radius:5px;float:right;margin-left:8px}
   .pin-btn.pinned{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.15)}
+
+  .src-badge{display:inline-block;font-family:monospace;font-size:10px;font-weight:700;color:#10b981;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:1px 7px;border-radius:4px;margin-right:8px}
+  .hud-footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--bdr);text-align:center;font-family:monospace;font-size:11px;color:var(--mut)}
 </style>
+
 
 </head>
 <body>
@@ -95,7 +99,7 @@
     <div class="panel">
       <div class="panel-head">
         <h2>🧠 AI SSB TACTICAL SYNTHESIS</h2>
-        <span class="badge-cnt" style="color:#f59e0b;background:rgba(245,158,11,.12)">GEMINI AI</span>
+        <span id="model-badge" class="badge-cnt" style="color:#f59e0b;background:rgba(245,158,11,.12)">AUTO-FALLBACK AI</span>
       </div>
       <div id="brief-box" class="brief-out">Select a sector and click <strong>⚡ GENERATE SSB BRIEF</strong> to synthesize today's top strategic takeaways, security posture impact, and a potential SSB Lecturette / GD topic.</div>
       <div class="brief-actions">
@@ -157,11 +161,14 @@ function renderList(items) {
   list.innerHTML = items.map((item, idx) => {
     const safeTitle = item.title.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
     const isPin = pinnedTitles.has(item.title);
+    const parts = item.title.split(" - ");
+    const source = parts.length > 1 ? parts.pop() : "INTEL WIRE";
+    const cleanHeadline = parts.join(" - ");
     return `
     <div class="news-item">
       <button class="pin-btn ${isPin ? 'pinned' : ''}" onclick='togglePin("${safeTitle}", this)'>${isPin ? '★ PINNED' : '☆ PIN'}</button>
-      <a href="${item.link}" target="_blank">${idx + 1}. ${item.title}</a>
-      <div class="news-meta">🕒 ${item.published}</div>
+      <a href="${item.link}" target="_blank" rel="noopener noreferrer">${idx + 1}. ${cleanHeadline}</a>
+      <div class="news-meta"><span class="src-badge">${source}</span>🕒 ${item.published}</div>
     </div>`;
   }).join("");
 }
@@ -207,6 +214,7 @@ async function generateBrief() {
     const data = await res.json();
     if (data.brief) {
       rawBriefText = data.brief;
+      if (data.model) document.getElementById("model-badge").textContent = data.model.toUpperCase();
       box.innerHTML = formatMarkdown(data.brief);
     } else {
       box.innerHTML = "<span style='color:#f59e0b'>Error: " + (data.error || "Unknown error") + "</span>";
@@ -267,6 +275,7 @@ function startDrill() {
     if (timeLeft <= 0) {
       clearInterval(drillInterval);
       document.getElementById("drill-topic").innerHTML += " <span style='color:#f59e0b'>[ TIME UP — CONCLUDE BRIEF ]</span>";
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } catch(e) {}
     }
   }, 1000);
 }
