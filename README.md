@@ -1,26 +1,73 @@
+<div align="center">
+
 # 🛡 SSB Buddy
+### *5-Day Services Selection Board (SSB) Preparatory Suite & OSINT Tactical HUD*
 
-**Live App:** https://vercel.app  
-**Portfolio:** https://github.io
+[![Live App](https://shields.io)](https://vercel.app)
+[![Python](https://shields.io)](https://python.org)
+[![Gemini AI](https://shields.io)](https://google.com)
+[![Portfolio](https://shields.io)](https://github.io)
 
-A zero-dependency, full-stack **5-Day Services Selection Board (SSB) Preparatory Suite** built with Python and Gemini AI by **Yash Raj**.
+**Train across all 5 days of SSB—Screening, Psychology, GTO, and Personal Interview—in one zero-dependency tactical HUD.**
 
-## Modules Included
+<br/>
 
-* **01 // Intel & GK Vault:** Live Indian defense, PIB, geopolitics, and ISRO news feeds with keyword search, pinning, AI tactical briefs, and 18 offline study/GD docs.
-* **02 // Stage-1 Screening (OIR & PPDT):** Timed OIR Verbal/Non-Verbal practice and full PPDT Simulator (*30s view → 4m story → 1m voice narration*) with AI grading.
-* **03 // Psych Suite (WAT, SRT & SDT):** 15s WAT and 30s SRT rapid-fire drills with `Enter`-key submission, plus a persistent SDT vault audited for Officer-Like Qualities (OLQs).
-* **04 // GTO Ground:** 3-Minute Lecturette simulator with 45+ real board cards, prep timer, live speech WPM/filler tracking, and IO cross-examination.
-* **05 // IO Interview & OLQ Radar:** Persistent PIQ dossier, tailored rapid-fire interview simulator, GD sparring, and 15-OLQ readiness radar.
-* **06 // GPE & 12-Slide TAT:** Interactive Group Planning Exercise (GPE) tactical sand-tables, 12-slide TAT mode, collapsible command rail, and 1-click printable PDF dossier export.
+<img src="https://githubusercontent.com" alt="SSB Buddy Tactical HUD Preview" width="95%"/>
 
-## Local Quick Start
+</div>
+
+---
+
+## ⚡ System Architecture
+
+```text
+┌──────────────────────┐     ┌─────────────────────────┐     ┌──────────────────────────┐
+│  OSINT & GK ENGINE   │────▶│   5-DAY DRILL MODULES   │────▶│   GEMINI AI ASSESSOR     │
+│  Defence • PIB • MEA │     │  OIR • PPDT • WAT • SRT │     │  OLQ Audit • IO Cross-Q  │
+│  ISRO • 18 Offline   │     │  GTO • GPE • 12-TAT     │     │  PIQ Parser • GD Briefs  │
+└──────────────────────┘     └─────────────────────────┘     └──────────────────────────┘
+```
+
+---
+
+## 🎯 6-Module SSB Training Suite
+
+| Module | SSB Stage | Core Capabilities |
+| :--- | :--- | :--- |
+| **00 // Command Home** | Overview | LoreGuard-style mission launchpad, live telemetry, and 1-click drill navigation |
+| **01 // Intel & GK Vault** | Current Affairs & GD | Live Defence, PIB, Geopolitics & ISRO feeds, AI SSB angles, and 18 offline study briefs |
+| **02 // Stage-1 Screening** | Day 1 (OIR & PPDT) | Timed Verbal/Non-Verbal OIR sprint + PPDT simulator (*30s view → 4m story → 1m voice*) |
+| **03 // Psych Suite** | Day 2 (WAT, SRT & SDT) | 15s WAT & 30s SRT rapid-fire drills with `Enter`-submission + persistent SDT vault |
+| **04 // GTO Ground** | Days 3–4 (Lecturette) | 3-Min Lecturette timer with **45+ real board cards**, live WPM/filler tracker & IO follow-ups |
+| **05 // IO & OLQ Radar** | Days 2–4 (Interview) | Persistent PIQ dossier, tailored rapid-fire IO simulator, and HTML5 `<canvas>` **15-OLQ Radar** |
+| **06 // GPE & 12-TAT** | Tactical Planning | Interactive Group Planning Exercise sand-table, 12-slide TAT mode & printable PDF dossier |
+
+---
+
+## ✨ Key Highlights
+
+* **Zero External Python Dependencies:** Built purely on Python's standard library (`http.server`, `urllib`, `xml.etree.ElementTree`) for instant serverless cold starts on Vercel.
+* **Resilient Hybrid AI + Offline Engine:** Auto-discovers active Gemini models on your API key and falls back seamlessly to built-in structured SSB briefing frameworks.
+* **Collapsible Command Rail & Mobile-First HUD:** Smooth desktop icon-rail toggle, sticky mobile navigation, Web Speech API voice narration/WPM tracking, and 1-click dossier printing.
+
+---
+
+## 🚀 Local Quick Start
 
 ```bash
 git clone https://github.com
 cd SSB_Buddy
-export GEMINI_API_KEY="your_api_key"
+export GEMINI_API_KEY="your_aistudio_api_key"
 python3 app.py
 ```
 
-*Service Before Self • Educational & SSB Preparation Tool • Jai Hind*
+Open **`http://localhost:8000`** in your browser—or launch the live cloud deployment directly at **[ssbbuddy.vercel.app](https://vercel.app)**.
+
+---
+
+<div align="center">
+
+**Engineered by [Yash "Josh" Raj](https://github.io)** • Sainik School Purulia '26 • B.Tech CSE @ Techno India University  
+*Service Before Self • Jai Hind 🇮🇳*
+
+</div>
