@@ -1,4 +1,10 @@
 import os
+if os.path.exists(".env"):
+    for line in open(".env"):
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.strip().split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
 import json
 import urllib.request
 import urllib.error

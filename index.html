@@ -475,7 +475,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <canvas id="mil3dBg"></canvas>
 <div id="tacticalCursorDot"></div>
 <div id="tacticalCursorRing"></div>
-<div id="cursorGridTag">GR 000-000</div>
+<div id="cursorGridTag" style="display:none;">GR 000-000</div>
 <div id="cursorGridTag">GR 000-000</div>
 <div class="app-shell">
   <aside class="side-rail" id="sideRail">
@@ -1393,7 +1393,7 @@ drawOLQRadar();
           tag.style.color = "#4ade80";
         }
       }
-      if (tag) { tag.style.left = (mx + 22) + "px"; tag.style.top = (my + 18) + "px"; }
+      if (tag) { tag.style.display = "block"; tag.style.left = (mx + 22) + "px"; tag.style.top = (my + 18) + "px"; }
     });
     window.addEventListener("mousedown", () => {
       ring.style.transform = "translate(-50%, -50%) scale(0.72) rotate(45deg)";
