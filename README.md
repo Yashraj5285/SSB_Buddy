@@ -1,4 +1,4 @@
-# 🛡 SSB Buddy // 5-Day SSB Preparatory & Tactical Intel HUD
+# 🛡 SSB Buddy
 
 **Live Application:** https://vercel.app  
 **Author Portfolio:** https://yashraj5285.github.io
