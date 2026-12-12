@@ -662,6 +662,50 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   color: #94b8a3;
   line-height: 1.45;
 }
+
+/* COLLAPSIBLE COMMAND RAIL (DESKTOP + MOBILE) */
+.side-rail {
+  width: 250px;
+  flex-shrink: 0;
+  transition: width 0.22s ease, padding 0.22s ease;
+  overflow-x: hidden;
+}
+.side-rail.collapsed {
+  width: 62px !important;
+  padding: 12px 6px !important;
+}
+.side-rail.collapsed .rail-hdr span,
+.side-rail.collapsed .r-sub,
+.side-rail.collapsed .rail-pad-wrap {
+  display: none !important;
+}
+.side-rail.collapsed .rail-hdr {
+  justify-content: center !important;
+  padding: 6px 0 !important;
+}
+.side-rail.collapsed .rail-btn {
+  padding: 10px 4px !important;
+  text-align: center !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.side-rail.collapsed .r-title {
+  font-size: 0.78rem !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 24px;
+}
+@media (max-width: 860px) {
+  .side-rail.collapsed {
+    width: 100% !important;
+    max-height: 0 !important;
+    padding: 0 !important;
+    border-bottom: none !important;
+    overflow: hidden !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1263,15 +1307,20 @@ function resetHUDConfig() {
   location.reload();
 }
 
+
 function toggleSideRail() {
-  const rail = document.getElementById("sideRail");
+  const rail = document.querySelector(".side-rail");
   if (!rail) return;
-  rail.classList.toggle("collapsed");
-  localStorage.setItem("ssb_rail_collapsed", rail.classList.contains("collapsed") ? "1" : "0");
+  const isCollapsed = rail.classList.toggle("collapsed");
+  localStorage.setItem("ssb_rail_collapsed", isCollapsed ? "1" : "0");
 }
-if (localStorage.getItem("ssb_rail_collapsed") === "1") {
-  document.getElementById("sideRail")?.classList.add("collapsed");
-}
+window.addEventListener("DOMContentLoaded", () => {
+  const rail = document.querySelector(".side-rail");
+  if (rail && localStorage.getItem("ssb_rail_collapsed") === "1") {
+    rail.classList.add("collapsed");
+  }
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "[" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     toggleSideRail();
