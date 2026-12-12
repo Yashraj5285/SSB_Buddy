@@ -102,7 +102,7 @@ class handler(http.server.SimpleHTTPRequestHandler):
                     "generationConfig": {"thinkingConfig": {"thinkingBudget": 0}}
                 }
 
-                models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+                models = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"]
                 answer = None
                 last_err = ""
                 host = "https://generativelanguage." + "googleapis.com"
