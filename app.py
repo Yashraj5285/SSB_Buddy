@@ -105,7 +105,15 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "blind_io_stress":
+            if mode == "ppdt_fishmarket_gd":
+                prompt = (
+                    f"You are an SSB Stage-1 Screening Board (Psychologist, GTO & IO) observing a chaotic 15-candidate PPDT Group Discussion.\n"
+                    f"Candidate's Written PPDT Story:\n{topic}\n\nCandidate's GD Intervention:\n{transcript}\n\n"
+                    "1. SIMULATE 4 COMPETING CHEST NUMBERS (Chest 2, 7, 11, 14) arguing different characters/ages/moods.\n"
+                    "2. STAGE-1 SCREENING VERDICT (SCREENED IN / BORDERLINE / SCREENED OUT) & SCORE (/100): Calmness in Fish-Market (/35), Theme Convergence (/35), Leadership Without Shouting (/30).\n"
+                    "3. EXACT 20-SECOND WINNING INTERVENTION to unite the group and get nominated as Common Story Narrator."
+                )
+            elif mode == "blind_io_stress":
                 prompt = (
                     f"You are a Senior SSB Interviewing Officer grading a candidate's Blind Audio Rapid-Fire response.\n"
                     f"Questions Fired Aloud:\n{topic}\n\nCandidate's Spoken Reply:\n{transcript}\n\n"

@@ -782,6 +782,9 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <button type="button" id="installPwaBtn" class="btn btn-green" onclick="installSsbJoshPwa()" style="display:none;">📲 INSTALL APP</button>
 <button type="button" class="btn" onclick="shareSsbJoshDrill()">🔗 SHARE DRILL</button>
 
+<button type="button" class="btn" onclick="exportSsbBackup()">💾 BACKUP DATA</button>
+<label class="btn" style="cursor:pointer;margin:0;">📂 RESTORE<input type="file" accept=".json" onchange="importSsbBackup(event)" style="display:none;"></label>
+
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
       <a class="btn" href="https://yashraj5285.github.io" target="_blank">← PORTFOLIO</a>
@@ -961,6 +964,15 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
         <div style="margin-top:10px;">
           <button class="btn btn-green" onclick="evalAI('ppdt_eval', document.getElementById('ppdtSceneBox').textContent, document.getElementById('ppdtBoxInput').value + '\nStory: ' + document.getElementById('ppdtStory').value, 'stage1Output')">🧠 ASSESS PPDT STORY</button>
         </div>
+
+<div id="ppdtGdCard" style="margin-top:10px;padding:12px;border:1px solid rgba(74,222,128,0.45);border-radius:8px;background:#070d0a;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+    <b style="color:#4ade80;font-size:.82rem;">🐟 STAGE-1 PPDT "FISH-MARKET" GROUP DISCUSSION &amp; COMMON STORY ARENA</b>
+    <button type="button" class="btn btn-green" onclick="runPpdtFishMarketGd()">⚔ ENTER PPDT GD &amp; CHECK SCREENING</button>
+  </div>
+  <textarea id="ppdtGdInput" rows="2" placeholder="Paste your PPDT story (or write your 20-second GD pitch uniting conflicting chest numbers into one common hero, age, mood & action)..." style="width:100%;font-size:.8rem;margin-bottom:6px;"></textarea>
+  <pre id="ppdtGdOut" style="white-space:pre-wrap;font-size:.84rem;color:#e2f1e8;background:#0b1510;padding:10px;border-radius:6px;border:1px solid #1e3a2a;margin:0;">Practice surviving the Day-1 PPDT fish-market discussion and getting nominated to narrate the Common Group Story.</pre>
+</div>
       </div>
 
       <div class="card">
@@ -2799,6 +2811,42 @@ async function gradeBlindIo() {
   const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"blind_io_stress",topic:activeIoSeq,transcript:ans,api_key:localStorage.getItem("ssb_gemini_key")||""})});
   const d = await res.json();
   out.textContent = `QUESTIONS ASKED:\n${activeIoSeq}\n\n--- IO AUDIT ---\n${d.result || d.brief || "Done."}`;
+}
+</script>
+<script>
+async function runPpdtFishMarketGd() {
+  const out = document.getElementById("ppdtGdOut");
+  const pitch = document.getElementById("ppdtGdInput").value.trim();
+  const storyBox = document.querySelector("textarea[id*='ppdt'], textarea[placeholder*='PPDT']");
+  const story = storyBox ? storyBox.value.trim() : "";
+  if (!pitch && !story) return out.textContent = "⚠️ Write your PPDT story or GD pitch first!";
+  out.textContent = "⏳ Chest No. 2, 7, 11 & 14 are debating—Screening Board is evaluating your GD leadership...";
+  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"ppdt_fishmarket_gd",topic:story||"Candidate PPDT Theme",transcript:pitch||story,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const d = await res.json(); out.textContent = d.result || d.brief || "Done.";
+}
+function exportSsbBackup() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("ssb_")) data[k] = localStorage.getItem(k);
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}));
+  a.download = `ssbjosh-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function importSsbBackup(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      Object.entries(obj).forEach(([k, v]) => localStorage.setItem(k, v));
+      alert("✅ Restored SSBJosh PIQ, Drills & Reporting Date! Reloading...");
+      location.reload();
+    } catch (e) { alert("❌ Invalid backup JSON file."); }
+  };
+  r.readAsText(f);
 }
 </script>
 </body>
