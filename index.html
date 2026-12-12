@@ -707,6 +707,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   }
 }
 </style>
+<script src="https://cloudflare.com"></script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -1101,10 +1102,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <div id="customTatDeckPanel" style="margin:10px 0; padding:12px; border:1px solid rgba(251,191,36,0.35); border-radius:8px; background:rgba(7,13,10,0.8);">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span style="color:#fbbf24; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🖼 CUSTOM TAT SLIDE DECK (30s VIEW → 4m WRITE AUTO-CYCLE)</span>
-    <span id="tatDeckStatus" style="font-size:0.74rem; color:#4ade80;">READY • UPLOAD 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
+    <span id="tatDeckStatus" style="font-size:0.74rem; color:#4ade80;">READY • UPLOAD .PPTX DECK OR 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
   </div>
   <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-    <input type="file" id="customTatFiles" accept="image/*" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
+    <input type="file" id="customTatFiles" accept="image/*,.pptx,.ppt" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
     <button type="button" class="btn btn-green" onclick="startCustomTatCycle()">▶ START 30s PIC CYCLE</button>
     <button type="button" class="btn" onclick="nextCustomTatSlide()">⏭ NEXT SLIDE</button>
     <button type="button" class="btn btn-red" onclick="stopCustomTatCycle()">⏹ STOP</button>
@@ -1989,12 +1990,41 @@ let tatPhase = "VIEW";
 let tatSecLeft = 30;
 let tatInterval = null;
 
-function loadCustomTatDeck(fileList) {
-  const files = Array.from(fileList || []).slice(0, 11);
-  customTatImages = files.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
+async function loadCustomTatDeck(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const statusEl = document.getElementById("tatDeckStatus");
+  customTatImages = [];
   customTatStories = {};
   tatIdx = 0;
-  document.getElementById("tatDeckStatus").textContent = `LOADED ${customTatImages.length} CUSTOM PICS + BLANK SLIDE #${customTatImages.length + 1}`;
+
+  const pptxFile = files.find(f => f.name.toLowerCase().endsWith(".pptx"));
+  if (pptxFile) {
+    statusEl.textContent = "⏳ EXTRACTING SLIDES FROM PPTX...";
+    try {
+      const zip = await JSZip.loadAsync(pptxFile);
+      const mediaNames = Object.keys(zip.files)
+        .filter(n => n.startsWith("ppt/media/") && /\.(png|jpe?g|webp|gif|bmp)$/i.test(n))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      for (const name of mediaNames.slice(0, 11)) {
+        const blob = await zip.files[name].async("blob");
+        customTatImages.push({ name: name.split("/").pop(), url: URL.createObjectURL(blob) });
+      }
+      if (!customTatImages.length) {
+        statusEl.textContent = "⚠️ NO EMBEDDED IMAGES FOUND IN PPTX (EXPORT SLIDES AS PNG/JPG IF TEXT-ONLY)";
+        return;
+      }
+      statusEl.textContent = `✅ EXTRACTED ${customTatImages.length} SLIDES FROM ${pptxFile.name} + BLANK SLIDE #${customTatImages.length + 1}`;
+    } catch (err) {
+      statusEl.textContent = "❌ COULD NOT READ PPTX: " + err.message;
+      return;
+    }
+  } else {
+    const imgs = files.filter(f => f.type.startsWith("image/")).slice(0, 11);
+    customTatImages = imgs.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
+    statusEl.textContent = `✅ LOADED ${customTatImages.length} CUSTOM PICS + BLANK SLIDE #${customTatImages.length + 1}`;
+  }
   document.getElementById("tatSavedCount").textContent = `SAVED STORIES: 0 / ${customTatImages.length + 1}`;
 }
 
