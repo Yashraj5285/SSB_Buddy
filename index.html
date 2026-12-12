@@ -41,12 +41,9 @@
   .mini-btn{font-size:11px;padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.05)}
   .mini-btn:hover{border-color:var(--em);color:var(--em)}
 
-  .ticker-wrap{overflow:hidden;background:rgba(16,185,129,.1);border:1px solid var(--bdr);border-radius:8px;padding:8px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .ticker-wrap{background:rgba(16,185,129,.08);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
   .ticker-lbl{font-family:monospace;font-size:11px;font-weight:900;color:#040706;background:var(--am);padding:2px 8px;border-radius:4px;white-space:nowrap}
-  .ticker-track{overflow:hidden;white-space:nowrap;flex:1}
-  .ticker-move{display:inline-block;font-family:monospace;font-size:12px;color:#ecfdf5;animation:marq 38s linear infinite}
-  .ticker-wrap:hover .ticker-move{animation-play-state:paused}
-  @keyframes marq{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+  .ticker-move{font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#ecfdf5;transition:opacity 0.5s ease;opacity:1}}
   .drill-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:16px;margin-top:18px}
   .timer-num{font-family:monospace;font-size:2rem;font-weight:900;color:var(--em);letter-spacing:2px}
   .pin-btn{background:none;border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-size:11px;padding:3px 8px;border-radius:5px;float:right;margin-left:8px}
@@ -129,6 +126,24 @@ setInterval(() => {
   document.getElementById("ist").textContent = "IST " + new Date().toLocaleTimeString("en-IN", {timeZone:"Asia/Kolkata", hour12:false});
 }, 1000);
 
+
+let tickerTimer = null;
+function startGentleTicker(list) {
+  clearInterval(tickerTimer);
+  const el = document.getElementById("ticker-text");
+  if (!list.length || !el) return;
+  let idx = 0;
+  el.textContent = "⚡ " + list[0].title;
+  tickerTimer = setInterval(() => {
+    el.style.opacity = 0;
+    setTimeout(() => {
+      idx = (idx + 1) % list.length;
+      el.textContent = "⚡ " + list[idx].title;
+      el.style.opacity = 1;
+    }, 500);
+  }, 6000);
+}
+
 function renderList(items) {
   const list = document.getElementById("feed-list");
   document.getElementById("sig-count").textContent = items.length + " SIGNALS";
@@ -137,7 +152,7 @@ function renderList(items) {
     return;
   }
   if (items.length) {
-    document.getElementById("ticker-text").textContent = items.slice(0, 6).map(i => "⚡ " + i.title).join("   ///   ");
+    startGentleTicker(items.slice(0, 8));
   }
   list.innerHTML = items.map((item, idx) => {
     const safeTitle = item.title.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
