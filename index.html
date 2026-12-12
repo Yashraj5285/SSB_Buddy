@@ -78,6 +78,7 @@
   <div class="controls">
     <select id="sector" onchange="loadIntel()">
       <option value="defense">Sector: Indian Defense &amp; DRDO</option>
+      <option value="pib">Sector: Official PIB Defence Releases</option>
       <option value="geopolitics">Sector: Global Geopolitics</option>
       <option value="aerospace">Sector: ISRO &amp; Aerospace</option>
     </select>
@@ -87,6 +88,10 @@
     <button class="primary" onclick="generateBrief()">⚡ GENERATE SSB BRIEF</button>
   </div>
 
+  <div style="display:flex;gap:16px;font-family:monospace;font-size:11px;color:#94a3b8;margin-bottom:14px">
+    <span>📊 BRIEFS GENERATED: <strong id="cnt-brief" style="color:#10b981">0</strong></span>
+    <span>🎙️ LECTURETTE DRILLS: <strong id="cnt-drill" style="color:#f59e0b">0</strong></span>
+  </div>
   <div class="grid">
     <div class="panel">
       <div class="panel-head">
@@ -213,6 +218,7 @@ async function generateBrief() {
     });
     const data = await res.json();
     if (data.brief) {
+      bCnt++; localStorage.setItem("ju_briefs", bCnt); document.getElementById("cnt-brief").textContent = bCnt;
       rawBriefText = data.brief;
       if (data.model) document.getElementById("model-badge").textContent = data.model.toUpperCase();
       box.innerHTML = formatMarkdown(data.brief);
@@ -257,6 +263,7 @@ function togglePin(title, btn) {
 }
 
 function startDrill() {
+  dCnt++; localStorage.setItem("ju_drills", dCnt); document.getElementById("cnt-drill").textContent = dCnt;
   clearInterval(drillInterval);
   timeLeft = 180;
   const fallbackTopics = [
@@ -294,6 +301,12 @@ function updateTimerUI() {
   el.textContent = `${m}:${sec}`;
   el.style.color = timeLeft <= 30 ? "#ef4444" : (timeLeft <= 60 ? "#f59e0b" : "#10b981");
 }
+
+
+let bCnt = Number(localStorage.getItem("ju_briefs") || 0);
+let dCnt = Number(localStorage.getItem("ju_drills") || 0);
+document.getElementById("cnt-brief").textContent = bCnt;
+document.getElementById("cnt-drill").textContent = dCnt;
 
 loadIntel();
 </script>

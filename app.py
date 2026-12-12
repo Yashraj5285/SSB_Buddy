@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 FEEDS = {
     "defense": "https://news.google.com/rss/search?q=Indian+Defense+DRDO+Armed+Forces&hl=en-IN&gl=IN&ceid=IN:en",
     "geopolitics": "https://news.google.com/rss/search?q=India+Geopolitics+Foreign+Policy&hl=en-IN&gl=IN&ceid=IN:en",
+    "pib": "https://news.google.com/rss/search?q=site:pib.gov.in+Defence+Ministry+of+Defence&hl=en-IN&gl=IN&ceid=IN:en",
     "aerospace": "https://news.google.com/rss/search?q=ISRO+Aerospace+Defense+Tech+India&hl=en-IN&gl=IN&ceid=IN:en"
 }
 
