@@ -531,6 +531,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       </div>
     </div>
     <div class="telemetry">
+    <button class="btn btn-green" onclick="setGeminiKey()">🔑 API KEY</button>
     <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
@@ -1037,6 +1038,27 @@ function exportSSBDossier() {
   window.print();
   document.title = prevTitle;
 }
+
+
+function setGeminiKey() {
+  const cur = localStorage.getItem("ssb_gemini_key") || "";
+  const k = prompt("Paste your Gemini API Key (from https://google.com):", cur);
+  if (k !== null) {
+    localStorage.setItem("ssb_gemini_key", k.trim());
+    alert(k.trim() ? "✅ Gemini API Key saved in browser!" : "Cleared API Key (Offline mode active).");
+  }
+}
+const _origFetch = window.fetch;
+window.fetch = function(url, opts) {
+  if (typeof url === "string" && url.includes("/api/ssb_ai") && opts && opts.body) {
+    try {
+      const parsed = JSON.parse(opts.body);
+      parsed.api_key = localStorage.getItem("ssb_gemini_key") || "";
+      opts.body = JSON.stringify(parsed);
+    } catch (e) {}
+  }
+  return _origFetch(url, opts);
+};
 
 updateTelemetry(); renderSignals();
 }
