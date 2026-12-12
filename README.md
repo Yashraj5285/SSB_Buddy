@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡 SSB Buddy
+# 🛡 SSBJosh
 ### *5-Day Services Selection Board (SSB) Preparatory Suite & OSINT Tactical HUD*
 
 [![Live App](https://shields.io)](https://vercel.app)
@@ -12,7 +12,7 @@
 
 <br/>
 
-<img src="./assets/preview.png" alt="SSB Buddy Tactical HUD Preview" width="95%"/>
+<img src="./assets/preview.png" alt="SSBJosh Tactical HUD Preview" width="95%"/>
 
 </div>
 

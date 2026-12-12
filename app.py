@@ -148,5 +148,5 @@ class handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), handler) as httpd:
-        print(f"🎖 SSB Buddy API running on port {PORT}")
+        print(f"🎖 SSBJosh API running on port {PORT}")
         httpd.serve_forever()
