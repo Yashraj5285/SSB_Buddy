@@ -40,7 +40,19 @@
   .brief-actions{display:flex;gap:8px;margin-top:12px}
   .mini-btn{font-size:11px;padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.05)}
   .mini-btn:hover{border-color:var(--em);color:var(--em)}
+
+  .ticker-wrap{overflow:hidden;background:rgba(16,185,129,.1);border:1px solid var(--bdr);border-radius:8px;padding:8px 14px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .ticker-lbl{font-family:monospace;font-size:11px;font-weight:900;color:#040706;background:var(--am);padding:2px 8px;border-radius:4px;white-space:nowrap}
+  .ticker-track{overflow:hidden;white-space:nowrap;flex:1}
+  .ticker-move{display:inline-block;font-family:monospace;font-size:12px;color:#ecfdf5;animation:marq 38s linear infinite}
+  .ticker-wrap:hover .ticker-move{animation-play-state:paused}
+  @keyframes marq{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+  .drill-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:16px;margin-top:18px}
+  .timer-num{font-family:monospace;font-size:2rem;font-weight:900;color:var(--em);letter-spacing:2px}
+  .pin-btn{background:none;border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-size:11px;padding:3px 8px;border-radius:5px;float:right;margin-left:8px}
+  .pin-btn.pinned{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.15)}
 </style>
+
 </head>
 <body>
 <div class="wrap">
@@ -57,6 +69,10 @@
       <a id="portlink" href="#" target="_blank" class="back-btn">← PORTFOLIO</a>
     </div>
   </header>
+  <div class="ticker-wrap">
+    <span class="ticker-lbl">LIVE WIRE</span>
+    <div class="ticker-track"><div id="ticker-text" class="ticker-move">Initializing tactical satellite feed...</div></div>
+  </div>
 
   <div class="controls">
     <select id="sector" onchange="loadIntel()">
@@ -89,6 +105,17 @@
         <button class="mini-btn" onclick="copyBrief()">📋 COPY BRIEF</button>
         <button class="mini-btn" onclick="downloadBrief()">💾 SAVE DOSSIER (.TXT)</button>
       </div>
+      <div class="drill-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-family:monospace;font-size:12px;font-weight:800;color:#f59e0b">🎙️ SSB 3-MIN LECTURETTE DRILL</span>
+          <span id="drill-timer" class="timer-num">03:00</span>
+        </div>
+        <div id="drill-topic" style="font-size:13px;color:#ecfdf5;margin-bottom:12px;font-weight:600">Click "DRAW TOPIC &amp; START" to practice a 3-minute SSB speech on today's intel.</div>
+        <div style="display:flex;gap:8px">
+          <button class="primary" style="font-size:11px;padding:7px 12px" onclick="startDrill()">▶ DRAW TOPIC &amp; START</button>
+          <button class="mini-btn" onclick="stopDrill()">⏹ RESET</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -109,12 +136,19 @@ function renderList(items) {
     list.innerHTML = "<div style='color:#94a3b8;font-family:monospace;font-size:13px'>No matching signals found.</div>";
     return;
   }
-  list.innerHTML = items.map((item, idx) => `
+  if (items.length) {
+    document.getElementById("ticker-text").textContent = items.slice(0, 6).map(i => "⚡ " + i.title).join("   ///   ");
+  }
+  list.innerHTML = items.map((item, idx) => {
+    const safeTitle = item.title.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+    const isPin = pinnedTitles.has(item.title);
+    return `
     <div class="news-item">
+      <button class="pin-btn ${isPin ? 'pinned' : ''}" onclick='togglePin("${safeTitle}", this)'>${isPin ? '★ PINNED' : '☆ PIN'}</button>
       <a href="${item.link}" target="_blank">${idx + 1}. ${item.title}</a>
       <div class="news-meta">🕒 ${item.published}</div>
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
 }
 
 function filterNews() {
@@ -147,7 +181,7 @@ async function generateBrief() {
   const box = document.getElementById("brief-box");
   const apiKey = document.getElementById("apikey").value.trim();
   const sector = document.getElementById("sector").options[document.getElementById("sector").selectedIndex].text;
-  const headlines = allItems.map(i => "- " + i.title);
+  const sourceList = pinnedTitles.size > 0 ? Array.from(pinnedTitles) : allItems.map(i => i.title); const headlines = sourceList.map(t => "- " + t);
   box.innerHTML = "<span style='color:#10b981;font-family:monospace'>Synthesizing intelligence briefing via Gemini...</span>";
   try {
     const res = await fetch("/api/intel", {
@@ -180,6 +214,61 @@ function downloadBrief() {
   a.href = URL.createObjectURL(blob);
   a.download = "JOSH_UPDATES_SSB_BRIEF.txt";
   a.click();
+}
+
+
+let pinnedTitles = new Set();
+let drillInterval = null;
+let timeLeft = 180;
+
+function togglePin(title, btn) {
+  if (pinnedTitles.has(title)) {
+    pinnedTitles.delete(title);
+    btn.classList.remove("pinned");
+    btn.textContent = "☆ PIN";
+  } else {
+    pinnedTitles.add(title);
+    btn.classList.add("pinned");
+    btn.textContent = "★ PINNED";
+  }
+}
+
+function startDrill() {
+  clearInterval(drillInterval);
+  timeLeft = 180;
+  const fallbackTopics = [
+    "India's Defense Indigenization (Atmanirbhar Bharat) & DRDO Innovations",
+    "Role of AI & Autonomous Drones in Modern Warfare",
+    "India's Strategic Posture in the Indo-Pacific Region",
+    "ISRO & Commercial Space Diplomacy in the 21st Century"
+  ];
+  const pool = allItems.length ? allItems.map(i => i.title) : fallbackTopics;
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById("drill-topic").innerHTML = "TOPIC: <span style='color:#10b981'>" + chosen + "</span>";
+  updateTimerUI();
+  drillInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(drillInterval);
+      document.getElementById("drill-topic").innerHTML += " <span style='color:#f59e0b'>[ TIME UP — CONCLUDE BRIEF ]</span>";
+    }
+  }, 1000);
+}
+
+function stopDrill() {
+  clearInterval(drillInterval);
+  timeLeft = 180;
+  updateTimerUI();
+  document.getElementById("drill-topic").textContent = "Drill reset. Click 'DRAW TOPIC & START' for a new prompt.";
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const sec = String(timeLeft % 60).padStart(2, "0");
+  const el = document.getElementById("drill-timer");
+  el.textContent = `${m}:${sec}`;
+  el.style.color = timeLeft <= 30 ? "#ef4444" : (timeLeft <= 60 ? "#f59e0b" : "#10b981");
 }
 
 loadIntel();
