@@ -1020,7 +1020,25 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <div class="card-title">🎖 GTO &amp; IO ASSESSMENT CONSOLE</div>
           <button class="btn" onclick="speakText('gtoOutput')">🔊 LISTEN</button>
         </div>
-        <div class="ai-box" id="gtoOutput">Draw a real SSB card, prepare your outline, deliver your 3-minute talk, and run GTO Evaluation or IO Cross-Examination!</div>
+        <div class="ai-box" id="gtoOutput">Draw a real SSB card, prepare your outline, deliver your 3-minute talk, and run GTO Evaluation or IO Cross-Examination!
+
+<div id="speechCoachPanel" style="margin-top:12px; padding:12px; border:1px solid rgba(74,222,128,0.3); border-radius:8px; background:rgba(7,13,10,0.75);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+    <span style="color:#4ade80; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🎙 PUBLIC SPEAKING &amp; LECTURETTE AI COACH</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-green" onclick="startLecturetteCoach()">● REC &amp; TRANSCRIBE (3:00)</button>
+      <button type="button" class="btn btn-red" onclick="stopLecturetteCoach()">⏹ STOP</button>
+      <button type="button" class="btn btn-amber" onclick="runPublicSpeakingAudit()">🧠 SCORE DELIVERY</button>
+    </div>
+  </div>
+  <div id="coachTelemetry" style="font-size:0.75rem; color:#fbbf24; margin-bottom:8px;">
+    STATUS: READY • TARGET PACE: 120–150 WPM • FILLERS TRACKED: um, uh, like, basically, actually, you know
+  </div>
+  <textarea id="coachTranscript" rows="4" placeholder="Speak into your mic after clicking REC (or paste/edit your lecturette speech here)..." style="width:100%; margin-bottom:8px;"></textarea>
+  <audio id="coachAudioPlayback" controls style="width:100%; height:34px; display:none; margin-bottom:8px;"></audio>
+  <pre id="coachScoreOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.9); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Click ● REC &amp; TRANSCRIBE to practice your 3-min Lecturette, listen back to your voice, and get an AI score on Structure, Clarity, Fillers &amp; Confidence.</pre>
+</div>
+</div>
       </div>
     </div>
   </section>
@@ -1826,5 +1844,114 @@ drawOLQRadar();
 })();
 
 </script>
+
+<script>
+let coachRec = null, coachMediaRec = null, coachChunks = [], coachStartTime = 0, coachTimer = null;
+
+function countFillers(txt) {
+  const matches = txt.toLowerCase().match(/\b(um+|uh+|er+|ah+|like|basically|actually|literally|you know|sort of|kind of)\b/g);
+  return matches ? matches.length : 0;
+}
+
+function updateCoachStats() {
+  const txt = (document.getElementById("coachTranscript")?.value || "").trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const elapsedMin = Math.max((Date.now() - coachStartTime) / 60000, 0.05);
+  const wpm = coachStartTime ? Math.round(words / elapsedMin) : 0;
+  const fillers = countFillers(txt);
+  const tel = document.getElementById("coachTelemetry");
+  if (tel) tel.textContent = `WORDS: ${words} • PACE: ${wpm} WPM (Ideal: 120–150) • FILLER WORDS: ${fillers}`;
+  return { words, wpm, fillers };
+}
+
+async function startLecturetteCoach() {
+  const box = document.getElementById("coachTranscript");
+  const audioEl = document.getElementById("coachAudioPlayback");
+  box.value = "";
+  coachStartTime = Date.now();
+  if (audioEl) audioEl.style.display = "none";
+
+  // 1. Start Microphone Audio Recording for self-playback
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    coachChunks = [];
+    coachMediaRec = new MediaRecorder(stream);
+    coachMediaRec.ondataavailable = e => { if (e.data.size > 0) coachChunks.push(e.data); };
+    coachMediaRec.onstop = () => {
+      const blob = new Blob(coachChunks, { type: "audio/webm" });
+      audioEl.src = URL.createObjectURL(blob);
+      audioEl.style.display = "block";
+      stream.getTracks().forEach(t => t.stop());
+    };
+    coachMediaRec.start();
+  } catch (e) {}
+
+  // 2. Start Live Web Speech API Transcription
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    coachRec = new SR();
+    coachRec.continuous = true;
+    coachRec.interimResults = true;
+    coachRec.lang = "en-IN";
+    let finalTxt = "";
+    coachRec.onresult = e => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript + " ";
+        else interim += e.results[i][0].transcript;
+      }
+      box.value = (finalTxt + interim).trim();
+      updateCoachStats();
+    };
+    coachRec.start();
+  }
+  clearInterval(coachTimer);
+  coachTimer = setInterval(updateCoachStats, 1000);
+  document.getElementById("coachTelemetry").textContent = "🔴 RECORDING & TRANSCRIBING LIVE... Speak clearly for up to 3 minutes.";
+}
+
+function stopLecturetteCoach() {
+  clearInterval(coachTimer);
+  if (coachRec) { try { coachRec.stop(); } catch (e) {} coachRec = null; }
+  if (coachMediaRec && coachMediaRec.state !== "inactive") { try { coachMediaRec.stop(); } catch (e) {} }
+  updateCoachStats();
+}
+
+async function runPublicSpeakingAudit() {
+  stopLecturetteCoach();
+  const transcript = (document.getElementById("coachTranscript")?.value || "").trim();
+  const out = document.getElementById("coachScoreOutput");
+  if (!transcript) {
+    out.textContent = "⚠️ Record or type your Lecturette delivery first, then click 🧠 SCORE DELIVERY.";
+    return;
+  }
+  const stats = updateCoachStats();
+  const topicEl = document.querySelector("#sec-gto strong, [id*='topic']");
+  const topic = (topicEl && topicEl.textContent !== "None") ? topicEl.textContent : "SSB 3-Minute Lecturette Topic";
+  const durSec = coachStartTime ? Math.round((Date.now() - coachStartTime) / 1000) : Math.round((stats.words / 130) * 60);
+
+  out.textContent = "⏳ Analyzing structure, clarity, filler words, and confidence...";
+  try {
+    const res = await fetch("/api/ssb_ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "public_speaking_coach",
+        topic: topic,
+        transcript: transcript,
+        wpm: stats.wpm,
+        fillers: stats.fillers,
+        duration: durSec + "s",
+        api_key: localStorage.getItem("ssb_gemini_key") || ""
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "No feedback returned.";
+  } catch (err) {
+    out.textContent = "❌ Error scoring delivery: " + err.message;
+  }
+}
+</script>
+
 </body>
 </html>

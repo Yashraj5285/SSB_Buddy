@@ -105,7 +105,23 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            prompt = f"You are an SSB Assessor ({mode}). Give a crisp, structured SSB response for:\nTopic: {topic}\nInput:\n{transcript}"
+            if mode == "public_speaking_coach":
+                wpm = data.get("wpm", 0)
+                fillers = data.get("fillers", 0)
+                duration = data.get("duration", "0s")
+                prompt = (
+                    f"You are an SSB GTO & Public Speaking Coach. Score this 3-minute SSB Lecturette delivery out of 100.\n"
+                    f"Topic: {topic}\nDuration: {duration} | Pace: {wpm} WPM (Target: 120-150 WPM) | Filler Words Detected: {fillers}\n"
+                    f"Transcript:\n{transcript}\n\n"
+                    f"Provide a crisp, structured scorecard with:\n"
+                    f"1. OVERALL PUBLIC SPEAKING & OLQ SCORE (XX/100)\n"
+                    f"2. STRUCTURE (XX/25): Intro hook, 3-point logical body, crisp conclusion.\n"
+                    f"3. CLARITY & VOCABULARY (XX/25): Precision, coherence, and command of facts.\n"
+                    f"4. FILLERS & PACING (XX/25): Audit of '{fillers}' filler words and {wpm} WPM tempo.\n"
+                    f"5. CONFIDENCE & ACTIONABLE FIXES (XX/25): 3 concrete drills to improve Power of Expression & Self-Confidence."
+                )
+            else:
+                prompt = f"You are an SSB Assessor ({mode}). Give a crisp, structured SSB response for:\nTopic: {topic}\nInput:\n{transcript}"
             if not key.startswith("AIza"):
                 ans = offline_brief(mode, topic, transcript)
                 return self._json({"result": ans, "brief": ans})
