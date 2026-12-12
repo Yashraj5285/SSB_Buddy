@@ -2314,5 +2314,49 @@ async function auditNotebookPhotos(fileList) {
 }
 </script>
 
+
+<script>
+async function runNotebookVisionAudit(fileList, mode, titleLabel, outputSelector, statusId) {
+  const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+  if (!files.length) return;
+  const statusEl = document.getElementById(statusId);
+  const outEl = document.querySelector(outputSelector) || statusEl;
+  const apiKey = (localStorage.getItem("ssb_gemini_key") || "").trim();
+
+  if (!apiKey.startsWith("AIza")) {
+    statusEl.textContent = "⚠️ Click 🔑 API KEY in the top bar first to scan notebook photos!";
+    return;
+  }
+
+  statusEl.textContent = `⏳ SCANNING ${files.length} ${titleLabel} PAGE(S)...`;
+  let report = "";
+
+  for (let i = 0; i < files.length; i++) {
+    outEl.textContent = `⏳ Auditing handwritten ${titleLabel} page ${i + 1} of ${files.length}...`;
+    try {
+      const b64 = await fileToCompressedBase64(files[i]);
+      const res = await fetch("/api/ssb_ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: mode,
+          topic: `${titleLabel} Page ${i + 1}`,
+          transcript: `Audit this handwritten ${titleLabel} notebook page.`,
+          file_b64: b64,
+          mime_type: "image/jpeg",
+          api_key: apiKey
+        })
+      });
+      const data = await res.json();
+      report += `=== 📓 ${titleLabel} PAGE ${i + 1} ===\n` + (data.result || data.brief || "") + "\n\n";
+    } catch (err) {
+      report += `=== ❌ ERROR ON PAGE ${i + 1} ===\n${err.message}\n\n`;
+    }
+  }
+  outEl.textContent = report.trim();
+  statusEl.textContent = `✅ AUDITED ${files.length} ${titleLabel} NOTEBOOK PAGE(S)!`;
+}
+</script>
+
 </body>
 </html>

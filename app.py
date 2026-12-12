@@ -105,7 +105,22 @@ class handler(BaseHTTPRequestHandler):
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
             key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
-            if mode == "notebook_tat_audit":
+            if mode == "notebook_ppdt_audit":
+                prompt = (
+                    "You are an SSB Psychologist evaluating a Stage-1 PPDT sheet written in a candidate's physical notebook. "
+                    "1. Transcribe the PPDT Box (Number of characters, Age, Gender, Mood) and the 4-minute story.\n"
+                    "2. BOX-TO-STORY CONSISTENCY: Does the main character in the box match the Hero in the story?\n"
+                    "3. ACTION & RESOLUTION: Did the Hero perceive a realistic problem, mobilize resources, and resolve it positively?\n"
+                    "4. SCREEN-IN VERDICT & 3 FIXES: Rate Screening Readiness (High/Moderate/Needs Work) and give 3 sharp improvements."
+                )
+            elif mode == "notebook_psych_audit":
+                prompt = (
+                    "You are an SSB Psychologist auditing handwritten WAT (Word Association) and/or SRT (Situation Reaction) responses from a notebook photo. "
+                    "1. Transcribe each visible response cleanly.\n"
+                    "2. OLQ & POSITIVITY CHECK: Flag any negative, preachy ('should/must'), escapist, or incomplete responses.\n"
+                    "3. CONSISTENCY & SPEED FEEDBACK: Evaluate practical common sense, social adaptability, and Officer-Like Qualities (OLQs)."
+                )
+            elif mode == "notebook_tat_audit":
                 prompt = (
                     "You are an SSB Psychologist. Read the handwritten TAT story (or stories) from the uploaded notebook photo(s) carefully. "
                     "First transcribe the handwritten story cleanly, then evaluate it on:\n"
