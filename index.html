@@ -706,6 +706,45 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     overflow: hidden !important;
   }
 }
+
+/* === SMOOTH SLIDE-IN / SLIDE-OUT COMMAND RAIL === */
+.side-rail {
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.3s ease,
+              opacity 0.25s ease !important;
+  overflow-x: hidden !important;
+  will-change: width, transform;
+}
+.side-rail.collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-right: none !important;
+  transform: translateX(-100%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: flex !important;
+}
+@media (max-width: 900px) {
+  .side-rail {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px !important;
+    height: 100vh !important;
+    flex-direction: column !important;
+    z-index: 999 !important;
+    transform: translateX(0) !important;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.55);
+  }
+  .side-rail.collapsed {
+    transform: translateX(-105%) !important;
+    width: 272px !important;
+  }
+}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#070d0a">
