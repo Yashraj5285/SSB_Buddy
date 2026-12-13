@@ -754,6 +754,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <span class="rail-icon">🗺</span>
       <span class="nav-text"><strong>06 // GPE &amp; 12-TAT</strong><small>SAND-TABLE + TAT SUITE</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('tutorial', this)">
+      <span class="rail-icon">📖</span>
+      <span class="nav-text"><strong>07 // FIELD MANUAL</strong><small>TUTORIAL &amp; ALL FEATURES</small></span>
+    </button>
 
     <div class="rail-pad-wrap">
       <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
@@ -1240,6 +1244,38 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Simulates 11 hazy slides + 12th Blank Slide (4 mins each). Write your TAT story or inspect GTO GPE feedback below:</p>
           <div class="ai-box" id="gpeOutput" style="min-height:280px;">GTO GPE evaluation &amp; TAT timer guidance appear here...</div>
         </div>
+      </div>
+    </section>
+    <!-- 07 // FIELD MANUAL: INTERACTIVE TUTORIAL & FEATURES -->
+    <section id="view-tutorial" class="view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-hdr">
+          <div class="card-title">📖 SSB JOSH // CADET FIELD MANUAL &amp; FEATURE BRIEFING</div>
+          <button class="btn btn-amber" onclick="switchStage('intel', document.querySelector('.stage-btn'))">🚀 START FROM 01 // INTEL</button>
+        </div>
+        <p style="opacity:.9;line-height:1.6;">Welcome Cadet! <b>SSB Josh</b> is an end-to-end 5-Day Services Selection Board simulator. Use this tactical manual to understand every module, timer, and AI assessment tool available in your Command HUD.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <span class="badge">⏱ Real SSB Timers (15s / 30s / 4m)</span>
+          <span class="badge">🔑 Optional Gemini API Key for Deep AI Feedback</span>
+          <span class="badge">📥 1-Click PDF Dossier Export</span>
+          <span class="badge">📲 Offline PWA Ready</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-hdr"><div class="card-title">📡 01 // INTEL &amp; DEFENCE GK</div><button class="btn btn-primary" onclick="switchStage('intel', document.querySelectorAll('.stage-btn')[0])">OPEN →</button></div><p>Read live defence current affairs, search signals, pin key briefings, and revise 18 offline GK capsules for Lecturette &amp; IO.</p></div>
+        <div class="card"><div class="card-hdr"><div class="card-title">👁 02 // STAGE-1 OIR &amp; PPDT</div><button class="btn btn-primary" onclick="switchStage('stage1', document.querySelectorAll('.stage-btn')[1])">OPEN →</button></div><p>Practice hazy PPDT slides with authentic <b>30-second observation + 4-minute story</b> countdown, character marking box, and GD narration pitch.</p></div>
+        <div class="card"><div class="card-hdr"><div class="card-title">🧠 03 // PSYCHOLOGY SUITE</div><button class="btn btn-primary" onclick="switchStage('psych', document.querySelectorAll('.stage-btn')[2])">OPEN →</button></div><p>Drill rapid <b>WAT (15 sec/word)</b>, <b>SRT (30 sec/situation)</b>, and <b>Self-Description Test (SDT)</b> under strict psychological time pressure.</p></div>
+        <div class="card"><div class="card-hdr"><div class="card-title">🎖 04 // GTO GROUND TASKS</div><button class="btn btn-primary" onclick="switchStage('gto', document.querySelectorAll('.stage-btn')[3])">OPEN →</button></div><p>Attempt 45 Lecturette cards with live <b>WPM speech tracker</b>, Group Discussion prompts, and command-task planning briefs.</p></div>
+        <div class="card"><div class="card-hdr"><div class="card-title">🪪 05 // IO INTERVIEW &amp; OLQ RADAR</div><button class="btn btn-primary" onclick="switchStage('io', document.querySelectorAll('.stage-btn')[4])">OPEN →</button></div><p>Scan or fill your <b>PIQ Form</b>, face rapid-fire Interviewing Officer questions, and inspect your 15 Officer Like Qualities (OLQ) Radar.</p></div>
+        <div class="card"><div class="card-hdr"><div class="card-title">🗺 06 // GPE &amp; 12-SLIDE TAT</div><button class="btn btn-primary" onclick="switchStage('gpe', document.querySelectorAll('.stage-btn')[5])">OPEN →</button></div><p>Solve Group Planning Exercise (GPE) tactical sand-table maps with time/distance math and complete the full 12-slide TAT battery.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-hdr"><div class="card-title">⚡ QUICK HUD CONTROLS &amp; 5-DAY WORKFLOW</div></div>
+        <ul style="line-height:1.8;margin:6px 0 0 18px;">
+          <li><b>🔑 API KEY (Top Bar):</b> Add your Gemini API key once (stored locally in your browser) to unlock AI story evaluation, PIQ cross-questioning, and OLQ scoring.</li>
+          <li><b>☰ Command Sidebar (`[` key):</b> Toggle the left navigation rail and use the built-in <b>Rail Scratchpad</b> for rough notes during GPE/PPDT.</li>
+          <li><b>📥 EXPORT DOSSIER:</b> Generate a printable PDF assessment dossier of all your attempted tests after completing your drills.</li>
+        </ul>
       </div>
     </section>
 
