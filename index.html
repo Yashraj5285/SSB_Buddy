@@ -750,7 +750,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <meta name="theme-color" content="#070d0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
-<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -3244,6 +3244,79 @@ window.addEventListener("load", () => {
     setTimeout(() => joinBuddyRoom(r), 600);
   }
 });
+</script>
+
+<!-- CADET LOGIN & GEMINI API KEY MODALS -->
+<div id="hudModalOverlay" onclick="if(event.target===this)closeHudModals()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1200;align-items:center;justify-content:center;padding:16px;">
+  <div id="apiModalCard" class="card" style="display:none;max-width:440px;width:100%;">
+    <div class="card-hdr"><div class="card-title">🔑 GEMINI AI API KEY SETUP</div><button class="btn btn-red" onclick="closeHudModals()">✕</button></div>
+    <p style="font-size:0.85rem;opacity:0.85;">Enter your Google Gemini API key (stored safely in your browser only) to unlock AI story scoring, PIQ cross-questioning &amp; OLQ feedback.</p>
+    <input id="modalApiInput" type="password" placeholder="AIzaSy..." style="width:100%;padding:10px;border-radius:8px;margin:8px 0;" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-red" onclick="saveModalApiKey('')">CLEAR</button>
+      <button class="btn btn-green" onclick="saveModalApiKey(document.getElementById('modalApiInput').value)">💾 SAVE KEY</button>
+    </div>
+  </div>
+  <div id="cadetModalCard" class="card" style="display:none;max-width:440px;width:100%;">
+    <div class="card-hdr"><div class="card-title">🪪 CADET PROFILE &amp; CHEST NUMBER</div><button class="btn btn-red" onclick="closeHudModals()">✕</button></div>
+    <input id="cadetNameInp" placeholder="Cadet Name (e.g. Yash Raj)" style="width:100%;padding:9px;border-radius:8px;margin:6px 0;" />
+    <div style="display:flex;gap:8px;margin:6px 0;">
+      <input id="cadetChestInp" placeholder="Chest No (e.g. 24)" style="flex:1;padding:9px;border-radius:8px;" />
+      <select id="cadetEntryInp" style="flex:1;padding:9px;border-radius:8px;"><option>NDA / NA</option><option>CDS / IMA</option><option>AFCAT</option><option>TES / TGC</option><option>NCC Special</option></select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+      <button class="btn btn-amber" onclick="saveCadetProfile()">🎖 ACTIVATE CADET ID</button>
+    </div>
+  </div>
+</div>
+<script>
+function closeHudModals() {
+  document.getElementById("hudModalOverlay").style.display = "none";
+  document.getElementById("apiModalCard").style.display = "none";
+  document.getElementById("cadetModalCard").style.display = "none";
+}
+window.toggleKeyBox = function() {
+  document.getElementById("hudModalOverlay").style.display = "flex";
+  document.getElementById("cadetModalCard").style.display = "none";
+  document.getElementById("apiModalCard").style.display = "block";
+  const inp = document.getElementById("modalApiInput");
+  inp.value = localStorage.getItem("ssb_gemini_key") || "";
+  setTimeout(() => inp.focus(), 50);
+};
+function saveModalApiKey(val) {
+  const k = (val || "").trim();
+  if (k) localStorage.setItem("ssb_gemini_key", k); else localStorage.removeItem("ssb_gemini_key");
+  const inline = document.getElementById("apiKeyInput");
+  if (inline) inline.value = k;
+  closeHudModals();
+  alert(k ? "✅ Gemini API Key saved! AI evaluation is now active." : "🗑️ API Key cleared.");
+}
+window.openCadetLogin = function() {
+  document.getElementById("hudModalOverlay").style.display = "flex";
+  document.getElementById("apiModalCard").style.display = "none";
+  document.getElementById("cadetModalCard").style.display = "block";
+  const saved = JSON.parse(localStorage.getItem("ssb_cadet_profile") || "null");
+  if (saved) {
+    document.getElementById("cadetNameInp").value = saved.name || "";
+    document.getElementById("cadetChestInp").value = saved.chest || "";
+    document.getElementById("cadetEntryInp").value = saved.entry || "NDA / NA";
+  }
+};
+function saveCadetProfile() {
+  const name = (document.getElementById("cadetNameInp").value || "").trim() || "CADET";
+  const chest = (document.getElementById("cadetChestInp").value || "").trim() || "01";
+  const entry = document.getElementById("cadetEntryInp").value;
+  localStorage.setItem("ssb_cadet_profile", JSON.stringify({ name, chest, entry }));
+  applyCadetBadge();
+  closeHudModals();
+}
+function applyCadetBadge() {
+  const saved = JSON.parse(localStorage.getItem("ssb_cadet_profile") || "null");
+  const btn = document.getElementById("cadetLoginBtn");
+  if (saved && btn) btn.textContent = `🪪 CHEST #${saved.chest} · ${saved.name.toUpperCase()}`;
+}
+window.addEventListener("DOMContentLoaded", applyCadetBadge);
+applyCadetBadge();
 </script>
 </body>
 </html>
