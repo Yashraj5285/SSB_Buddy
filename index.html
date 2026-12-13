@@ -3060,5 +3060,34 @@ function finishOirSprint(){
   <div>© 2026 <strong>SSB JOSH</strong> · All Rights Reserved · Built by <strong>Yashraj</strong></div>
   <div>🎧 Support Desk: <a href="mailto:support.josh85@gmail.com" style="color:#38bdf8;text-decoration:none;">support.josh85@gmail.com</a> &nbsp;|&nbsp; 💼 Enquiries: <a href="mailto:ranayas2524N@gmail.com" style="color:#fbbf24;text-decoration:none;">ranayas2524N@gmail.com</a></div>
 </footer>
+
+<div id="railBackdrop" onclick="toggleSideRail()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.62);z-index:998;backdrop-filter:blur(2px);"></div>
+<script>
+(function(){
+  const rail = document.querySelector(".side-rail");
+  const bd = document.getElementById("railBackdrop");
+  if (!rail) return;
+  if (window.innerWidth <= 900) { rail.classList.add("collapsed"); }
+  const syncBd = () => {
+    if (!bd) return;
+    bd.style.display = (window.innerWidth <= 900 && !rail.classList.contains("collapsed")) ? "block" : "none";
+  };
+  const origToggle = window.toggleSideRail;
+  window.toggleSideRail = function() {
+    if (origToggle) origToggle(); else rail.classList.toggle("collapsed");
+    syncBd();
+  };
+  document.querySelectorAll(".rail-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (window.innerWidth <= 900 && !rail.classList.contains("collapsed")) {
+        rail.classList.add("collapsed");
+        syncBd();
+      }
+    });
+  });
+  window.addEventListener("resize", syncBd);
+  syncBd();
+})();
+</script>
 </body>
 </html>
