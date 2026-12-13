@@ -750,6 +750,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <meta name="theme-color" content="#070d0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
+<script src="https://unpkg.com"></script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -796,6 +797,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <button class="rail-btn stage-btn" onclick="switchStage('tutorial', this)">
       <span class="rail-icon">📖</span>
       <span class="nav-text"><strong>07 // FIELD MANUAL</strong><small>TUTORIAL &amp; ALL FEATURES</small></span>
+    </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('coop', this)">
+      <span class="rail-icon">🤝</span>
+      <span class="nav-text"><strong>08 // BUDDY CO-OP</strong><small>LIVE 2-CADET PPDT &amp; TAT</small></span>
     </button>
 
     <div class="rail-pad-wrap">
@@ -1315,6 +1320,52 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <li><b>☰ Command Sidebar (`[` key):</b> Toggle the left navigation rail and use the built-in <b>Rail Scratchpad</b> for rough notes during GPE/PPDT.</li>
           <li><b>📥 EXPORT DOSSIER:</b> Generate a printable PDF assessment dossier of all your attempted tests after completing your drills.</li>
         </ul>
+      </div>
+    </section>
+    <!-- 08 // BUDDY CO-OP: REAL-TIME MULTIPLAYER PPDT & TAT -->
+    <section id="view-coop" class="view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-hdr">
+          <div class="card-title">🤝 08 // BUDDY CO-OP — LIVE 2-CADET PPDT &amp; TAT ROOM</div>
+          <span id="coopStatusBadge" class="badge">⚪ OFFLINE // SOLO MODE</span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div style="background:rgba(0,0,0,0.25);padding:12px;border-radius:10px;">
+            <div style="font-weight:bold;margin-bottom:6px;">1️⃣ HOST A ROOM (CADET A)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-amber" onclick="hostBuddyRoom()">🎖 CREATE ROOM CODE</button>
+              <button class="btn btn-green" onclick="copyBuddyLink()">📲 SHARE INVITE LINK</button>
+            </div>
+            <div id="myRoomCodeBox" style="margin-top:8px;font-family:var(--font-mono);color:#fbbf24;">Room Code: Not Created</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.25);padding:12px;border-radius:10px;">
+            <div style="font-weight:bold;margin-bottom:6px;">2️⃣ JOIN FRIEND'S ROOM (CADET B)</div>
+            <div style="display:flex;gap:8px;">
+              <input id="joinRoomInput" placeholder="Enter code e.g. JOSH-482" style="flex:1;padding:8px;border-radius:8px;" />
+              <button class="btn btn-primary" onclick="joinBuddyRoom()">🔗 JOIN</button>
+            </div>
+            <div style="font-size:0.8rem;opacity:0.8;margin-top:6px;">Both cadets sync to the exact same hazy image &amp; countdown clock!</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(163,177,138,0.2);">
+          <button class="btn btn-green" onclick="launchSyncedDrill('ppdt')">👁 START SYNCED PPDT (30s + 4m)</button>
+          <button class="btn btn-amber" onclick="launchSyncedDrill('tat')">🎞 START SYNCED TAT SLIDE (4m)</button>
+          <button class="btn btn-primary" onclick="sendMyStoryToBuddy()">📤 SEND MY STORY TO BUDDY</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📝 BUDDY'S PPDT / TAT STORY</div><span id="buddyStoryMeta" class="badge">WAITING FOR STORY</span></div>
+          <pre id="buddyStoryView" style="white-space:pre-wrap;font-family:inherit;min-height:140px;opacity:0.9;">Once your friend writes their story in Stage-1/TAT and clicks "Send My Story To Buddy", it appears right here for mutual OLQ review!</pre>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">🎙 LIVE GD &amp; COMMON STORY DISCUSSION</div></div>
+          <div id="coopChatLog" style="height:120px;overflow-y:auto;background:rgba(0,0,0,0.28);padding:8px;border-radius:8px;font-size:0.88rem;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="coopChatInput" placeholder="Discuss common group story / theme..." style="flex:1;padding:8px;border-radius:8px;" onkeydown="if(event.key==='Enter')sendCoopChat()" />
+            <button class="btn btn-primary" onclick="sendCoopChat()">SEND</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3088,6 +3139,111 @@ function finishOirSprint(){
   window.addEventListener("resize", syncBd);
   syncBd();
 })();
+</script>
+
+<script>
+let buddyPeer = null, buddyConn = null;
+function setCoopStatus(msg, ok) {
+  const b = document.getElementById("coopStatusBadge");
+  if (b) { b.textContent = msg; b.style.borderColor = ok ? "#22c55e" : ""; }
+}
+function logCoop(sender, text) {
+  const box = document.getElementById("coopChatLog");
+  if (!box) return;
+  box.innerHTML += `<div><b>${sender}:</b> ${text.replace(/</g,"&lt;")}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function bindBuddyConn(conn) {
+  buddyConn = conn;
+  conn.on("open", () => { setCoopStatus("🟢 BUDDY CONNECTED // SYNC ACTIVE", true); logCoop("SYSTEM", "Cadet connected! Ready for synced PPDT & TAT."); });
+  conn.on("close", () => setCoopStatus("🔴 BUDDY DISCONNECTED", false));
+  conn.on("data", (d) => {
+    if (!d || typeof d !== "object") return;
+    if (d.type === "drill") {
+      applySyncedScene(d.mode, d.idx);
+      logCoop("SYNC", `Started shared ${d.mode.toUpperCase()} Slide #${d.idx + 1}!`);
+    } else if (d.type === "story") {
+      document.getElementById("buddyStoryView").textContent = d.text || "(Empty story)";
+      document.getElementById("buddyStoryMeta").textContent = `RECEIVED ${new Date().toLocaleTimeString()}`;
+      switchStage("coop", document.querySelectorAll(".stage-btn")[7]);
+      logCoop("BUDDY", "Shared their completed story for review!");
+    } else if (d.type === "chat") {
+      logCoop("BUDDY", d.text);
+    }
+  });
+}
+function hostBuddyRoom() {
+  const code = "JOSH-" + Math.floor(100 + Math.random() * 900);
+  if (buddyPeer) buddyPeer.destroy();
+  buddyPeer = new Peer(code);
+  setCoopStatus("⏳ CREATING ROOM...", false);
+  buddyPeer.on("open", (id) => {
+    document.getElementById("myRoomCodeBox").innerHTML = `Room Code: <b style="font-size:1.1rem;">${id}</b> (Share with friend)`;
+    setCoopStatus(`🟡 WAITING FOR BUDDY (${id})`, false);
+    window._activeRoomCode = id;
+  });
+  buddyPeer.on("connection", (conn) => bindBuddyConn(conn));
+  buddyPeer.on("error", (e) => setCoopStatus("⚠️ " + e.type, false));
+}
+function joinBuddyRoom(prefill) {
+  const code = (prefill || document.getElementById("joinRoomInput").value || "").trim().toUpperCase();
+  if (!code) return alert("Enter your friend's room code (e.g. JOSH-482)");
+  if (buddyPeer) buddyPeer.destroy();
+  buddyPeer = new Peer();
+  setCoopStatus("⏳ CONNECTING TO " + code + "...", false);
+  buddyPeer.on("open", () => {
+    const conn = buddyPeer.connect(code);
+    bindBuddyConn(conn);
+  });
+  buddyPeer.on("error", (e) => setCoopStatus("⚠️ " + e.type, false));
+}
+function copyBuddyLink() {
+  const code = window._activeRoomCode || (document.getElementById("joinRoomInput").value || "").trim().toUpperCase();
+  if (!code) return alert("Click CREATE ROOM CODE first!");
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+  navigator.clipboard?.writeText(url);
+  alert("Invite link copied! Send this to your friend:
+" + url);
+}
+function applySyncedScene(mode, idx) {
+  lastPPDTIdx = idx;
+  const scene = PPDT_SCENES[idx % PPDT_SCENES.length];
+  switchStage("stage1", document.querySelectorAll(".rail-btn")[1]);
+  document.getElementById("ppdtSceneBox").textContent = scene.desc;
+  const frame = document.getElementById("ppdtVisualFrame");
+  frame.style.opacity = "1";
+  drawBackupPPDT(frame, idx);
+  if (mode === "tat") { runPPDTStage(240, `BUDDY SYNCED TAT SLIDE #${idx + 1} (4m)`); }
+  else { runPPDTStage(30, `BUDDY SYNCED PPDT OBSERVE #${idx + 1} (30s)`); }
+}
+function launchSyncedDrill(mode) {
+  const idx = Math.floor(Math.random() * PPDT_SCENES.length);
+  applySyncedScene(mode, idx);
+  if (buddyConn && buddyConn.open) buddyConn.send({ type: "drill", mode, idx });
+}
+function sendMyStoryToBuddy() {
+  const story = (document.getElementById("ppdtStory")?.value || "").trim();
+  if (!story) return alert("Write your PPDT/TAT story in Stage-1 first!");
+  if (!buddyConn || !buddyConn.open) return alert("Connect with your buddy in 08 // BUDDY CO-OP first!");
+  buddyConn.send({ type: "story", text: story });
+  logCoop("YOU", "Sent your story to your buddy!");
+}
+function sendCoopChat() {
+  const inp = document.getElementById("coopChatInput");
+  const msg = (inp?.value || "").trim();
+  if (!msg) return;
+  inp.value = "";
+  logCoop("YOU", msg);
+  if (buddyConn && buddyConn.open) buddyConn.send({ type: "chat", text: msg });
+}
+window.addEventListener("load", () => {
+  const r = new URLSearchParams(location.search).get("room");
+  if (r) {
+    document.getElementById("joinRoomInput").value = r;
+    switchStage("coop", document.querySelectorAll(".stage-btn")[7]);
+    setTimeout(() => joinBuddyRoom(r), 600);
+  }
+});
 </script>
 </body>
 </html>
