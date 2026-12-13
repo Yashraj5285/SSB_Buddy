@@ -70,6 +70,37 @@ def ask_gemini(api_key, payload):
             err = f"{m}: {e}"
     return None, err
 
+
+def handle_room_api(path, method, raw_body=b""):
+    import time
+    if "room=" not in path:
+        return None
+    code = "".join(c for c in path.split("room=")[1].split("&")[0].upper() if c.isalnum() or c == "-")[:16]
+    if not code:
+        return {"ok": False, "error": "Invalid code"}
+    rfile = f"/tmp/ssb_room_{code}.json"
+    room = json.load(open(rfile)) if os.path.exists(rfile) else {"code": code, "members": 0, "drill": None, "stories": {}, "chat": [], "updated": time.time()}
+    if method == "POST":
+        d = json.loads(raw_body.decode() or "{}")
+        act = d.get("action")
+        if act == "create":
+            room = {"code": code, "members": 1, "drill": None, "stories": {}, "chat": [{"sender": "SYSTEM", "text": f"Room {code} created!"}], "updated": time.time()}
+        elif act == "join":
+            room["members"] = max(2, room.get("members", 1) + 1)
+            room["chat"].append({"sender": "SYSTEM", "text": "Buddy cadet joined the room!"})
+        elif act == "drill":
+            room["drill"] = {"mode": d.get("mode", "ppdt"), "idx": int(d.get("idx", 0)), "ts": time.time()}
+            room["chat"].append({"sender": "SYNC", "text": f"Launched shared {d.get('mode','PPDT').upper()} Slide #{int(d.get('idx',0))+1}"})
+        elif act == "story":
+            room["stories"][d.get("role", "buddy")] = {"text": d.get("text", ""), "ts": time.time()}
+            room["chat"].append({"sender": d.get("role", "CADET").upper(), "text": "Shared completed PPDT/TAT story!"})
+        elif act == "chat" and d.get("text"):
+            room["chat"].append({"sender": d.get("role", "CADET").upper(), "text": str(d.get("text"))[:300]})
+        room["chat"] = room["chat"][-30:]
+        room["updated"] = time.time()
+        json.dump(room, open(rfile, "w"))
+    return {"ok": True, "room": room}
+
 class handler(BaseHTTPRequestHandler):
     def _json(self, obj):
         body = json.dumps(obj).encode()
@@ -81,6 +112,8 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        rm = handle_room_api(self.path, 'GET')
+        if rm is not None: return self._json(rm)
         sec = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
         items = []
         try:

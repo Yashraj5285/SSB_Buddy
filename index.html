@@ -3373,5 +3373,119 @@ window.copyBuddyLink = function() {
   }
 };
 </script>
+
+<script>
+let coopCode = "", coopRole = "host", coopPoll = null, lastDrillTs = 0, lastChatLen = 0;
+
+async function roomApi(code, body) {
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const r = await fetch(`/api/index?room=${encodeURIComponent(code)}`, opt);
+  return r.json();
+}
+
+function renderRoomState(rm) {
+  if (!rm) return;
+  if (rm.members >= 2) setCoopStatus(`🟢 BUDDY CONNECTED (${rm.code}) // SYNC ACTIVE`, true);
+  else setCoopStatus(`🟡 ROOM LIVE: ${rm.code} — SHARE LINK WITH FRIEND`, false);
+
+  const box = document.getElementById("coopChatLog");
+  if (box && Array.isArray(rm.chat) && rm.chat.length !== lastChatLen) {
+    lastChatLen = rm.chat.length;
+    box.innerHTML = rm.chat.map(m => `<div><b>${m.sender}:</b> ${String(m.text).replace(/</g,"&lt;")}</div>`).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+  if (rm.drill && rm.drill.ts && rm.drill.ts > lastDrillTs) {
+    lastDrillTs = rm.drill.ts;
+    applySyncedScene(rm.drill.mode, rm.drill.idx);
+  }
+  const otherRole = coopRole === "host" ? "guest" : "host";
+  if (rm.stories && rm.stories[otherRole] && rm.stories[otherRole].text) {
+    document.getElementById("buddyStoryView").textContent = rm.stories[otherRole].text;
+    document.getElementById("buddyStoryMeta").textContent = "RECEIVED FROM BUDDY ✅";
+  }
+}
+
+function startRoomPolling(code) {
+  if (coopPoll) clearInterval(coopPoll);
+  coopPoll = setInterval(async () => {
+    try {
+      const res = await roomApi(code);
+      if (res && res.room) renderRoomState(res.room);
+    } catch (e) {}
+  }, 2000);
+}
+
+window.hostBuddyRoom = async function() {
+  coopCode = "JOSH-" + Math.floor(100 + Math.random() * 900);
+  coopRole = "host";
+  lastDrillTs = Date.now() / 1000;
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(coopCode)}`;
+  document.getElementById("myRoomCodeBox").innerHTML = `Room Code: <b style="font-size:1.15rem;color:#22c55e;">${coopCode}</b><br><a href="${url}" style="font-size:0.78rem;word-break:break-all;color:#93c5fd;">${url}</a>`;
+  setCoopStatus(`⏳ CREATING ${coopCode}...`, false);
+  const res = await roomApi(coopCode, { action: "create" });
+  if (res && res.room) renderRoomState(res.room);
+  startRoomPolling(coopCode);
+};
+
+window.joinBuddyRoom = async function(prefill) {
+  const code = (prefill || document.getElementById("joinRoomInput").value || "").trim().toUpperCase();
+  if (!code) return alert("Enter your friend's Room Code (e.g. JOSH-482)");
+  coopCode = code;
+  coopRole = "guest";
+  setCoopStatus(`⏳ JOINING ${code}...`, false);
+  const res = await roomApi(code, { action: "join" });
+  if (res && res.room) {
+    if (res.room.drill) lastDrillTs = res.room.drill.ts || 0;
+    renderRoomState(res.room);
+  }
+  startRoomPolling(code);
+};
+
+window.copyBuddyLink = async function() {
+  if (!coopCode) await window.hostBuddyRoom();
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(coopCode)}`;
+  try { await navigator.clipboard.writeText(url); } catch (e) {}
+  if (navigator.share) {
+    navigator.share({ title: "SSB Josh Buddy Co-Op", text: `Join my SSB PPDT/TAT Room (${coopCode}):`, url }).catch(() => {});
+  } else {
+    alert("✅ Invite Link Copied! Send this to your friend:
+
+" + url);
+  }
+};
+
+window.launchSyncedDrill = async function(mode) {
+  const idx = Math.floor(Math.random() * PPDT_SCENES.length);
+  lastDrillTs = (Date.now() / 1000) + 1;
+  applySyncedScene(mode, idx);
+  if (coopCode) await roomApi(coopCode, { action: "drill", mode, idx });
+};
+
+window.sendMyStoryToBuddy = async function() {
+  const story = (document.getElementById("ppdtStory")?.value || "").trim();
+  if (!story) return alert("Write your PPDT/TAT story in Stage-1 first!");
+  if (!coopCode) return alert("Create or Join a Buddy Room in 08 // BUDDY CO-OP first!");
+  await roomApi(coopCode, { action: "story", role: coopRole, text: story });
+  alert("✅ Story sent to your buddy's screen!");
+};
+
+window.sendCoopChat = async function() {
+  const inp = document.getElementById("coopChatInput");
+  const msg = (inp?.value || "").trim();
+  if (!msg || !coopCode) return;
+  inp.value = "";
+  const res = await roomApi(coopCode, { action: "chat", role: coopRole === "host" ? "HOST" : "BUDDY", text: msg });
+  if (res && res.room) renderRoomState(res.room);
+};
+
+(function autoJoinFromUrl(){
+  const r = new URLSearchParams(location.search).get("room");
+  if (r) {
+    document.getElementById("joinRoomInput").value = r.toUpperCase();
+    switchStage("coop", document.querySelectorAll(".stage-btn")[7]);
+    joinBuddyRoom(r.toUpperCase());
+  }
+})();
+</script>
 </body>
 </html>
