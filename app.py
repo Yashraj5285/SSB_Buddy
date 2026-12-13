@@ -79,23 +79,26 @@ def handle_room_api(path, method, raw_body=b""):
     if not code:
         return {"ok": False, "error": "Invalid code"}
     rfile = f"/tmp/ssb_room_{code}.json"
-    room = json.load(open(rfile)) if os.path.exists(rfile) else {"code": code, "members": 0, "drill": None, "stories": {}, "chat": [], "updated": time.time()}
+    room = json.load(open(rfile)) if os.path.exists(rfile) else {"code": code, "members": 0, "host_name": "Host Cadet", "guest_name": "", "drill": None, "stories": {}, "chat": [], "updated": time.time()}
     if method == "POST":
         d = json.loads(raw_body.decode() or "{}")
         act = d.get("action")
+        cname = str(d.get("name") or "").strip()[:28]
         if act == "create":
-            room = {"code": code, "members": 1, "drill": None, "stories": {}, "chat": [{"sender": "SYSTEM", "text": f"Room {code} created!"}], "updated": time.time()}
+            room = {"code": code, "members": 1, "host_name": cname or "Host Cadet", "guest_name": "", "drill": None, "stories": {}, "chat": [{"sender": "SYSTEM", "text": f"{cname or 'Host Cadet'} created Room {code}"}], "updated": time.time()}
         elif act == "join":
-            room["members"] = max(2, room.get("members", 1) + 1)
-            room["chat"].append({"sender": "SYSTEM", "text": "Buddy cadet joined the room!"})
+            room["members"] = 2
+            room["guest_name"] = cname or "Buddy Cadet"
+            room["chat"].append({"sender": "SYSTEM", "text": f"{room['guest_name']} joined & connected!"})
         elif act == "drill":
-            room["drill"] = {"mode": d.get("mode", "ppdt"), "idx": int(d.get("idx", 0)), "ts": time.time()}
-            room["chat"].append({"sender": "SYNC", "text": f"Launched shared {d.get('mode','PPDT').upper()} Slide #{int(d.get('idx',0))+1}"})
+            room["drill"] = {"mode": d.get("mode", "ppdt"), "idx": int(d.get("idx", 0)), "img": d.get("img", ""), "ts": time.time()}
+            label = "Custom Uploaded Slide" if d.get("img") else f"Slide #{int(d.get('idx',0))+1}"
+            room["chat"].append({"sender": "SYNC", "text": f"Started shared {d.get('mode','PPDT').upper()} ({label})"})
         elif act == "story":
             room["stories"][d.get("role", "buddy")] = {"text": d.get("text", ""), "ts": time.time()}
-            room["chat"].append({"sender": d.get("role", "CADET").upper(), "text": "Shared completed PPDT/TAT story!"})
+            room["chat"].append({"sender": (cname or d.get("role", "CADET")).upper(), "text": "Shared completed story for review!"})
         elif act == "chat" and d.get("text"):
-            room["chat"].append({"sender": d.get("role", "CADET").upper(), "text": str(d.get("text"))[:300]})
+            room["chat"].append({"sender": (cname or d.get("role", "CADET")).upper(), "text": str(d.get("text"))[:300]})
         room["chat"] = room["chat"][-30:]
         room["updated"] = time.time()
         json.dump(room, open(rfile, "w"))

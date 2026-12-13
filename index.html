@@ -1347,6 +1347,16 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
             <div style="font-size:0.8rem;opacity:0.8;margin-top:6px;">Both cadets sync to the exact same hazy image &amp; countdown clock!</div>
           </div>
         </div>
+        
+        <div id="buddyMutualBanner" style="display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(34,197,94,0.16);border:1px solid #22c55e;color:#bbf7d0;font-weight:bold;"></div>
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px dashed rgba(251,191,36,0.5);">
+          <div style="font-weight:bold;color:#fbbf24;margin-bottom:6px;">📤 UPLOAD &amp; SYNC CUSTOM PPDT / TAT IMAGE TO BOTH SCREENS</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-amber" style="cursor:pointer;margin:0;">🖼 CHOOSE IMAGE FROM GALLERY<input id="coopImgUpload" type="file" accept="image/*" style="display:none;" onchange="uploadAndSyncBuddyImage(event,'ppdt')" /></label>
+            <label class="btn btn-primary" style="cursor:pointer;margin:0;">🎞 UPLOAD AS TAT SLIDE (4m)<input type="file" accept="image/*" style="display:none;" onchange="uploadAndSyncBuddyImage(event,'tat')" /></label>
+            <span style="font-size:0.8rem;opacity:0.85;">Select any hazy picture — it syncs live to your friend's screen &amp; starts the timer!</span>
+          </div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(163,177,138,0.2);">
           <button class="btn btn-green" onclick="launchSyncedDrill('ppdt')">👁 START SYNCED PPDT (30s + 4m)</button>
           <button class="btn btn-amber" onclick="launchSyncedDrill('tat')">🎞 START SYNCED TAT SLIDE (4m)</button>
@@ -3108,7 +3118,7 @@ function finishOirSprint(){
 </script>
 
 <footer style="margin:28px auto 16px;padding:14px 20px;max-width:1280px;border-top:1px solid rgba(148,163,184,0.22);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:0.82rem;opacity:0.88;">
-  <div>© 2026 <strong>SSB JOSH</strong> · All Rights Reserved · Built by <strong>Yashraj</strong></div>
+  <div>© 2026 <strong>SSB JOSH</strong> · All Rights Reserved · <strong>From an Aspirant to an Aspirant 🇮🇳</strong> · Built by <strong>Yashraj</strong></div>
   <div>🎧 Support Desk: <a href="mailto:support.josh85@gmail.com" style="color:#38bdf8;text-decoration:none;">support.josh85@gmail.com</a> &nbsp;|&nbsp; 💼 Enquiries: <a href="mailto:ranayas2524N@gmail.com" style="color:#fbbf24;text-decoration:none;">ranayas2524N@gmail.com</a></div>
 </footer>
 
@@ -3486,6 +3496,73 @@ window.sendCoopChat = async function() {
     joinBuddyRoom(r.toUpperCase());
   }
 })();
+</script>
+
+<script>
+function getMyCadetLabel() {
+  const p = JSON.parse(localStorage.getItem("ssb_cadet_profile") || "null");
+  return p ? `${p.name} (#${p.chest})` : (coopRole === "host" ? "Host Cadet" : "Buddy Cadet");
+}
+const _origRenderRoom = renderRoomState;
+renderRoomState = function(rm) {
+  _origRenderRoom(rm);
+  const banner = document.getElementById("buddyMutualBanner");
+  if (!banner || !rm) return;
+  if (rm.members >= 2) {
+    banner.style.display = "block";
+    banner.innerHTML = `🟢 BOTH CADETS CONNECTED IN ROOM <u>${rm.code}</u> &nbsp;|&nbsp; 🎖 ${rm.host_name || "Host"} &amp; 🤝 ${rm.guest_name || "Buddy"}`;
+  } else {
+    banner.style.display = "block";
+    banner.innerHTML = `🟡 ROOM <u>${rm.code}</u> ACTIVE — Share code with your friend so both screens connect!`;
+  }
+};
+const _origApplySynced = applySyncedScene;
+applySyncedScene = function(mode, idx, customImg) {
+  _origApplySynced(mode, idx);
+  if (customImg) {
+    const frame = document.getElementById("ppdtVisualFrame");
+    if (frame) frame.innerHTML = `<img src="${customImg}" style="max-width:100%;max-height:340px;border-radius:10px;filter:contrast(0.88) brightness(0.92);" />`;
+    const box = document.getElementById("ppdtSceneBox");
+    if (box) box.textContent = "📤 SYNCED CUSTOM BUDDY IMAGE — Observe carefully & write your story!";
+  }
+};
+const _origHost = window.hostBuddyRoom;
+window.hostBuddyRoom = async function() {
+  await _origHost();
+  if (coopCode) {
+    const res = await roomApi(coopCode, { action: "create", name: getMyCadetLabel() });
+    if (res && res.room) renderRoomState(res.room);
+  }
+};
+const _origJoin = window.joinBuddyRoom;
+window.joinBuddyRoom = async function(prefill) {
+  await _origJoin(prefill);
+  if (coopCode) {
+    const res = await roomApi(coopCode, { action: "join", name: getMyCadetLabel() });
+    if (res && res.room) renderRoomState(res.room);
+  }
+};
+window.uploadAndSyncBuddyImage = function(ev, mode) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const c = document.createElement("canvas");
+      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.72);
+      lastDrillTs = (Date.now() / 1000) + 1;
+      applySyncedScene(mode, 0, dataUrl);
+      if (coopCode) await roomApi(coopCode, { action: "drill", mode, idx: 0, img: dataUrl });
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 </script>
 </body>
 </html>
