@@ -3318,5 +3318,60 @@ function applyCadetBadge() {
 window.addEventListener("DOMContentLoaded", applyCadetBadge);
 applyCadetBadge();
 </script>
+
+<script>
+(function ensurePeerJS(){
+  if (window.Peer) return;
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
+  s.onerror = () => {
+    const s2 = document.createElement("script");
+    s2.src = "https://jsdelivr.net" + "/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+})();
+
+window.hostBuddyRoom = function() {
+  const code = "JOSH-" + Math.floor(100 + Math.random() * 900);
+  window._activeRoomCode = code;
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+  const box = document.getElementById("myRoomCodeBox");
+  if (box) box.innerHTML = `Room Code: <b style="font-size:1.15rem;color:#22c55e;">${code}</b><br><span style="font-size:0.78rem;word-break:break-all;color:#93c5fd;">${url}</span>`;
+  if (!window.Peer) {
+    setCoopStatus(`🟡 ROOM ${code} READY (Loading P2P...)`, false);
+    setTimeout(() => { if (window.Peer) initHostPeer(code); }, 1200);
+    return;
+  }
+  initHostPeer(code);
+};
+
+function initHostPeer(code) {
+  try {
+    if (buddyPeer) buddyPeer.destroy();
+    buddyPeer = new Peer(code);
+    setCoopStatus(`🟡 WAITING FOR BUDDY (${code})`, false);
+    buddyPeer.on("open", (id) => setCoopStatus(`🟡 ROOM LIVE: ${id} — SHARE LINK!`, false));
+    buddyPeer.on("connection", (conn) => bindBuddyConn(conn));
+    buddyPeer.on("error", (e) => setCoopStatus(`⚠️ ${e.type} (Retry Create)`, false));
+  } catch (err) {
+    setCoopStatus(`⚠️ ${err.message}`, false);
+  }
+}
+
+window.copyBuddyLink = function() {
+  if (!window._activeRoomCode) window.hostBuddyRoom();
+  const code = window._activeRoomCode;
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).catch(() => {});
+  }
+  if (navigator.share) {
+    navigator.share({ title: "SSB Josh Buddy Co-Op", text: `Join my SSB PPDT/TAT Room (${code}):`, url }).catch(() => {});
+  } else {
+    prompt("Copy & send this invite link to your friend:", url);
+  }
+};
+</script>
 </body>
 </html>
