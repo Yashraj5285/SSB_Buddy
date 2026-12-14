@@ -946,6 +946,14 @@ body.ssb-light-theme a {
     section.view.active .grid-2 { grid-template-columns: 1fr !important; }
   }
 </style>
+
+<style id="ssbjosh-tat-gpe-console-css">
+  #view-tat textarea, #view-tat pre, #view-tat .ai-box,
+  #view-gpe textarea, #view-gpe pre, #view-gpe .ai-box {
+    width: 100% !important;
+    min-height: 220px !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -5154,6 +5162,52 @@ refreshAiStatusPill();
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLandingStructure);
   else initLandingStructure();
+})();
+</script>
+
+<script id="ssbjosh-gpe-tat-separator">
+(function() {
+  function separateGpeAndTatModules() {
+    const viewGpe = document.getElementById("view-gpe");
+    const viewTat = document.getElementById("view-tat");
+    if (!viewGpe || !viewTat) return;
+
+    // 1. Move any GPE sand-table / GPE brief / GPE audit blocks out of #view-tat into #view-gpe
+    const gpeStudio = document.getElementById("gpeInteractiveStudio");
+    if (gpeStudio && viewTat.contains(gpeStudio)) {
+      const cardWrap = gpeStudio.closest(".card") || gpeStudio;
+      viewGpe.appendChild(cardWrap);
+    }
+
+    Array.from(viewTat.querySelectorAll(".card")).forEach(card => {
+      const t = card.textContent || "";
+      const isGpeOnly = (t.includes("GROUP PLANNING EXERCISE") || t.includes("GPE SAND-TABLE") || t.includes("GTO GPE AUDIT")) && !t.includes("12-SLIDE TAT");
+      if (isGpeOnly) viewGpe.appendChild(card);
+    });
+
+    // 2. Move any TAT modules & TAT output consoles out of #view-gpe into #view-tat
+    Array.from(viewGpe.querySelectorAll(".card")).forEach(card => {
+      const t = card.textContent || "";
+      if (t.includes("12-SLIDE TAT") || t.includes("11 hazy slides") || card.querySelector("#tatOutput, #tatStoryInput, #tatSlideCanvas")) {
+        viewTat.appendChild(card);
+      }
+    });
+
+    // 3. Order TAT cards cleanly: Full 12-Slide TAT first, then 11 hazy slides simulator & console below
+    const tatCards = Array.from(viewTat.querySelectorAll(".card"));
+    const fullTat = tatCards.find(c => (c.textContent || "").includes("FULL 12-SLIDE TAT"));
+    const hazyTat = tatCards.find(c => (c.textContent || "").includes("Simulates 11 hazy slides"));
+    if (fullTat && hazyTat && fullTat !== hazyTat) {
+      hazyTat.parentElement.insertBefore(fullTat, hazyTat);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", separateGpeAndTatModules);
+  } else {
+    separateGpeAndTatModules();
+  }
+  setTimeout(separateGpeAndTatModules, 150);
 })();
 </script>
 </body>
