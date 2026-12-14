@@ -1081,6 +1081,10 @@ body.ssb-light-theme a {
       <span class="rail-icon">🧠</span>
       <span class="nav-text"><strong>DAY-2 // PSYCH SUITE</strong><small>WAT 15s + SRT 30s + SDT</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('tat', this)">
+      <span class="rail-icon">🎞</span>
+      <span class="nav-text"><strong>DAY-2 // 12-SLIDE TAT</strong><small>PPTX / PDF / NOTEBOOK OCR</small></span>
+    </button>
     <button class="rail-btn stage-btn" onclick="switchStage('gto', this)">
       <span class="rail-icon">🎖</span>
       <span class="nav-text"><strong>DAY-3/4 // GTO GROUND</strong><small>45 LECTURETTES + WPM</small></span>
@@ -1114,10 +1118,7 @@ body.ssb-light-theme a {
       <span class="rail-icon">🏆</span>
       <span class="nav-text"><strong>OPS // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
     </button>
-    <button class="rail-btn stage-btn" onclick="switchStage('tat', this)">
-      <span class="rail-icon">🎞</span>
-      <span class="nav-text"><strong>DAY-2 // 12-SLIDE TAT</strong><small>PPTX / PDF / NOTEBOOK OCR</small></span>
-    </button>
+    
     <button class="rail-btn stage-btn" onclick="switchStage('settings', this)">
       <span class="rail-icon">⚙️</span>
       <span class="nav-text"><strong>OPS // SETTINGS &amp; DATA</strong><small>THEME · SFX · BACKUP · PDF</small></span>
@@ -1577,9 +1578,8 @@ body.ssb-light-theme a {
   <!-- VIEW 05: STAGE-2 IO INTERVIEW -->
   <section id="view-io" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
-    </div>
-  
-<div id="ioRapidFireCombined" style="margin-top:18px;">
+<div class="grid-2" style="align-items:stretch;">
+  <div style="display:flex;flex-direction:column;"><div id="ioRapidFireCombined" style="margin-top:0;height:100%;">
     
       <div class="card" style="margin-bottom:16px;border:1px solid rgba(239,68,68,0.45);">
         <div class="card-hdr">
@@ -1603,6 +1603,11 @@ body.ssb-light-theme a {
         <pre id="rapidIoFeedback" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.3);padding:12px;border-radius:10px;margin-top:10px;font-size:0.86rem;display:none;"></pre>
       </div>
     
+</div></div>
+  <div style="display:flex;flex-direction:column;">
+    </div>
+  
+</div>
 </div>
 </section>
 
@@ -1671,14 +1676,7 @@ body.ssb-light-theme a {
         </div>
 
         
-  </section>
-    <!-- 07 // FIELD MANUAL: INTERACTIVE TUTORIAL & FEATURES -->
-    
-  <section id="view-tat" class="view">
-    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-2 PSYCH // 12-SLIDE TAT BATTERY</span></div>
-    <div class="card">
-          <div class="card-hdr">
-            
+  
 <div id="gpeInteractiveStudio" style="margin-top:12px; padding:12px; border:1px solid rgba(255,255,255,0.1); border-radius:8px; background:rgba(22,29,36,0.92);">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span style="color:#68a684; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🗺 INTERACTIVE GPE SAND-TABLE &amp; GTO PLAN GRADER</span>
@@ -1743,6 +1741,15 @@ body.ssb-light-theme a {
 </div>
 
           </div>
+</section>
+    <!-- 07 // FIELD MANUAL: INTERACTIVE TUTORIAL & FEATURES -->
+    
+  <section id="view-tat" class="view">
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-2 PSYCH // 12-SLIDE TAT BATTERY</span></div>
+    <div class="card">
+          <div class="card-hdr">
+            
+
           <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Simulates 11 hazy slides + 12th Blank Slide (4 mins each). Write your TAT story or inspect GTO GPE feedback below:</p>
           <div class="ai-box" id="gpeOutput" style="min-height:280px;">GTO GPE evaluation &amp; TAT timer guidance appear here...</div>
         </div>
@@ -1937,7 +1944,7 @@ body.ssb-light-theme a {
     <!-- 10 // DAY-5 BOARD CONFERENCE & 0600 HRS DAILY DRILL -->
     <section id="view-conference" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
-      <div class="grid-2" style="margin-bottom:16px;">
+      <div class="grid-2" style="margin-top:0;margin-bottom:16px;align-items:stretch;order:-1;">
         <div class="card">
           <div class="card-hdr">
             <div class="card-title">☕ 0600 HRS DAILY MORNING DRILL</div>
