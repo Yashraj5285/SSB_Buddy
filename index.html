@@ -1068,6 +1068,59 @@ body.ssb-light-theme a {
     justify-content: flex-start !important;
   }
 </style>
+
+<style id="ssbjosh-global-footer-stop-scroll">
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  #ssbMasterShell {
+    min-height: 100vh !important;
+    height: auto !important;
+    align-items: stretch !important;
+  }
+
+  #ssbRightWorkspace {
+    min-height: 100vh !important;
+    height: auto !important;
+    padding-bottom: 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  #ssbGlobalFooter {
+    margin-top: 24px !important;
+    margin-bottom: 0 !important;
+    padding: 16px 20px !important;
+    background: #131920 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    font-size: 0.82rem !important;
+    color: #8b98a5 !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+  }
+
+  #ssbGlobalFooter a, #ssbGlobalFooter button {
+    color: #68a684 !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+  }
+
+  /* Hide any orphaned nodes after #ssbMasterShell so page stops scrolling right at footer */
+  #ssbMasterShell ~ div:not([id*="modal"]):not([id*="Modal"]):not([class*="modal"]),
+  #ssbMasterShell ~ section {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -5334,6 +5387,66 @@ refreshAiStatusPill();
   } else {
     syncTatAndGpeOrder();
   }
+})();
+</script>
+
+<script id="ssbjosh-global-footer-sync">
+(function() {
+  function mountGlobalFooter() {
+    const rightPane = document.getElementById("ssbRightWorkspace");
+    if (!rightPane) return;
+
+    let footer = document.querySelector("footer");
+    if (!footer) {
+      footer = document.createElement("footer");
+      footer.innerHTML = `
+        <div>© 2026 <strong>SSBJosh</strong> · All Rights Reserved · Independent SSB Preparation Engine</div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <a href="mailto:yashraj5285@https://gmail.com">🛠 Support Desk</a>
+          <span>•</span>
+          <span>Built by <strong style="color:#e6edf3;">Yash Raj</strong></span>
+        </div>
+      `;
+    } else {
+      // Ensure Copyright, Support Desk, and Built By are all clearly visible inside existing footer
+      const fText = footer.textContent || "";
+      if (!/support/i.test(fText)) {
+        const sup = document.createElement("a");
+        sup.href = "mailto:yashraj5285@https://gmail.com";
+        sup.textContent = "🛠 Support Desk";
+        footer.appendChild(sup);
+      }
+      if (!/built by/i.test(fText)) {
+        const by = document.createElement("span");
+        by.innerHTML = 'Built by <strong style="color:#e6edf3;">Yash Raj</strong>';
+        footer.appendChild(by);
+      }
+    }
+
+    footer.id = "ssbGlobalFooter";
+    footer.style.display = "flex";
+    rightPane.appendChild(footer);
+
+    // Strip any trailing <br> or empty whitespace nodes after #ssbMasterShell
+    const shell = document.getElementById("ssbMasterShell");
+    if (shell) {
+      let next = shell.nextSibling;
+      while (next) {
+        const toCheck = next;
+        next = next.nextSibling;
+        if (toCheck.nodeType === 3 && !toCheck.textContent.trim()) {
+          toCheck.remove();
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountGlobalFooter);
+  } else {
+    mountGlobalFooter();
+  }
+  setTimeout(mountGlobalFooter, 200);
 })();
 </script>
 </body>
