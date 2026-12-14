@@ -884,6 +884,14 @@ body.ssb-light-theme a {
       <span class="rail-icon">🏆</span>
       <span class="nav-text"><strong>OPS // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('tat', this)">
+      <span class="rail-icon">🎞</span>
+      <span class="nav-text"><strong>DAY-2 // 12-SLIDE TAT</strong><small>PPTX / PDF / NOTEBOOK OCR</small></span>
+    </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('settings', this)">
+      <span class="rail-icon">⚙️</span>
+      <span class="nav-text"><strong>OPS // SETTINGS &amp; DATA</strong><small>THEME · SFX · BACKUP · PDF</small></span>
+    </button>
     <button class="rail-btn stage-btn" onclick="switchStage('tutorial', this)">
       <span class="rail-icon">📖</span>
       <span class="nav-text"><strong>OPS // FIELD MANUAL</strong><small>APP TUTORIAL &amp; FEATURES</small></span>
@@ -912,21 +920,21 @@ body.ssb-light-theme a {
         <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
         <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
         <button type="button" id="ssbCountdownBtn" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="setSsbTargetDate()">⏳ SET SSB DATE</button>
-        <button type="button" id="ssbThemeToggle" class="btn" onclick="toggleSsbTheme()" title="Switch Light / Dark Theme">☀️ LIGHT</button>
+        
         <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
-<button type="button" id="ssbSfxToggle" class="btn" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
+
 
 
     </div>
-    <button class="btn btn-red" onclick="resetHUDConfig()" title="Clear cached keys, notes & layout">↺ RESET HUD</button>
-    <button class="btn btn-amber" onclick="exportSSBDossier()" title="Print / Save PDF Assessment Dossier">📥 EXPORT DOSSIER</button>
+    
+    
 
 <button type="button" id="installPwaBtn" class="btn btn-green" onclick="installSsbJoshPwa()" style="display:none;">📲 INSTALL APP</button>
 <button type="button" class="btn" onclick="shareSsbJoshDrill()">🔗 SHARE DRILL</button>
 
-<button type="button" class="btn" onclick="exportSsbBackup()">💾 BACKUP DATA</button>
-<label class="btn" style="cursor:pointer;margin:0;">📂 RESTORE<input type="file" accept=".json" onchange="importSsbBackup(event)" style="display:none;"></label>
+
+
 
       <div class="pill" id="istClock">IST --:--:--</div>
       <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
@@ -1385,7 +1393,13 @@ body.ssb-light-theme a {
           </div>
         </div>
 
-        <div class="card">
+        
+  </section>
+    <!-- 07 // FIELD MANUAL: INTERACTIVE TUTORIAL & FEATURES -->
+    
+  <section id="view-tat" class="view">
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-2 PSYCH // 12-SLIDE TAT BATTERY</span></div>
+    <div class="card">
           <div class="card-hdr">
             
 <div id="gpeInteractiveStudio" style="margin-top:12px; padding:12px; border:1px solid rgba(74,222,128,0.35); border-radius:8px; background:rgba(7,13,10,0.82);">
@@ -1490,9 +1504,34 @@ body.ssb-light-theme a {
           </div>
         </div>
       </div>
-    </section>
-    <!-- 07 // FIELD MANUAL: INTERACTIVE TUTORIAL & FEATURES -->
-    <section id="view-tutorial" class="view">
+    
+  </section>
+  <section id="view-settings" class="view">
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">OPS // CUSTOMIZATION &amp; DATA VAULT</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">🎨 APPEARANCE &amp; AUDIO CONTROLS</div><span class="badge">CUSTOMIZE HUD</span></div>
+        <p style="font-size:0.86rem;opacity:0.88;">Personalize your SSBJosh visual theme and tactical timer sound effects.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" id="ssbThemeToggle" class="btn btn-amber" onclick="toggleSsbTheme()">☀️ SWITCH LIGHT / DARK THEME</button>
+          <button type="button" id="ssbSfxToggle" class="btn btn-green" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
+          <button type="button" class="btn" onclick="toggleKeyBox()">🔑 GEMINI API KEY SETUP</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">💾 DOSSIER EXPORT, BACKUP &amp; RESET</div><span class="badge">LOCAL DATA VAULT</span></div>
+        <p style="font-size:0.86rem;opacity:0.88;">Export your complete assessment dossier to PDF, back up your PIQ &amp; drill progress as JSON, or reset cached HUD data.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn btn-amber" onclick="exportSSBDossier()">📥 EXPORT PDF DOSSIER</button>
+          <button type="button" class="btn btn-green" onclick="exportSsbBackup()">💾 BACKUP DATA (.JSON)</button>
+          <label class="btn" style="cursor:pointer;margin:0;">📂 RESTORE BACKUP<input type="file" accept=".json" onchange="importSsbBackup(event)" style="display:none;"></label>
+          <button class="btn btn-red" onclick="resetHUDConfig()">↺ RESET HUD</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section id="view-tutorial" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-hdr">
