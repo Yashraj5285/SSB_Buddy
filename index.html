@@ -1054,6 +1054,80 @@ body.ssb-light-theme a {
     }
   }
 </style>
+
+<style id="ssbjosh-master-alignment">
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+  }
+  /* Shell layout: Sidebar on left, Main workspace flush on right */
+  .shell, .app-shell, .layout-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    gap: 0 !important;
+  }
+  aside, .left-rail {
+    flex: 0 0 250px !important;
+    width: 250px !important;
+    position: sticky !important;
+    top: 0 !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    align-self: flex-start !important;
+  }
+  main, .main-content, .content-area {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: calc(100% - 250px) !important;
+    padding: 14px 20px 36px 20px !important;
+    margin: 0 !important;
+    align-self: flex-start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+  section.view {
+    display: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  section.view.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+  section.view.active .grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+  section.view.active .card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-height: 360px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  @media (max-width: 960px) {
+    .shell, .app-shell, .layout-grid { flex-direction: column !important; }
+    aside, .left-rail { width: 100% !important; flex: none !important; position: relative !important; max-height: none !important; }
+    main, .main-content, .content-area { width: 100% !important; }
+    section.view.active .grid-2 { grid-template-columns: 1fr !important; }
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -1082,9 +1156,10 @@ body.ssb-light-theme a {
       <span class="nav-text"><strong>DAY-2 // PSYCH SUITE</strong><small>WAT 15s + SRT 30s + SDT</small></span>
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('tat', this)">
-      <span class="rail-icon">🎞</span>
+      <span class="rail-icon">🖼️</span>
       <span class="nav-text"><strong>DAY-2 // 12-SLIDE TAT</strong><small>PPTX / PDF / NOTEBOOK OCR</small></span>
     </button>
+
     <button class="rail-btn stage-btn" onclick="switchStage('gto', this)">
       <span class="rail-icon">🎖</span>
       <span class="nav-text"><strong>DAY-3/4 // GTO GROUND</strong><small>45 LECTURETTES + WPM</small></span>
@@ -5189,6 +5264,28 @@ refreshAiStatusPill();
     };
     window.speechSynthesis._ssbRateHooked = true;
   }
+})();
+</script>
+
+<script id="ssbjosh-master-view-controller">
+(function() {
+  const _origSwitch = window.switchStage;
+  window.switchStage = function(stage, btn) {
+    document.querySelectorAll('section.view').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = 'none';
+    });
+    document.querySelectorAll('.rail-btn, .stage-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById('view-' + stage);
+    if (target) {
+      target.classList.add('active');
+      target.style.display = 'flex';
+    }
+    if (btn && btn.classList) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.scrollTop = 0;
+  };
 })();
 </script>
 </body>
