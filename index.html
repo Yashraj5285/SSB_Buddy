@@ -1128,6 +1128,31 @@ body.ssb-light-theme a {
     section.view.active .grid-2 { grid-template-columns: 1fr !important; }
   }
 </style>
+
+<style id="ssbjosh-conference-top-fix">
+  #view-conference.active {
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    gap: 10px !important;
+  }
+  #view-conference .grid-2 {
+    align-items: start !important;
+    margin-top: 0 !important;
+    gap: 14px !important;
+  }
+  #view-conference .card {
+    min-height: 240px !important;
+    height: auto !important;
+    padding: 14px 16px !important;
+  }
+  #view-conference .card textarea,
+  #view-conference .card pre,
+  #view-conference .card .ai-box {
+    min-height: 110px !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -2018,9 +2043,9 @@ body.ssb-light-theme a {
     </section>
     <!-- 10 // DAY-5 BOARD CONFERENCE & 0600 HRS DAILY DRILL -->
     <section id="view-conference" class="view">
-    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
-      <div class="grid-2" style="margin-top:0;margin-bottom:16px;align-items:stretch;order:-1;">
-        <div class="card">
+  <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
+  <div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start;margin-top:0;">
+    <div class="card">
           <div class="card-hdr">
             <div class="card-title">☕ 0600 HRS DAILY MORNING DRILL</div>
             <span id="dailyStreakBadge" class="badge" style="border-color:#fbbf24;color:#fbbf24;">🔥 0 DAY STREAK</span>
@@ -2037,8 +2062,7 @@ body.ssb-light-theme a {
             <button class="btn btn-primary" onclick="rotateDailyDrill()">🔄 NEW DAILY SET</button>
           </div>
         </div>
-
-        <div class="card">
+    <div class="card">
           <div class="card-hdr">
             <div class="card-title">🎖 DAY-5 BOARD CONFERENCE &amp; OLQ AUDIT</div>
             <span class="badge">PSYCH × GTO × IO CROSS-CHECK</span>
@@ -2048,21 +2072,8 @@ body.ssb-light-theme a {
           <button class="btn btn-green" onclick="runDay5ConferenceAudit()" style="width:100%;padding:10px;">🔍 RUN DAY-5 OLQ CONSISTENCY &amp; CONFERENCE AUDIT</button>
           <pre id="conferenceReportBox" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.32);padding:12px;border-radius:10px;margin-top:10px;min-height:150px;font-size:0.86rem;">Click "RUN DAY-5 OLQ CONSISTENCY & CONFERENCE AUDIT" to inspect your cross-test alignment...</pre>
         </div>
-      </div>
-    
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-    <span style="color:#fbbf24; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🎖 DAY-5 BOARD CONFERENCE CONSISTENCY SIMULATOR (PSYCH × GTO × IO)</span>
-    <button type="button" class="btn btn-amber" onclick="runBoardConference()">⚖️ RUN FINAL BOARD CONFERENCE</button>
   </div>
-  <div style="font-size:0.74rem; color:#94b8a3; margin-bottom:8px;">
-    Cross-checks your PIQ Dossier, TAT/Psych stories, GPE plan, and Lecturette delivery for consistency—then grills you with 3 Board President questions.
-  </div>
-  <pre id="boardConferenceOut" style="white-space:pre-wrap; font-size:0.8rem; color:#e6edf3; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #26323d; margin:0;">Click ⚖️ RUN FINAL BOARD CONFERENCE after practicing across Psych, GTO, and PIQ to get your Day-5 Board Verdict &amp; Conference Questions.</pre>
-</div>
-
-
-
-  </section>
+</section>
     <!-- 11 // RAPID-FIRE IO STRESS INTERVIEWER -->
     
 
