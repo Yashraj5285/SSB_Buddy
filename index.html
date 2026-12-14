@@ -3359,10 +3359,7 @@ function finishOirSprint(){
 }
 </script>
 
-<footer style="margin:28px auto 16px;padding:14px 20px;max-width:1280px;border-top:1px solid rgba(148,163,184,0.22);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:0.82rem;opacity:0.88;">
-  <div>© 2026 <strong>SSB JOSH</strong> · All Rights Reserved · <strong>From an Aspirant to an Aspirant 🇮🇳</strong> · Built by <strong>Yashraj</strong></div>
-  <div>🎧 Support Desk: <a href="mailto:support.josh85@gmail.com" style="color:#38bdf8;text-decoration:none;">support.josh85@gmail.com</a> &nbsp;|&nbsp; 💼 Enquiries: <a href="mailto:ranayas2524N@gmail.com" style="color:#fbbf24;text-decoration:none;">ranayas2524N@gmail.com</a></div>
-</footer>
+
 
 <div id="railBackdrop" onclick="toggleSideRail()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.62);z-index:998;backdrop-filter:blur(2px);"></div>
 <script>
@@ -4224,7 +4221,7 @@ if ((localStorage.getItem("ssb_ui_lang") || "en") === "hi") window.applySsbLang(
       <div>
         <div style="font-size:0.72rem;letter-spacing:0.12em;color:#38bdf8;font-weight:700;">🎧 CADET SUPPORT DESK</div>
         <p style="font-size:0.82rem;line-height:1.5;opacity:0.9;margin:4px 0 8px 0;">
-          Found a bug, want new PPDT/TAT slides, or need help with your Gemini API key? Send a direct ticket or ask our AI Mentor.
+          📧 Support: <b>support.josh85@gmail.com</b> • 💼 Enquiries: <b>ranayas2524N@gmail.com</b><br/>From an Aspirant to an Aspirant 🇮🇳 — send a direct ticket below:
         </p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <input id="supportDeskMsg" placeholder="Describe issue or feature request..." style="flex:1;min-width:160px;padding:6px 9px;border-radius:8px;font-size:0.8rem;" />
@@ -4524,6 +4521,74 @@ window.toggleSsbTheme = function() {
 if (localStorage.getItem("ssb_ui_theme") === "light") {
   window.applySsbTheme("light");
 }
+</script>
+
+<script>
+function getAnySsbKey() {
+  for (const k of ["ssb_gemini_key", "ssb_api_key", "gemini_api_key", "GEMINI_API_KEY", "api_key", "apiKey"]) {
+    const v = (localStorage.getItem(k) || "").trim();
+    if (v.length > 10) return v;
+  }
+  for (let i = 0; i < localStorage.length; i++) {
+    const val = (localStorage.getItem(localStorage.key(i)) || "").trim();
+    if (val.startsWith("AIza")) return val;
+  }
+  return "";
+}
+function setAllSsbKeys(val) {
+  const clean = (val || "").trim();
+  for (const k of ["ssb_gemini_key", "ssb_api_key", "gemini_api_key", "GEMINI_API_KEY"]) {
+    if (clean) localStorage.setItem(k, clean);
+    else localStorage.removeItem(k);
+  }
+  if (typeof refreshAiStatusPill === "function") refreshAiStatusPill();
+}
+// Override refreshAiStatusPill to detect ANY saved key immediately
+window.refreshAiStatusPill = async function() {
+  const pill = document.getElementById("ssbAiStatusPill");
+  if (!pill) return;
+  if (getAnySsbKey()) {
+    pill.textContent = "🟢 AI ONLINE";
+    pill.style.color = "#4ade80";
+    return;
+  }
+  try {
+    const r = await fetch("/api/index?status=1");
+    const d = await r.json();
+    if (d.ai_online) {
+      pill.textContent = "🟢 AI ONLINE";
+      pill.style.color = "#4ade80";
+      return;
+    }
+  } catch (e) {}
+  pill.textContent = "🟡 OFFLINE COACH";
+  pill.style.color = "#fbbf24";
+};
+// Hook all SAVE KEY clicks & inputs
+document.addEventListener("click", (e) => {
+  if (e.target && /SAVE KEY/i.test(e.target.textContent || "")) {
+    setTimeout(() => {
+      document.querySelectorAll("input").forEach(inp => {
+        if ((inp.value || "").trim().startsWith("AIza")) setAllSsbKeys(inp.value);
+      });
+      refreshAiStatusPill();
+    }, 80);
+  }
+});
+// Attach key automatically to every /api/* POST request
+const _f3 = window.fetch;
+window.fetch = function(url, opts) {
+  if (typeof url === "string" && url.includes("/api/") && opts && opts.method === "POST" && opts.body) {
+    try {
+      const b = JSON.parse(opts.body);
+      const k = getAnySsbKey();
+      if (k) { b.api_key = k; b.apiKey = k; }
+      opts.body = JSON.stringify(b);
+    } catch (e) {}
+  }
+  return _f3.apply(this, arguments);
+};
+refreshAiStatusPill();
 </script>
 </body>
 </html>
