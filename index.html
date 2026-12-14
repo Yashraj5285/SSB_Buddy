@@ -963,13 +963,14 @@ body.ssb-light-theme a {
     <div class="telemetry">
     <div style="display:inline-flex; align-items:center; gap:4px;">
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" oninput="localStorage.setItem('ssb_gemini_key', this.value.trim()); localStorage.setItem('ssb_api_key', this.value.trim()); if(typeof refreshAiStatusPill==='function') refreshAiStatusPill();" onchange="saveInlineKey(this.value);" />
-      <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 हिंदी / EN</button>
-        <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
-        <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
+      
         
         
-        <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
+        
+        
+        
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
+      <button type="button" class="btn" onclick="switchStage('settings', null)">⚙️ SETTINGS</button>
 
 
 
@@ -983,8 +984,8 @@ body.ssb-light-theme a {
 
 
 
-      <div class="pill" id="istClock">IST --:--:--</div>
-      <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
+      
+      
       <a class="btn" href="https://yashraj5285.github.io" target="_blank">← PORTFOLIO</a>
     </div>
 
@@ -1554,7 +1555,27 @@ body.ssb-light-theme a {
     
   </section>
   <section id="view-settings" class="view">
-    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">OPS // CUSTOMIZATION &amp; DATA VAULT</span></div>
+    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="pill" id="istClock">IST --:--:--</div>
+        <div class="pill" id="drillStats">DRILLS: 0 | PINNED: 0</div>
+        <a class="btn" href="https://github.io" target="_blank">🌐 YASH RAJ PORTFOLIO</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;border:1px solid rgba(74,222,128,0.35);">
+      <div class="card-hdr">
+        <div class="card-title">🤖 GEMINI AI ENGINE &amp; LANGUAGE PREFERENCE</div>
+        <span id="ssbAiStatusPill" class="badge" style="font-size:0.75rem;padding:5px 10px;">🟡 OFFLINE COACH</span>
+      </div>
+      <p style="font-size:0.86rem;opacity:0.88;">Configure your Google Gemini API key, test live AI connectivity, or switch interface language between English and हिंदी.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+        <button class="btn btn-green" onclick="toggleKeyBox()">🔑 CONFIGURE GEMINI API KEY</button>
+        <button type="button" class="btn" onclick="testSsbGeminiKey()">⚡ TEST AI CONNECTION</button>
+        <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 LANGUAGE: हिंदी / EN</button>
+      </div>
+    </div>
     <div class="grid-2">
       <div class="card">
         <div class="card-hdr"><div class="card-title">🎨 APPEARANCE &amp; AUDIO CONTROLS</div><span class="badge">CUSTOMIZE HUD</span></div>
