@@ -810,6 +810,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <span class="rail-icon">🎖</span>
       <span class="nav-text"><strong>10 // DAY-5 CONFERENCE</strong><small>OLQ AUDIT + 0600 DAILY DRILL</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('rapidio', this)">
+      <span class="rail-icon">⚡</span>
+      <span class="nav-text"><strong>11 // RAPID-FIRE IO</strong><small>STRESS SEQUENCE &amp; CROSS-Q</small></span>
+    </button>
 
     <div class="rail-pad-wrap">
       <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
@@ -1466,6 +1470,27 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
           <button class="btn btn-green" onclick="runDay5ConferenceAudit()" style="width:100%;padding:10px;">🔍 RUN DAY-5 OLQ CONSISTENCY &amp; CONFERENCE AUDIT</button>
           <pre id="conferenceReportBox" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.32);padding:12px;border-radius:10px;margin-top:10px;min-height:150px;font-size:0.86rem;">Click "RUN DAY-5 OLQ CONSISTENCY & CONFERENCE AUDIT" to inspect your cross-test alignment...</pre>
         </div>
+      </div>
+    </section>
+    <!-- 11 // RAPID-FIRE IO STRESS INTERVIEWER -->
+    <section id="view-rapidio" class="view">
+      <div class="card" style="margin-bottom:16px;border:1px solid rgba(239,68,68,0.45);">
+        <div class="card-hdr">
+          <div class="card-title">⚡ 11 // INTERVIEWING OFFICER (IO) RAPID-FIRE SEQUENCE DRILL</div>
+          <span id="rapidIoTimer" class="badge" style="color:#f87171;border-color:#f87171;">⏱ 01:30 READY</span>
+        </div>
+        <p style="font-size:0.86rem;opacity:0.9;">The IO asks <b>5–6 questions in a single breath</b>. Memorize the exact sequence, maintain composure under the 90-second clock, and answer every sub-question without skipping!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(0)">🎯 SET A: FAMILY &amp; FRIENDS</button>
+          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(1)">📚 SET B: ACADEMICS &amp; WEAKNESS</button>
+          <button type="button" class="btn btn-green" onclick="startRapidIoSet(2)">⚔ SET C: DEFENCE &amp; LEADERSHIP</button>
+        </div>
+        <div id="rapidIoPromptBox" style="background:rgba(0,0,0,0.34);padding:14px;border-radius:10px;border-left:3px solid #ef4444;font-size:0.92rem;line-height:1.65;margin-bottom:10px;">Select a Rapid-Fire Sequence above to start your 90-second IO stress drill...</div>
+        <textarea id="rapidIoReply" rows="5" placeholder="Answer all 5 questions in exact sequence before the 90s clock hits zero..." style="width:100%;padding:10px;border-radius:8px;"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-green" onclick="submitRapidIoDrill()">🎖 SUBMIT TO IO BOARD (+75 XP)</button>
+        </div>
+        <pre id="rapidIoFeedback" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.3);padding:12px;border-radius:10px;margin-top:10px;font-size:0.86rem;display:none;"></pre>
       </div>
     </section>
 
@@ -3886,6 +3911,89 @@ window.appendGpeCalcToPlan = function() {
   if (box) {
     box.value = (box.value ? box.value + "\n" : "") + "• " + gpeLastCalc;
     if (window.awardSsbXp) window.awardSsbXp(50);
+  }
+};
+</script>
+
+<script>
+const RAPID_IO_SETS = [
+  {
+    title: "SET A: FAMILY, FRIENDS & ROUTINE",
+    qs: [
+      "1. Who are your 3 closest friends and what is one quality you admire in each?",
+      "2. What do your parents and friends complain about you?",
+      "3. Which teacher influenced you most in school/college and why?",
+      "4. How much pocket money do you get and how do you budget it?",
+      "5. Walk me through your daily routine from 0600 hrs to sleep."
+    ]
+  },
+  {
+    title: "SET B: ACADEMICS, FAILURES & SELF-AWARENESS",
+    qs: [
+      "1. Tell me your 10th, 12th, and graduation percentages in order.",
+      "2. Which subject or exam challenged you most and how did you recover?",
+      "3. Name two genuine weaknesses you are currently working on.",
+      "4. What do you do in your spare time when there is no internet?",
+      "5. Why should the Board recommend you over 40 other cadets today?"
+    ]
+  },
+  {
+    title: "SET C: DEFENCE AWARENESS & INITIATIVE",
+    qs: [
+      "1. Name India's Chief of Defence Staff (CDS) and the three Service Chiefs.",
+      "2. Describe one major recent security or technology development in the Indian Armed Forces.",
+      "3. Narrate a real incident where you took charge during an unexpected crisis.",
+      "4. How do you handle a teammate who refuses to cooperate?",
+      "5. What is your backup career plan if you are not recommended this attempt?"
+    ]
+  }
+];
+let rapidIoTick = null, rapidIoSec = 90, activeRapidIdx = 0;
+window.startRapidIoSet = function(idx) {
+  activeRapidIdx = idx;
+  rapidIoSec = 90;
+  const s = RAPID_IO_SETS[idx];
+  document.getElementById("rapidIoPromptBox").innerHTML = `<div style="color:#fbbf24;font-weight:bold;margin-bottom:6px;">🎙 IO RAPID-FIRE (${s.title}):</div>` + s.qs.map(q => `<div>${q}</div>`).join("");
+  document.getElementById("rapidIoReply").value = "";
+  document.getElementById("rapidIoFeedback").style.display = "none";
+  clearInterval(rapidIoTick);
+  rapidIoTick = setInterval(() => {
+    rapidIoSec--;
+    const badge = document.getElementById("rapidIoTimer");
+    if (badge) badge.textContent = `🔴 0${Math.floor(Math.max(0, rapidIoSec)/60)}:${String(Math.max(0, rapidIoSec)%60).padStart(2, "0")}`;
+    if (rapidIoSec <= 0) { clearInterval(rapidIoTick); if (badge) badge.textContent = "⌛ TIME UP!"; }
+  }, 1000);
+};
+window.submitRapidIoDrill = async function() {
+  clearInterval(rapidIoTick);
+  const ans = (document.getElementById("rapidIoReply")?.value || "").trim();
+  if (ans.length < 30) return alert("Write your structured answers to all 5 rapid-fire questions first!");
+  const fb = document.getElementById("rapidIoFeedback");
+  fb.style.display = "block";
+  fb.textContent = "⏳ Interviewing Officer evaluating sequence recall, honesty & follow-up traps...";
+  const s = RAPID_IO_SETS[activeRapidIdx];
+  const key = localStorage.getItem("ssb_gemini_key") || "";
+  try {
+    const res = await fetch("/api/index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "SSB Interviewing Officer Rapid-Fire Audit",
+        topic: s.title,
+        transcript: `QUESTIONS ASKED:
+${s.qs.join("
+")}
+
+CADET RESPONSE (${90 - rapidIoSec}s used):
+${ans}`,
+        apiKey: key
+      })
+    });
+    const data = await res.json();
+    fb.textContent = data.result || data.brief || "Evaluation complete.";
+    if (window.awardSsbXp) window.awardSsbXp(75);
+  } catch (e) {
+    fb.textContent = "⚠️ Could not reach AI endpoint; check connection or Gemini API key.";
   }
 };
 </script>
