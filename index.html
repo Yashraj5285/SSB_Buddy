@@ -3131,7 +3131,7 @@ const RANKS=[[0,"🔰 CADET"],[100,"⭐ UO"],[250,"⭐⭐ SUO"],[500,"🎖 GC"],
 const BOTS=[{n:"Chest 04 • Vikram",d:42,x:2150},{n:"Chest 11 • Ananya",d:29,x:1450},{n:"Chest 07 • Rohan",d:18,x:900},{n:"Chest 19 • Kabir",d:9,x:450}];
 function getRank(x){let c=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++)if(x>=RANKS[i][0]){c=RANKS[i];nx=RANKS[i+1]||null;}return{c,nx};}
 function renderSsbBoard(){
-  const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),x=d*50,n=localStorage.getItem("ssb_callsign")||"Yash Raj (YOU)";
+  const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),x=d*50,n=localStorage.getItem("ssb_callsign")||"Aspirant (YOU)";
   const {c,nx}=getRank(x);
   if(document.getElementById("hudRankPill"))document.getElementById("hudRankPill").textContent=`${c[1]} • ${x} XP`;
   if(document.getElementById("rankStatusTxt"))document.getElementById("rankStatusTxt").textContent=`RANK: ${c[1]} (${x} XP)`+(nx?` → NEXT: ${nx[1]} (${nx[0]} XP)`:" • MAX RANK");
@@ -3141,7 +3141,7 @@ function renderSsbBoard(){
   if(document.getElementById("lbBody"))document.getElementById("lbBody").innerHTML=all.map((r,i)=>`<tr style="border-bottom:1px solid #1e3a2a;${r.me?"color:#4ade80;font-weight:700":"color:#e2f1e8"}"><td style="padding:6px">#${i+1}</td><td style="padding:6px">${r.n}</td><td style="padding:6px;color:#fbbf24">${getRank(r.x).c[1]}</td><td style="padding:6px">${r.d} drills</td><td style="padding:6px">${r.x} XP</td></tr>`).join("");
 }
 function saveCallsign(){const v=document.getElementById("callsignIn").value.trim();if(v)localStorage.setItem("ssb_callsign",v);renderSsbBoard();}
-function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Yash Raj";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:\n"+code);}
+function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Aspirant";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:\n"+code);}
 function addPeerCode(){const raw=prompt("Paste SSBJOSH-... code:");if(!raw||!raw.startsWith("SSBJOSH-"))return alert("Invalid code");try{const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(8)))));let arr=JSON.parse(localStorage.getItem("ssb_peers")||"[]").filter(z=>z.n!==p.n);arr.push(p);localStorage.setItem("ssb_peers",JSON.stringify(arr));renderSsbBoard();}catch(e){alert("Decode error");}}
 window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
 </script>
