@@ -987,6 +987,73 @@ body.ssb-light-theme a {
     display: none !important;
   }
 </style>
+
+<style id="ssbjosh-full-viewport-grid">
+  /* Expand main dashboard shell to fill full viewport width and height */
+  .app-shell, .shell, .layout-grid, body > div[style*="display:flex"], body > div[style*="grid"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    align-items: stretch !important;
+  }
+
+  main, .main-content, .content-area, .main-wrap, #mainStage {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: calc(100vh - 64px) !important;
+    padding: 16px 22px 36px 22px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Structured 2-column grid for GPE & TAT, IO Interview + Rapid Fire, and Conference */
+  section.view.active {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-height: calc(100vh - 110px) !important;
+    gap: 16px !important;
+  }
+
+  section.view.active .grid-2,
+  #view-gpe .grid-2,
+  #view-tat .grid-2,
+  #view-io .grid-2,
+  #view-conference .grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)) !important;
+    gap: 18px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* Equal-height flex cards so textareas and AI outputs expand instead of collapsing */
+  section.view.active .card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 430px !important;
+    height: 100% !important;
+    padding: 18px !important;
+    box-sizing: border-box !important;
+  }
+
+  section.view.active .card textarea,
+  section.view.active .card .ai-box,
+  section.view.active .card pre {
+    flex-grow: 1 !important;
+    min-height: 170px !important;
+  }
+
+  @media (max-width: 900px) {
+    section.view.active .grid-2 {
+      grid-template-columns: 1fr !important;
+    }
+    section.view.active .card {
+      min-height: auto !important;
+    }
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -1030,7 +1097,7 @@ body.ssb-light-theme a {
       <span class="rail-icon">🪪</span>
       <span class="nav-text"><strong>DAY-3/4 // IO INTERVIEW</strong><small>PIQ OCR + 15-OLQ RADAR</small></span>
     </button>
-    <button class="rail-btn stage-btn" onclick="switchStage('rapidio', this)">
+    <button class="rail-btn stage-btn" onclick="switchStage('io', this); setTimeout(() => document.getElementById('ioRapidFireCombined')?.scrollIntoView({behavior:'smooth', block:'nearest'}), 80)">
       <span class="rail-icon">⚡</span>
       <span class="nav-text"><strong>DAY-3/4 // RAPID-FIRE IO</strong><small>90s STRESS SEQUENCE</small></span>
     </button>
@@ -1511,7 +1578,33 @@ body.ssb-light-theme a {
   <section id="view-io" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
     </div>
-  </section>
+  
+<div id="ioRapidFireCombined" style="margin-top:18px;">
+    
+      <div class="card" style="margin-bottom:16px;border:1px solid rgba(239,68,68,0.45);">
+        <div class="card-hdr">
+          <div class="card-title">⚡ 11 // INTERVIEWING OFFICER (IO) RAPID-FIRE SEQUENCE DRILL</div>
+          <span id="rapidIoTimer" class="badge" style="color:#f87171;border-color:#f87171;">⏱ 01:30 READY</span>
+        </div>
+        <p style="font-size:0.86rem;opacity:0.9;">The IO asks <b>5–6 questions in a single breath</b>. Memorize the exact sequence, maintain composure under the 90-second clock, and answer every sub-question without skipping!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(0)">🎯 SET A: FAMILY &amp; FRIENDS</button>
+          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(1)">📚 SET B: ACADEMICS &amp; WEAKNESS</button>
+          <button type="button" class="btn btn-green" onclick="startRapidIoSet(2)">⚔ SET C: DEFENCE &amp; LEADERSHIP</button>
+          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(3)">🏅 SET D: SPORTS &amp; FITNESS</button>
+          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(4)">🏫 SET E: SCHOOL &amp; CO-CURRICULAR</button>
+          <button type="button" class="btn btn-green" onclick="startRapidIoSet(5)">🎓 SET F: HIGHER EDUCATION &amp; CAREER</button>
+        </div>
+        <div id="rapidIoPromptBox" style="background:rgba(0,0,0,0.34);padding:14px;border-radius:10px;border-left:3px solid #ef4444;font-size:0.92rem;line-height:1.65;margin-bottom:10px;">Select a Rapid-Fire Sequence above to start your 90-second IO stress drill...</div>
+        <textarea id="rapidIoReply" rows="5" placeholder="Answer all 5 questions in exact sequence before the 90s clock hits zero..." style="width:100%;padding:10px;border-radius:8px;"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-green" onclick="submitRapidIoDrill()">🎖 SUBMIT TO IO BOARD (+75 XP)</button>
+        </div>
+        <pre id="rapidIoFeedback" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.3);padding:12px;border-radius:10px;margin-top:10px;font-size:0.86rem;display:none;"></pre>
+      </div>
+    
+</div>
+</section>
 
   <!-- VIEW: CONTINUED -->
   <section id="view-gto-cont" class="view">
@@ -1889,30 +1982,7 @@ body.ssb-light-theme a {
 
   </section>
     <!-- 11 // RAPID-FIRE IO STRESS INTERVIEWER -->
-    <section id="view-rapidio" class="view">
-    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
-      <div class="card" style="margin-bottom:16px;border:1px solid rgba(239,68,68,0.45);">
-        <div class="card-hdr">
-          <div class="card-title">⚡ 11 // INTERVIEWING OFFICER (IO) RAPID-FIRE SEQUENCE DRILL</div>
-          <span id="rapidIoTimer" class="badge" style="color:#f87171;border-color:#f87171;">⏱ 01:30 READY</span>
-        </div>
-        <p style="font-size:0.86rem;opacity:0.9;">The IO asks <b>5–6 questions in a single breath</b>. Memorize the exact sequence, maintain composure under the 90-second clock, and answer every sub-question without skipping!</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
-          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(0)">🎯 SET A: FAMILY &amp; FRIENDS</button>
-          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(1)">📚 SET B: ACADEMICS &amp; WEAKNESS</button>
-          <button type="button" class="btn btn-green" onclick="startRapidIoSet(2)">⚔ SET C: DEFENCE &amp; LEADERSHIP</button>
-          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(3)">🏅 SET D: SPORTS &amp; FITNESS</button>
-          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(4)">🏫 SET E: SCHOOL &amp; CO-CURRICULAR</button>
-          <button type="button" class="btn btn-green" onclick="startRapidIoSet(5)">🎓 SET F: HIGHER EDUCATION &amp; CAREER</button>
-        </div>
-        <div id="rapidIoPromptBox" style="background:rgba(0,0,0,0.34);padding:14px;border-radius:10px;border-left:3px solid #ef4444;font-size:0.92rem;line-height:1.65;margin-bottom:10px;">Select a Rapid-Fire Sequence above to start your 90-second IO stress drill...</div>
-        <textarea id="rapidIoReply" rows="5" placeholder="Answer all 5 questions in exact sequence before the 90s clock hits zero..." style="width:100%;padding:10px;border-radius:8px;"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button type="button" class="btn btn-green" onclick="submitRapidIoDrill()">🎖 SUBMIT TO IO BOARD (+75 XP)</button>
-        </div>
-        <pre id="rapidIoFeedback" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.3);padding:12px;border-radius:10px;margin-top:10px;font-size:0.86rem;display:none;"></pre>
-      </div>
-    </section>
+    
 
   </main>
 </div>
