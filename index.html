@@ -907,7 +907,7 @@ body.ssb-light-theme a {
     </div>
     <div class="telemetry">
     <div style="display:inline-flex; align-items:center; gap:4px;">
-      <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
+      <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value); refreshAiStatusPill();" />
       <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 हिंदी / EN</button>
         <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
         <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
@@ -4337,17 +4337,26 @@ window.sendSsbMentorMsg = async function() {
 </script>
 
 <script>
-function refreshAiStatusPill() {
+async function refreshAiStatusPill() {
   const pill = document.getElementById("ssbAiStatusPill");
-  const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
   if (!pill) return;
+  const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
   if (k.startsWith("AIza")) {
-    pill.textContent = "🟢 AI KEY SAVED";
+    pill.textContent = "🟢 AI ONLINE";
     pill.style.color = "#4ade80";
-  } else {
-    pill.textContent = "🟡 OFFLINE COACH";
-    pill.style.color = "#fbbf24";
+    return;
   }
+  try {
+    const r = await fetch("/api/index?status=1");
+    const d = await r.json();
+    if (d.ai_online) {
+      pill.textContent = "🟢 AI ONLINE";
+      pill.style.color = "#4ade80";
+      return;
+    }
+  } catch (e) {}
+  pill.textContent = "🟡 OFFLINE COACH";
+  pill.style.color = "#fbbf24";
 }
 window.testSsbGeminiKey = async function() {
   const pill = document.getElementById("ssbAiStatusPill");

@@ -171,6 +171,10 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if 'status=1' in self.path:
+            load_env()
+            has_key = bool(os.environ.get('GEMINI_API_KEY', '').strip().startswith('AIza'))
+            return self._json({'ok': True, 'ai_online': has_key})
         rm = handle_room_api(self.path, 'GET')
         if rm is not None: return self._json(rm)
         sec = self.path.split("sector=")[1].split("&")[0] if "sector=" in self.path else "defense"
