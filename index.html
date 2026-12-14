@@ -1054,7 +1054,22 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
         <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR answers appear here...</div>
       </div>
     </div>
-  </section>
+  
+      <div class="card" style="margin-top:16px;border:1px solid rgba(56,189,248,0.4);">
+        <div class="card-hdr">
+          <div class="card-title">🎙 60-SEC PPDT NARRATION LAB · WPM &amp; FILLER AUDIT</div>
+          <span id="narrTimerBadge" class="badge" style="color:#38bdf8;border-color:#38bdf8;">⏱ 01:00 READY</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;">
+          <button type="button" class="btn btn-green" onclick="startPpdtVoiceLab()">▶ START 60s NARRATION</button>
+          <button type="button" class="btn btn-red" onclick="stopPpdtVoiceLab()">⏹ STOP &amp; AUDIT</button>
+          <button type="button" id="gdNoiseBtn" class="btn btn-amber" onclick="toggleGdFishMarket()">🔊 GD FISH-MARKET NOISE: OFF</button>
+          <span id="narrMetricsPill" class="badge">WPM: 0 · FILLERS: 0</span>
+        </div>
+        <audio id="narrPlaybackAudio" controls style="display:none;width:100%;margin:8px 0;height:36px;"></audio>
+        <div id="narrTranscriptBox" style="background:rgba(0,0,0,0.3);padding:10px;border-radius:8px;font-size:0.85rem;min-height:54px;line-height:1.5;">Tap "START 60s NARRATION" to record your 1-minute story pitch, hear playback &amp; audit your WPM/fillers...</div>
+      </div>
+    </section>
   <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
     <div class="grid-2">
@@ -3690,6 +3705,97 @@ ${piq || "(Not written yet)"}`;
   }
 }
 refreshStreakUI();
+</script>
+
+<script>
+let narrRec = null, narrChunks = [], narrSpeech = null, narrTick = null, narrSec = 60, narrText = "", gdAudioCtx = null, gdNoiseNode = null;
+
+function analyzeNarration(t) {
+  const words = t.trim().split(/\s+/).filter(Boolean);
+  const elapsed = Math.max(1, 60 - narrSec);
+  const wpm = Math.round((words.length / elapsed) * 60);
+  const fillers = (t.match(/\b(um+|uh+|like|basically|actually|you know|sort of|kind of)\b/gi) || []).length;
+  const pill = document.getElementById("narrMetricsPill");
+  if (pill) pill.textContent = `WORDS: ${words.length} · WPM: ${wpm} · FILLERS: ${fillers}`;
+  return { words: words.length, wpm, fillers };
+}
+
+window.startPpdtVoiceLab = async function() {
+  narrText = ""; narrChunks = []; narrSec = 60;
+  document.getElementById("narrTranscriptBox").textContent = "🎙 Listening... Narrate your hero's age, mood, action & outcome clearly!";
+  document.getElementById("narrTimerBadge").textContent = "🔴 01:00 LIVE";
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    narrRec = new MediaRecorder(stream);
+    narrRec.ondataavailable = e => { if (e.data.size > 0) narrChunks.push(e.data); };
+    narrRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(narrChunks, { type: "audio/webm" });
+      const aud = document.getElementById("narrPlaybackAudio");
+      aud.src = URL.createObjectURL(blob);
+      aud.style.display = "block";
+    };
+    narrRec.start();
+  } catch (e) {}
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    narrSpeech = new SR();
+    narrSpeech.continuous = true; narrSpeech.interimResults = true; narrSpeech.lang = "en-IN";
+    narrSpeech.onresult = ev => {
+      let full = "";
+      for (let i = 0; i < ev.results.length; i++) full += ev.results[i][0].transcript + " ";
+      narrText = full.trim();
+      document.getElementById("narrTranscriptBox").textContent = narrText || "🎙 Listening...";
+      analyzeNarration(narrText);
+    };
+    try { narrSpeech.start(); } catch (e) {}
+  }
+
+  clearInterval(narrTick);
+  narrTick = setInterval(() => {
+    narrSec--;
+    document.getElementById("narrTimerBadge").textContent = `🔴 00:${String(Math.max(0, narrSec)).padStart(2, "0")} LIVE`;
+    if (narrSec <= 0) stopPpdtVoiceLab();
+  }, 1000);
+};
+
+window.stopPpdtVoiceLab = function() {
+  clearInterval(narrTick);
+  if (narrRec && narrRec.state !== "inactive") try { narrRec.stop(); } catch (e) {}
+  if (narrSpeech) try { narrSpeech.stop(); } catch (e) {}
+  document.getElementById("narrTimerBadge").textContent = "✅ 60s COMPLETE";
+  const m = analyzeNarration(narrText || document.getElementById("ppdtStory")?.value || "");
+  const verdict = m.wpm >= 110 && m.wpm <= 150 ? "IDEAL SSB TEMPO ✅" : (m.wpm < 110 ? "SLIGHTLY SLOW — SPEAK CRISP ⚡" : "FAST — PAUSE BETWEEN POINTS 🎯");
+  document.getElementById("narrTranscriptBox").innerHTML += `<div style="margin-top:8px;color:#4ade80;font-weight:bold;">ASSESSOR VERDICT: ${verdict} (${m.wpm} WPM · ${m.fillers} filler words)</div>`;
+  if (window.awardSsbXp) window.awardSsbXp(50);
+};
+
+window.toggleGdFishMarket = function() {
+  const btn = document.getElementById("gdNoiseBtn");
+  if (gdNoiseNode) {
+    try { gdNoiseNode.stop(); gdAudioCtx.close(); } catch (e) {}
+    gdNoiseNode = null; gdAudioCtx = null;
+    if (btn) btn.textContent = "🔊 GD FISH-MARKET NOISE: OFF";
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  gdAudioCtx = new AC();
+  const bufSize = gdAudioCtx.sampleRate * 3;
+  const buf = gdAudioCtx.createBuffer(1, bufSize, gdAudioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    const chatter = Math.sin(i * 0.045) * Math.sin(i * 0.0031) * 0.6;
+    data[i] = ((Math.random() * 2 - 1) * 0.25 + chatter) * 0.18;
+  }
+  gdNoiseNode = gdAudioCtx.createBufferSource();
+  gdNoiseNode.buffer = buf; gdNoiseNode.loop = true;
+  const filter = gdAudioCtx.createBiquadFilter();
+  filter.type = "bandpass"; filter.frequency.value = 620;
+  gdNoiseNode.connect(filter); filter.connect(gdAudioCtx.destination);
+  gdNoiseNode.start();
+  if (btn) btn.textContent = "🔊 GD FISH-MARKET NOISE: ON";
+};
 </script>
 </body>
 </html>
