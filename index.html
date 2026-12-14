@@ -5240,5 +5240,43 @@ refreshAiStatusPill();
   }
 })();
 </script>
+
+<style id="ssbjosh-target-home-only">
+  #view-home:not(.active) #ssbReportingTargetBar,
+  section.view:not(#view-home) #ssbReportingTargetBar,
+  #ssbRightWorkspace > #ssbReportingTargetBar {
+    display: none !important;
+  }
+  #view-home.active #ssbReportingTargetBar {
+    display: flex !important;
+  }
+</style>
+<script id="ssbjosh-target-home-mover">
+(function() {
+  function moveTargetToHomeOnly() {
+    const homeView = document.getElementById("view-home");
+    const targetEl = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate") || document.getElementById("ssbTMinusBadge");
+    if (!homeView || !targetEl) return;
+
+    // Walk up to find the outer container holding both SSB REPORTING TARGET and TODAY'S QUOTA
+    let bar = targetEl;
+    while (bar.parentElement && bar.parentElement.id !== "ssbRightWorkspace" && bar.parentElement.id !== "view-home" && bar.parentElement.tagName !== "BODY" && bar.parentElement.tagName !== "MAIN") {
+      bar = bar.parentElement;
+    }
+    if (bar && bar !== homeView && bar.id !== "ssbRightWorkspace") {
+      bar.id = "ssbReportingTargetBar";
+      if (bar.parentElement !== homeView) {
+        homeView.insertBefore(bar, homeView.firstChild);
+      }
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", moveTargetToHomeOnly);
+  } else {
+    moveTargetToHomeOnly();
+  }
+  setTimeout(moveTargetToHomeOnly, 150);
+})();
+</script>
 </body>
 </html>
