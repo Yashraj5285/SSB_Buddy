@@ -5185,10 +5185,15 @@ refreshAiStatusPill();
     if (header && header.parentElement !== rightPane) rightPane.appendChild(header);
 
     const targetInput = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate");
-    if (targetInput) {
-      const targetBar = targetInput.closest("div[style]") || targetInput.parentElement;
-      if (targetBar && targetBar.parentElement !== rightPane && !targetBar.closest("section.view")) {
-        rightPane.appendChild(targetBar);
+    const homeView = document.getElementById("view-home");
+    if (targetInput && homeView) {
+      let targetBar = targetInput.parentElement;
+      while (targetBar && targetBar.parentElement && targetBar.parentElement !== rightPane && targetBar.parentElement !== document.body && !targetBar.parentElement.matches("section.view")) {
+        targetBar = targetBar.parentElement;
+      }
+      if (targetBar && targetBar !== rightPane && targetBar !== homeView) {
+        targetBar.id = "ssbReportingTargetBar";
+        homeView.insertBefore(targetBar, homeView.firstChild);
       }
     }
 
