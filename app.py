@@ -1,3 +1,4 @@
+import re
 from http.server import BaseHTTPRequestHandler
 import socketserver, json, os, urllib.request, urllib.error, xml.etree.ElementTree as ET
 
@@ -91,7 +92,7 @@ def offline_brief(mode, topic, transcript, lang="en"):
             f"3. LECTURETTE (3m): 30s Hook/Definition -> 2m 3 Pillars (Strategic, Economic, Tech) -> 30s Way Forward.\n"
             f"🔑 Tip: Add your Gemini API Key (AIza...) in the top bar for live AI GTO grading!"
         )
-    if "io" in low or "piq" in low or "interview" in low or "conference" in low:
+    if re.search(r"\b(io|piq|interview|conference)\b", low):
         return (
             f"🪪 IO INTERVIEW & DAY-5 CONFERENCE COACH:\n"
             f"1. PIQ ALIGNMENT: Every hobby, sport, and achievement on your PIQ will be cross-questioned for depth.\n"
