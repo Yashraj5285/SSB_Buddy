@@ -765,54 +765,51 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <button class="btn" style="padding:4px 8px;" onclick="toggleSideRail()" title="Collapse / Expand Sidebar">⇄</button>
     </div>
 
+    <div class="rail-section-lbl" style="font-size:0.68rem;opacity:0.65;letter-spacing:1px;padding:4px 6px;">📅 5-DAY SSB SEQUENCE</div>
     <button class="rail-btn stage-btn active" onclick="switchStage('intel', this)">
       <span class="rail-icon">📡</span>
-      <span class="nav-text"><strong>01 // INTEL &amp; GK</strong><small>LIVE + 18 OFFLINE DOCS</small></span>
+      <span class="nav-text"><strong>DAY-0 // INTEL &amp; GK</strong><small>LIVE + 18 OFFLINE DOCS</small></span>
     </button>
-
     <button class="rail-btn stage-btn" onclick="switchStage('stage1', this)">
       <span class="rail-icon">👁</span>
-      <span class="nav-text"><strong>02 // STAGE-1 OIR/PPDT</strong><small>HAZY SLIDES + 30s/4m</small></span>
+      <span class="nav-text"><strong>DAY-1 // OIR &amp; PPDT</strong><small>SLIDES · 30s/4m · 60s VOICE</small></span>
     </button>
-
     <button class="rail-btn stage-btn" onclick="switchStage('psych', this)">
       <span class="rail-icon">🧠</span>
-      <span class="nav-text"><strong>03 // PSYCH SUITE</strong><small>WAT 15s + SRT 30s + SDT</small></span>
+      <span class="nav-text"><strong>DAY-2 // PSYCH SUITE</strong><small>WAT 15s + SRT 30s + SDT</small></span>
     </button>
-
     <button class="rail-btn stage-btn" onclick="switchStage('gto', this)">
       <span class="rail-icon">🎖</span>
-      <span class="nav-text"><strong>04 // GTO GROUND</strong><small>45 CARDS + WPM + IO</small></span>
+      <span class="nav-text"><strong>DAY-3/4 // GTO GROUND</strong><small>45 LECTURETTES + WPM</small></span>
     </button>
-
-    <button class="rail-btn stage-btn" onclick="switchStage('io', this)">
-      <span class="rail-icon">🪪</span>
-      <span class="nav-text"><strong>05 // IO INTERVIEW</strong><small>PIQ OCR + OLQ RADAR</small></span>
-    </button>
-
     <button class="rail-btn stage-btn" onclick="switchStage('gpe', this)">
       <span class="rail-icon">🗺</span>
-      <span class="nav-text"><strong>06 // GPE &amp; 12-TAT</strong><small>SAND-TABLE + TAT SUITE</small></span>
+      <span class="nav-text"><strong>DAY-3/4 // GPE &amp; 12-TAT</strong><small>SAND-TABLE + DST + TAT</small></span>
     </button>
-    <button class="rail-btn stage-btn" onclick="switchStage('tutorial', this)">
-      <span class="rail-icon">📖</span>
-      <span class="nav-text"><strong>07 // FIELD MANUAL</strong><small>TUTORIAL &amp; ALL FEATURES</small></span>
-    </button>
-    <button class="rail-btn stage-btn" onclick="switchStage('coop', this)">
-      <span class="rail-icon">🤝</span>
-      <span class="nav-text"><strong>08 // BUDDY CO-OP</strong><small>LIVE 2-CADET PPDT &amp; TAT</small></span>
-    </button>
-    <button class="rail-btn stage-btn" onclick="document.getElementById('sec-leaderboard')?.scrollIntoView({behavior:'smooth'});if(window.renderSsbBoard)renderSsbBoard();">
-      <span class="rail-icon">🏆</span>
-      <span class="nav-text"><strong>09 // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
-    </button>
-    <button class="rail-btn stage-btn" onclick="switchStage('conference', this)">
-      <span class="rail-icon">🎖</span>
-      <span class="nav-text"><strong>10 // DAY-5 CONFERENCE</strong><small>OLQ AUDIT + 0600 DAILY DRILL</small></span>
+    <button class="rail-btn stage-btn" onclick="switchStage('io', this)">
+      <span class="rail-icon">🪪</span>
+      <span class="nav-text"><strong>DAY-3/4 // IO INTERVIEW</strong><small>PIQ OCR + 15-OLQ RADAR</small></span>
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('rapidio', this)">
       <span class="rail-icon">⚡</span>
-      <span class="nav-text"><strong>11 // RAPID-FIRE IO</strong><small>STRESS SEQUENCE &amp; CROSS-Q</small></span>
+      <span class="nav-text"><strong>DAY-3/4 // RAPID-FIRE IO</strong><small>90s STRESS SEQUENCE</small></span>
+    </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('conference', this)">
+      <span class="rail-icon">🏛</span>
+      <span class="nav-text"><strong>DAY-5 // CONFERENCE</strong><small>OLQ AUDIT + 0600 DRILL</small></span>
+    </button>
+    <div class="rail-section-lbl" style="font-size:0.68rem;opacity:0.65;letter-spacing:1px;padding:8px 6px 2px;">⚔ MULTIPLAYER &amp; OPS</div>
+    <button class="rail-btn stage-btn" onclick="switchStage('coop', this)">
+      <span class="rail-icon">🤝</span>
+      <span class="nav-text"><strong>OPS // BUDDY CO-OP</strong><small>LIVE 2-CADET PPDT &amp; TAT</small></span>
+    </button>
+    <button class="rail-btn stage-btn" onclick="document.getElementById('sec-leaderboard')?.scrollIntoView({behavior:'smooth'});if(window.renderSsbBoard)renderSsbBoard();">
+      <span class="rail-icon">🏆</span>
+      <span class="nav-text"><strong>OPS // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
+    </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('tutorial', this)">
+      <span class="rail-icon">📖</span>
+      <span class="nav-text"><strong>OPS // FIELD MANUAL</strong><small>APP TUTORIAL &amp; FEATURES</small></span>
     </button>
 
     <div class="rail-pad-wrap">
