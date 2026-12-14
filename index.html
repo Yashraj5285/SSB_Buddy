@@ -907,7 +907,7 @@ body.ssb-light-theme a {
     </div>
     <div class="telemetry">
     <div style="display:inline-flex; align-items:center; gap:4px;">
-      <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value); refreshAiStatusPill();" />
+      <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" oninput="localStorage.setItem('ssb_gemini_key', this.value.trim()); localStorage.setItem('ssb_api_key', this.value.trim()); if(typeof refreshAiStatusPill==='function') refreshAiStatusPill();" onchange="saveInlineKey(this.value);" />
       <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 हिंदी / EN</button>
         <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
         <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
