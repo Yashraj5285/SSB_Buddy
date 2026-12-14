@@ -1810,7 +1810,7 @@ function renderSignals() {
   box.innerHTML = filtered.map(s => {
     const isPinned = pinnedSignals.some(p => p.title === s.title);
     const safeTitle = s.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    return `<div class="signal-item"><a href="${s.link}" target="_blank">${s.title}</a><div class="signal-meta"><span>${s.sector} • ${s.pubDate.slice(0, 16)}</span><div><button class="btn" onclick="togglePin('${safeTitle}', '${s.link}')">${isPinned ? "✅ PINNED" : "📌 PIN"}</button> <button class="btn btn-amber" onclick="evalAI('signal_angle', '${safeTitle}', '', 'briefOutput')">⚡ SSB ANGLE</button></div></div></div>`;
+    return `<div class="signal-item"><a href="${s.link}" target="_blank">${s.title}</a><div class="signal-meta"><span>${s.sector || s.source || currentSector.toUpperCase()} • ${(s.pubDate || 'LIVE').slice(0, 16)}</span><div><button class="btn" onclick="togglePin('${safeTitle}', '${s.link}')">${isPinned ? "✅ PINNED" : "📌 PIN"}</button> <button class="btn btn-amber" onclick="evalAI('signal_angle', '${safeTitle}', '', 'briefOutput')">⚡ SSB ANGLE</button></div></div></div>`;
   }).join("");
 }
 

@@ -15,28 +15,28 @@ PORT = int(os.environ.get("PORT", 8000))
 
 FEEDS = {
     "defense": "https://thehindu.com",
-    "pib": "https://indiatimes.com",
+    "pib": "https://pib.gov.in",
     "geopolitics": "https://thehindu.com",
     "space": "https://thehindu.com"
 }
 
 BACKUP = {
     "defense": [
-        {"title": "Indian Armed Forces accelerate theaterisation & tri-service joint logistics integration", "link": "https://mod.gov.in", "pubDate": "DEFENSE", "source": "DEFENSE"},
-        {"title": "DRDO flight-tests indigenous long-range air-defence & hypersonic interceptor systems", "link": "https://drdo.gov.in", "pubDate": "DRDO", "source": "DEFENSE"},
-        {"title": "Indian Navy expands Mission-Based Deployments across Indian Ocean chokepoints", "link": "https://indiannavy.nic.in", "pubDate": "NAVY", "source": "DEFENSE"}
+        {"title": "Indian Armed Forces accelerate theaterisation & tri-service joint logistics integration", "link": "https://mod.gov.in", "pubDate": "DEFENSE", "source": "DEFENSE", "sector": "DEFENSE"},
+        {"title": "DRDO flight-tests indigenous long-range air-defence & hypersonic interceptor systems", "link": "https://drdo.gov.in", "pubDate": "DRDO", "source": "DEFENSE", "sector": "DEFENSE"},
+        {"title": "Indian Navy expands Mission-Based Deployments across Indian Ocean chokepoints", "link": "https://indiannavy.nic.in", "pubDate": "NAVY", "source": "DEFENSE", "sector": "DEFENSE"}
     ],
     "pib": [
-        {"title": "Ministry of Defence clears capital acquisition proposals under Buy (Indian-IDDM) category", "link": "https://pib.gov.in", "pubDate": "PIB", "source": "PIB"},
-        {"title": "Border Roads Organisation completes all-weather strategic tunnels along LAC", "link": "https://pib.gov.in", "pubDate": "PIB", "source": "PIB"}
+        {"title": "Ministry of Defence clears capital acquisition proposals under Buy (Indian-IDDM) category", "link": "https://pib.gov.in", "pubDate": "PIB", "source": "PIB", "sector": "PIB"},
+        {"title": "Border Roads Organisation completes all-weather strategic tunnels along LAC", "link": "https://pib.gov.in", "pubDate": "PIB", "source": "PIB", "sector": "PIB"}
     ],
     "geopolitics": [
-        {"title": "India balances Strategic Autonomy across QUAD, BRICS+, and Global South partnerships", "link": "https://mea.gov.in", "pubDate": "MEA", "source": "GEOPOLITICS"},
-        {"title": "Strait of Hormuz & Red Sea maritime security: India's energy corridor contingency posture", "link": "https://mea.gov.in", "pubDate": "MEA", "source": "GEOPOLITICS"}
+        {"title": "India balances Strategic Autonomy across QUAD, BRICS+, and Global South partnerships", "link": "https://mea.gov.in", "pubDate": "MEA", "source": "GEOPOLITICS", "sector": "GEOPOLITICS"},
+        {"title": "Strait of Hormuz & Red Sea maritime security: India's energy corridor contingency posture", "link": "https://mea.gov.in", "pubDate": "MEA", "source": "GEOPOLITICS", "sector": "GEOPOLITICS"}
     ],
     "space": [
-        {"title": "ISRO Gaganyaan human spaceflight abort tests & Bharatiya Antariksh Station timeline", "link": "https://isro.gov.in", "pubDate": "ISRO", "source": "SPACE"},
-        {"title": "Chandrayaan-4 sample return architecture & NavIC constellation expansion", "link": "https://isro.gov.in", "pubDate": "ISRO", "source": "SPACE"}
+        {"title": "ISRO Gaganyaan human spaceflight abort tests & Bharatiya Antariksh Station timeline", "link": "https://isro.gov.in", "pubDate": "ISRO", "source": "SPACE", "sector": "SPACE"},
+        {"title": "Chandrayaan-4 sample return architecture & NavIC constellation expansion", "link": "https://isro.gov.in", "pubDate": "ISRO", "source": "SPACE", "sector": "SPACE"}
     ]
 }
 
@@ -181,7 +181,7 @@ class handler(BaseHTTPRequestHandler):
             for it in root.findall(".//item")[:12]:
                 t = (it.findtext("title") or "").strip()
                 if t:
-                    items.append({"title": t, "link": (it.findtext("link") or "#").strip(), "pubDate": (it.findtext("pubDate") or "LIVE")[:16], "source": sec.upper()})
+                    items.append({"title": t, "link": (it.findtext("link") or "#").strip(), "sector": sec.upper(), "pubDate": (it.findtext("pubDate") or "LIVE")[:16], "source": sec.upper()})
         except Exception:
             pass
         if not items:
