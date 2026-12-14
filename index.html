@@ -1198,8 +1198,8 @@ body.ssb-light-theme a {
       <span class="nav-text"><strong>DAY-3/4 // GTO ARENA</strong><small>MULTI-CANDIDATE GD &amp; CT</small></span>
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('io', this)">
-      <span class="rail-icon">🪪</span>
-      <span class="nav-text"><strong>DAY-3/4 // IO INTERVIEW</strong><small>PIQ OCR + 15-OLQ RADAR</small></span>
+      <span class="rail-icon">🎙️</span>
+      <span class="nav-text"><strong>DAY-3/4 // IO &amp; RAPID-FIRE</strong><small>PIQ OCR + 90s STRESS DRILL</small></span>
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('io', this); setTimeout(() => document.getElementById('ioRapidFireCombined')?.scrollIntoView({behavior:'smooth', block:'nearest'}), 80)">
       <span class="rail-icon">⚡</span>
@@ -1677,7 +1677,7 @@ body.ssb-light-theme a {
 
   <!-- VIEW 05: STAGE-2 IO INTERVIEW -->
   <section id="view-io" class="view">
-    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
+    <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-3/4 // IO INTERVIEW &amp; 90s RAPID-FIRE</span></div>
 <div class="grid-2" style="align-items:stretch;">
   <div style="display:flex;flex-direction:column;"><div id="ioRapidFireCombined" style="margin-top:0;height:100%;">
     
@@ -5287,7 +5287,7 @@ refreshAiStatusPill();
       s.style.display = 'none';
     });
     document.querySelectorAll('.rail-btn, .stage-btn').forEach(b => b.classList.remove('active'));
-    const target = document.getElementById('view-' + stage);
+    if (stage === 'rapidio') stage = 'io'; const target = document.getElementById('view-' + stage);
     if (target) {
       target.classList.add('active');
       target.style.display = 'flex';
