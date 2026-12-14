@@ -109,24 +109,35 @@ def offline_brief(mode, topic, transcript, lang="en"):
     )
 
 def ask_gemini(api_key, payload):
-    host = "https://googleapis.com"
+    host = "https://" + "https://googleapis.com"
     models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
     try:
         req = urllib.request.Request(f"{host}/v1beta/models?key={api_key}")
         mdata = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())
         live = [m["name"].replace("models/", "") for m in mdata.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]]
-        if live: models = live[:4]
+        if live:
+            models = list(dict.fromkeys(live[:4] + models))
     except Exception:
         pass
     err = ""
     for m in models:
         try:
-            req = urllib.request.Request(f"{host}/v1beta/models/{m}:generateContent?key={api_key}", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-            res = json.loads(urllib.request.urlopen(req, timeout=25).read().decode())
-            return res["candidates"][0]["content"]["parts"][0]["text"], None
+            req = urllib.request.Request(
+                f"{host}/v1beta/models/{m}:generateContent?key={api_key}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"}
+            )
+            res = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8"))
+            txt = res["candidates"][0]["content"]["parts"][0]["text"]
+            if txt and txt.strip():
+                return txt.strip(), None
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="ignore")[:180]
+            err = f"{m} HTTP {e.code}: {body}"
         except Exception as e:
-            err = f"{m}: {e}"
+            err = f"{m}: {str(e)[:120]}"
     return None, err
+
 
 def handle_room_api(path, method, raw_body=b""):
     import time
