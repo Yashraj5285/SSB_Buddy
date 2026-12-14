@@ -1933,7 +1933,119 @@ const OIR_BANK = [
   { q: "DIRECTION: Facing North, turn 90° CW, then 180° ACW, then 45° CW. Direction now?", opts: ["North-West", "South-West", "North-East", "West"], ans: "North-West" },
   { q: "ODD ONE OUT: Tejas, Rafale, Vikrant, Sukhoi", opts: ["Tejas", "Rafale", "Vikrant", "Sukhoi"], ans: "Vikrant (Aircraft Carrier; others are fighter jets)" }
 ];
-const WAT_WORDS = ["CRISIS", "COMMAND", "FAILURE", "RISK", "BORDER", "TEAM", "PRESSURE", "DISCIPLINE", "STRENGTH", "RESPONSIBILITY", "AFRAID", "INITIATIVE", "DECISION", "DUTY", "COURAGE"];
+const WAT_MODEL_BANK = [
+  ["ATTITUDE", "A competitive attitude brings continuous improvement."],
+  ["JUNK", "Avoiding junk food keeps the body fit and alert."],
+  ["CORRUPTION", "E-governance and transparency curb corruption effectively."],
+  ["CHALLENGES", "Challenges strengthen moral character and resilience."],
+  ["ACCIDENTS", "Proper traffic discipline minimizes road accidents."],
+  ["WASTE", "Scientific waste management promotes hygiene and saves resources."],
+  ["DISASTER", "Coordinated rescue operations mitigate any natural disaster."],
+  ["FEAR", "A bold and prepared approach overcomes every fear."],
+  ["DISEASE", "A hygienic lifestyle and regular exercise prevent diseases."],
+  ["DEATH", "A grateful nation never forgets the sacrifice of its martyrs."],
+  ["KILL", "Killing bad habits requires strong self-determination."],
+  ["LAZY", "Proper hydration and routine eliminate laziness."],
+  ["DEPRESSION", "Team sports and yoga help overcome depression."],
+  ["ALONE", "Self-introspection builds clarity and inner strength."],
+  ["WEAKNESS", "Identifying weaknesses early paves the way for self-improvement."],
+  ["DISAGREE", "Healthy discussion resolves disagreements and yields the best plan."],
+  ["CRISIS", "A calm and analytical mind resolves any crisis."],
+  ["SELFISHNESS", "Compassion and teamwork replace selfishness."],
+  ["MISTAKES", "Learning from mistakes accelerates personal growth."],
+  ["DISPUTES", "Mature dialogue resolves disputes peacefully."],
+  ["CONFUSE", "Clear planning removes confusion toward the objective."],
+  ["CRITICISM", "Constructive criticism helps refine performance."],
+  ["CHEAT", "Integrity builds lasting respect where shortcuts fail."],
+  ["LACK", "Resourcefulness overcomes lack of facilities."],
+  ["RAGGING", "Strict campus discipline keeps institutions ragging-free."],
+  ["VULGAR", "Good upbringing reflects ethics and dignified speech."],
+  ["BURDEN", "Responsible leaders share responsibilities with smart planning."],
+  ["CALAMITY", "Optimists find opportunities to serve during calamities."],
+  ["CRY", "A regimental war cry raises troop morale to its peak."],
+  ["ALCOHOL", "Self-control keeps decision-making sharp and alert."],
+  ["CANNOT", "An honest officer cannot compromise truth for personal gain."],
+  ["BLUNDER", "Accepting errors early prevents minor slips from becoming blunders."],
+  ["CRIME", "Swift justice and vigilance deter crime in society."],
+  ["BREAK", "Strong willpower breaks through every obstacle."],
+  ["DISCOMFORT", "Stepping out of comfort zones builds mental toughness."],
+  ["SAD", "Positive action and camaraderie overcome sadness."],
+  ["HARM", "A true mentor protects and uplifts juniors from harm."],
+  ["FAILURE", "Every failure is a stepping stone to eventual success."],
+  ["VICES", "Strong values and discipline eliminate vices."],
+  ["SHY", "Regular public speaking transforms shyness into confidence."],
+  ["REJECT", "Brave individuals face hardships instead of rejecting them."],
+  ["SUICIDE", "Courage and timely counseling save lives from despair."],
+  ["BOMB", "High alert and bomb-disposal vigilance neutralize threats."],
+  ["DISMISS", "A good leader evaluates every suggestion fairly before deciding."],
+  ["SNAKE", "Snake venom is vital for producing life-saving antivenom."],
+  ["KNIFE", "A surgical knife saves lives in skilled hands."],
+  ["CRUEL", "Kindness and empathy conquer cruelty."],
+  ["BLAME", "Accountable leaders own outcomes instead of blaming teammates."],
+  ["FIGHT", "Soldiers fight selflessly to safeguard national sovereignty."],
+  ["DAGGER", "Gorkha soldiers master close-quarter khukri skills with pride."],
+  ["BLOOD", "Voluntary blood donation camps save critical patients."],
+  ["RIFLES", "Cadets master safe weapon handling during NCC camps."],
+  ["MOB", "Independent reasoning prevents herd mentality."],
+  ["PLASTIC", "Recycling plastic reduces environmental pollution."],
+  ["AVOID", "Focus on goals helps avoid distractions."],
+  ["SORROW", "Resilience and hope overcome sorrow."],
+  ["HATE", "Mutual respect leaves no room for hatred."],
+  ["FATIGUE", "Regular endurance training pushes past fatigue."],
+  ["HURT", "Compassion ensures no innocent creature is hurt."],
+  ["ZERO", "India maintains zero tolerance toward terrorism."],
+  ["GUILTY", "A fair judicial process ensures justice prevails."],
+  ["ACHE", "Proper warm-up and yoga prevent muscle aches."],
+  ["BATTLE", "Thorough preparation wins battles before they begin."],
+  ["FLOOD", "Armed Forces rescue teams evacuate flood-hit citizens swiftly."],
+  ["BAN", "Strict enforcement bans child labor across society."],
+  ["CONFLICT", "Constructive mediation resolves team conflicts."],
+  ["TRAPPED", "Calm presence of mind finds an exit from trapped situations."],
+  ["GAP", "Open communication bridges understanding gaps."],
+  ["LIMIT", "Determination pushes human limits higher."],
+  ["RUDE", "Politeness and firmness win more respect than rudeness."],
+  ["PITY", "Practical help empowers people far better than pity."],
+  ["ESCAPE", "Courageous individuals confront problems rather than escaping."],
+  ["DILEMMA", "Core principles resolve tough moral dilemmas."],
+  ["TEMPER", "Emotional control keeps temper steady under provocation."],
+  ["DOUBTS", "Focused study and practice clear all doubts."],
+  ["DISTURB", "Deep concentration blocks out external disturbances."],
+  ["INJURED", "Prompt first aid stabilizes the injured."],
+  ["CURE", "Preventive healthcare is better than cure."],
+  ["OPPOSE", "Healthy democracy respects constructive opposition."],
+  ["INDISCIPLINE", "Strict self-discipline upholds unit efficiency."],
+  ["DIFFICULTY", "Courage and teamwork conquer every difficulty."],
+  ["LOSS", "True sportsmen show grace in both victory and loss."],
+  ["DEFEAT", "Analyzing defeat builds the strategy for the next victory."],
+  ["ENEMY", "Constant border vigilance deters every enemy."],
+  ["PANIC", "Training and calm leadership prevent panic in emergencies."],
+  ["DELAY", "Buffer planning eliminates operational delays."],
+  ["STRESS", "Physical fitness and time management convert stress into focus."],
+  ["BETRAYAL", "Loyalty and character stand firm against betrayal."],
+  ["POVERTY", "Skill education and entrepreneurship eradicate poverty."],
+  ["ANGRY", "Channeling energy constructively keeps the mind composed."],
+  ["JEALOUS", "Admiring peers' success inspires self-growth."],
+  ["BROKEN", "Teamwork repairs broken systems faster."],
+  ["WEAPON", "Discipline is a soldier's sharpest weapon."],
+  ["DEBT", "Financial discipline keeps families debt-free."],
+  ["COWARD", "Courage transforms hesitation into decisive action."],
+  ["PUNISH", "Fair accountability corrects mistakes constructively."],
+  ["TERROR", "United national resolve defeats terror."],
+  ["HUNGER", "Efficient food distribution combats hunger."],
+  ["ILLITERACY", "Community teaching drives eliminate illiteracy."],
+  ["POLLUTION", "Clean energy and afforestation curb pollution."],
+  ["ACCIDENT", "Alert driving and safety gear prevent accidents."],
+  ["DANGER", "Calculated courage overcomes danger safely."],
+  ["WORRY", "Actionable planning replaces needless worry."],
+  ["STRICT", "Fair and strict standards build excellence."],
+  ["HARD", "Consistent hard work beats raw talent."],
+  ["ALONE", "Self-reliance makes a person strong even when alone."],
+  ["AFRAID", "Knowledge and preparation conquer fear of the unknown."],
+  ["BORDER", "Alert sentries guard the nation's borders round the clock."],
+  ["PRESSURE", "Diamonds are formed under high pressure."],
+  ["RISK", "Calculated risk-taking drives innovation and victory."]
+];
+const WAT_WORDS = WAT_MODEL_BANK.map(x => x[0]);
 const SRT_BANK = [
   "1. While travelling by train for your SSB interview, you notice smoke coming from under the seat in your coach. You...",
   "2. You are captain of your college basketball team and your best player is injured 10 minutes before the final. You...",
@@ -2255,7 +2367,24 @@ function nextOIR() {
 }
 
 function stopPsych() { clearInterval(psychTimer); }
-function startWAT() { stopPsych(); psychMode = "wat"; psychIdx = 0; document.getElementById("psychLog").value = ""; nextPsychStep(); }
+function startWAT() {
+  stopPsych();
+  psychMode = "wat";
+  psychIdx = 0;
+  WAT_WORDS.sort(() => Math.random() - 0.5);
+  document.getElementById("psychLog").value = "";
+  nextPsychStep();
+}
+function toggleWatModelVault() {
+  const box = document.getElementById("watModelVaultBox");
+  if (!box) return;
+  if (box.style.display === "none") {
+    box.innerHTML = WAT_MODEL_BANK.map((x, i) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><b style="color:#fbbf24;">${i+1}. ${x[0]}</b> — ${x[1]}</div>`).join("");
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+  }
+}
 function startSRT() { stopPsych(); psychMode = "srt"; psychIdx = 0; document.getElementById("psychLog").value = ""; nextPsychStep(); }
 function nextPsychStep() {
   clearInterval(psychTimer); const bank = psychMode === "wat" ? WAT_WORDS : SRT_BANK;
