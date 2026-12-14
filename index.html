@@ -1103,6 +1103,14 @@ window.fetch = function(url, opts) {
         <div id="oirOpts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
       </div>
     </div>
+  
+    <div class="card" style="margin-top:16px;border:1px solid rgba(56,189,248,0.4);">
+      <div class="card-hdr">
+        <div class="card-title">🎒 REAL SSB REPORTING DAY-1 DOCUMENT &amp; KIT CHECKLIST</div>
+        <span id="ssbKitProgress" class="badge">0 / 8 READY</span>
+      </div>
+      <div id="ssbKitGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;font-size:0.83rem;"></div>
+    </div>
   </section>
   <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
@@ -1234,7 +1242,7 @@ window.fetch = function(url, opts) {
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <label class="btn btn-amber" style="cursor:pointer;">📂 UPLOAD PIQ (PDF/IMG/TXT)<input type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" style="display:none;" onchange="handlePIQUpload(event)" /></label>
             <button class="btn" onclick="dictatePIQ()">🎙 DICTATE</button>
-            <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button>
+            <button class="btn btn-green" onclick="savePIQ()">💾 SAVE PIQ</button> <button type="button" class="btn btn-amber" onclick="loadSamplePIQ()" >
           </div>
         </div>
         <textarea id="piqForm" rows="6" placeholder="Type, dictate, or upload your PIQ (.pdf, photo/screenshot of PIQ form, .txt, .json)..."></textarea>
@@ -4314,6 +4322,48 @@ window.evalHindiPsych = async function() {
 
 refreshAiStatusPill();
 renderSsbCountdown();
+</script>
+
+<script>
+const SSB_KIT_ITEMS = [
+  "Call-Up Letter + UPSC/Service Admit Card",
+  "10th & 12th Original Marksheets + Certificates",
+  "Graduation / Final Year Bonafide Certificate",
+  "Govt Photo ID (Aadhaar / PAN / Passport)",
+  "25 Recent Passport-Size Colour Photos (Light BG)",
+  "NCC / Sports / Extracurricular Original Certificates",
+  "2 Pairs White T-Shirt, White Shorts & White PT Shoes (GTO)",
+  "Formal Trouser, Light Shirt, Tie & Black Leather Shoes (IO/Conf)"
+];
+function renderSsbKit() {
+  const grid = document.getElementById("ssbKitGrid");
+  if (!grid) return;
+  const saved = JSON.parse(localStorage.getItem("ssb_kit_checked") || "{}");
+  let done = 0;
+  grid.innerHTML = SSB_KIT_ITEMS.map((item, idx) => {
+    const chk = !!saved[idx];
+    if (chk) done++;
+    return `<label style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.3);padding:8px 10px;border-radius:8px;cursor:pointer;">
+      <input type="checkbox" ${chk ? "checked" : ""} onchange="toggleSsbKit(${idx}, this.checked)" />
+      <span style="${chk ? 'text-decoration:line-through;opacity:0.65;' : ''}">${item}</span>
+    </label>`;
+  }).join("");
+  const prog = document.getElementById("ssbKitProgress");
+  if (prog) prog.textContent = `${done} / ${SSB_KIT_ITEMS.length} READY`;
+}
+window.toggleSsbKit = function(idx, val) {
+  const saved = JSON.parse(localStorage.getItem("ssb_kit_checked") || "{}");
+  saved[idx] = val;
+  localStorage.setItem("ssb_kit_checked", JSON.stringify(saved));
+  renderSsbKit();
+};
+window.loadSamplePIQ = function() {
+  const box = document.getElementById("piqForm");
+  if (!box) return;
+  box.value = "NAME: Cadet Aspirant | ENTRY: CDS / AFCAT | STATE: West Bengal (Kolkata)\nEDUCATION: B.Tech (CSE) - 78.4%, 12th - 84%, 10th - 88%\nNCC: 'C' Certificate (Army Wing, Senior Under Officer)\nSPORTS: Inter-College Football Captain, 5km Cross-Country Runner\nHOBBIES: Geopolitics reading, Trekking, Open-Source Coding\nPOSITION OF RESPONSIBILITY: College Technical Fest Coordinator (Led 35-member team)";
+  if (typeof savePIQ === "function") savePIQ();
+};
+renderSsbKit();
 </script>
 </body>
 </html>
