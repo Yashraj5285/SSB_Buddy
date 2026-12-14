@@ -876,7 +876,8 @@ body.ssb-light-theme a {
   #ssbCountdownBar { padding: 12px 16px !important; margin: 14px 0 18px !important; border-radius: 10px !important; }
 </style>
 
-<style id="ssbjosh-authentic-slate-theme">
+
+<style id="ssbjosh-unified-master-layout">
   :root {
     --bg: #0f1419 !important;
     --surface: #161d24 !important;
@@ -888,38 +889,113 @@ body.ssb-light-theme a {
     --amber: #cfa349 !important;
   }
 
-  body {
+  * { box-sizing: border-box !important; }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
     background: #0f1419 !important;
-    background-image: none !important;
     color: #e6edf3 !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif !important;
-    letter-spacing: 0.01em !important;
+    overflow-x: hidden !important;
+    cursor: auto !important;
   }
 
-  /* Remove harsh neon glows, scanlines & fake terminal grid noise */
-  body::before, body::after, .scanline, .grid-overlay {
+  a, button, select, label, [onclick] { cursor: pointer !important; }
+  input[type="text"], textarea { cursor: text !important; }
+
+  /* Kill fake radar canvas & crosshair HUD */
+  body::before, body::after, canvas#bgCanvas, canvas#radarCanvas,
+  #tacDot, #tacRing, #tacTag, .tac-dot, .tac-ring, .tac-tag, .scanline {
     display: none !important;
   }
 
-  header, .card, .hero-banner, .mod-tile, .left-rail, aside {
+  /* Strict 2-Column App Layout: Left Command Rail (255px) + Right Workspace (1fr) */
+  #ssbMasterShell {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+  }
+
+  #ssbMasterShell > aside,
+  aside.left-rail,
+  aside {
+    width: 255px !important;
+    min-width: 255px !important;
+    max-width: 255px !important;
+    flex: 0 0 255px !important;
+    background: #131920 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+    padding: 12px 10px !important;
+    z-index: 30 !important;
+  }
+
+  #ssbRightWorkspace {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: calc(100% - 255px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    padding: 14px 22px 48px 22px !important;
+    gap: 14px !important;
+  }
+
+  /* Views inside Right Workspace: ONLY .active shows, flush at top */
+  section.view {
+    display: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  section.view.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+
+  /* Clean 2-column grid inside active views when wide, single stack on smaller screens */
+  section.view.active .grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)) !important;
+    gap: 16px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+
+  /* Calm, authentic Defence Academy card styling */
+  header, .card, .hero-banner, .mod-tile {
     background: #161d24 !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
     text-shadow: none !important;
   }
 
-  .hero-banner {
-    background: linear-gradient(135deg, #161d24 0%, #1b242d 100%) !important;
-    border: 1px solid rgba(104, 166, 132, 0.22) !important;
+  section.view.active .card {
+    padding: 16px 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    margin: 0 !important;
   }
 
   h1, h2, h3, .card-title, .hero-title {
     color: #f0f4f8 !important;
     text-shadow: none !important;
-    font-weight: 700 !important;
   }
 
-  /* Calm, authentic buttons without neon glare */
   .btn, button.btn {
     background: #1e2730 !important;
     color: #e6edf3 !important;
@@ -927,316 +1003,32 @@ body.ssb-light-theme a {
     box-shadow: none !important;
     text-shadow: none !important;
     font-weight: 600 !important;
-    transition: background 0.18s ease, border-color 0.18s ease !important;
   }
-  .btn:hover, button.btn:hover {
-    background: #26323d !important;
-    border-color: rgba(255, 255, 255, 0.24) !important;
-  }
-  .btn-green {
-    background: #2c5e43 !important;
-    border-color: #3d7a59 !important;
-    color: #f2f8f5 !important;
-  }
-  .btn-green:hover {
-    background: #356f50 !important;
-  }
-  .btn-amber {
-    background: #4a3b1c !important;
-    border-color: #785f2b !important;
-    color: #f7ebd2 !important;
-  }
-  .btn-primary {
-    background: #1f4463 !important;
-    border-color: #2f618c !important;
-    color: #e8f3fc !important;
-  }
+  .btn:hover { background: #26323d !important; }
+  .btn-green { background: #2c5e43 !important; border-color: #3d7a59 !important; color: #f2f8f5 !important; }
+  .btn-amber { background: #4a3b1c !important; border-color: #785f2b !important; color: #f7ebd2 !important; }
+  .btn-primary { background: #1f4463 !important; border-color: #2f618c !important; color: #e8f3fc !important; }
 
-  /* Soft, readable inputs & console boxes */
   textarea, input, select, .ai-box, pre {
     background: #11161c !important;
     color: #dce4ec !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: none !important;
   }
-  textarea:focus, input:focus, select:focus {
-    outline: none !important;
-    border-color: #68a684 !important;
-  }
 
   .rail-btn.active, .stage-btn.active {
-    background: rgba(104, 166, 132, 0.14) !important;
-    border-color: rgba(104, 166, 132, 0.4) !important;
-    color: #e6edf3 !important;
-  }
-
-  .badge, .pill {
-    background: #1e2730 !important;
-    color: #c8d3de !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  }
-</style>
-
-<style id="ssbjosh-clean-no-radar">
-  canvas#bgCanvas, canvas#radarCanvas, #tacticalHud, .crosshair, .radar-sweep, [id*="gridCoord"], [id*="lockEngage"] {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  body > canvas {
-    display: none !important;
-  }
-</style>
-
-<style id="ssbjosh-full-viewport-grid">
-  /* Expand main dashboard shell to fill full viewport width and height */
-  .app-shell, .shell, .layout-grid, body > div[style*="display:flex"], body > div[style*="grid"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: 100vh !important;
-    align-items: stretch !important;
-  }
-
-  main, .main-content, .content-area, .main-wrap, #mainStage {
-    flex: 1 1 auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: calc(100vh - 64px) !important;
-    padding: 16px 22px 36px 22px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Structured 2-column grid for GPE & TAT, IO Interview + Rapid Fire, and Conference */
-  section.view.active {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    min-height: calc(100vh - 110px) !important;
-    gap: 16px !important;
-  }
-
-  section.view.active .grid-2,
-  #view-gpe .grid-2,
-  #view-tat .grid-2,
-  #view-io .grid-2,
-  #view-conference .grid-2 {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)) !important;
-    gap: 18px !important;
-    width: 100% !important;
-    align-items: stretch !important;
-    flex: 1 1 auto !important;
-  }
-
-  /* Equal-height flex cards so textareas and AI outputs expand instead of collapsing */
-  section.view.active .card {
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 430px !important;
-    height: 100% !important;
-    padding: 18px !important;
-    box-sizing: border-box !important;
-  }
-
-  section.view.active .card textarea,
-  section.view.active .card .ai-box,
-  section.view.active .card pre {
-    flex-grow: 1 !important;
-    min-height: 170px !important;
+    background: rgba(104, 166, 132, 0.16) !important;
+    border-color: rgba(104, 166, 132, 0.45) !important;
   }
 
   @media (max-width: 900px) {
-    section.view.active .grid-2 {
-      grid-template-columns: 1fr !important;
+    #ssbMasterShell { flex-direction: column !important; }
+    #ssbMasterShell > aside, aside {
+      width: 100% !important; max-width: 100% !important; min-width: 100% !important;
+      height: auto !important; position: relative !important;
     }
-    section.view.active .card {
-      min-height: auto !important;
-    }
-  }
-</style>
-
-<style id="ssbjosh-master-alignment">
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    min-height: 100vh !important;
-    overflow-x: hidden !important;
-  }
-  /* Shell layout: Sidebar on left, Main workspace flush on right */
-  .shell, .app-shell, .layout-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: 100vh !important;
-    gap: 0 !important;
-  }
-  aside, .left-rail {
-    flex: 0 0 250px !important;
-    width: 250px !important;
-    position: sticky !important;
-    top: 0 !important;
-    max-height: 100vh !important;
-    overflow-y: auto !important;
-    align-self: flex-start !important;
-  }
-  main, .main-content, .content-area {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: calc(100% - 250px) !important;
-    padding: 14px 20px 36px 20px !important;
-    margin: 0 !important;
-    align-self: flex-start !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-  }
-  section.view {
-    display: none !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  section.view.active {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-  }
-  section.view.active .grid-2 {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-    width: 100% !important;
-    align-items: stretch !important;
-  }
-  section.view.active .card {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    min-height: 360px !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
-  }
-  @media (max-width: 960px) {
-    .shell, .app-shell, .layout-grid { flex-direction: column !important; }
-    aside, .left-rail { width: 100% !important; flex: none !important; position: relative !important; max-height: none !important; }
-    main, .main-content, .content-area { width: 100% !important; }
+    #ssbRightWorkspace { width: 100% !important; padding: 12px !important; }
     section.view.active .grid-2 { grid-template-columns: 1fr !important; }
-  }
-</style>
-
-<style id="ssbjosh-conference-top-fix">
-  #view-conference.active {
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    padding-top: 0 !important;
-    margin-top: 0 !important;
-    gap: 10px !important;
-  }
-  #view-conference .grid-2 {
-    align-items: start !important;
-    margin-top: 0 !important;
-    gap: 14px !important;
-  }
-  #view-conference .card {
-    min-height: 240px !important;
-    height: auto !important;
-    padding: 14px 16px !important;
-  }
-  #view-conference .card textarea,
-  #view-conference .card pre,
-  #view-conference .card .ai-box {
-    min-height: 110px !important;
-  }
-</style>
-
-<style id="ssbjosh-true-2col-shell-and-stack">
-  /* Hide crosshair HUD elements permanently */
-  #tacDot, #tacRing, #tacTag, .tac-dot, .tac-ring, .tac-tag {
-    display: none !important;
-  }
-
-  /* Parent wrapper holding <aside> and main workspace side-by-side at the very top */
-  body > div:has(> aside), .app-shell, .shell, .layout-grid {
-    display: grid !important;
-    grid-template-columns: 250px minmax(0, 1fr) !important;
-    align-items: start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: 100vh !important;
-    gap: 0 !important;
-  }
-
-  aside, .left-rail {
-    grid-column: 1 !important;
-    width: 250px !important;
-    position: sticky !important;
-    top: 0 !important;
-    height: 100vh !important;
-    overflow-y: auto !important;
-    align-self: start !important;
-    z-index: 20 !important;
-  }
-
-  /* Everything next to <aside> sits in column 2 flush at top */
-  aside + div, aside + main, main, .main-content, .content-area {
-    grid-column: 2 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    align-self: start !important;
-    margin-top: 0 !important;
-    padding: 12px 20px 40px 20px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Active view appears immediately at top-left of column 2 with zero blank gap */
-  section.view {
-    display: none !important;
-    width: 100% !important;
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-  section.view.active {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-  }
-
-  /* Modules stacked cleanly one after one (full readable width, no cramped squishing) */
-  section.view.active .grid-2 {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-  }
-
-  section.view.active .card {
-    width: 100% !important;
-    min-height: auto !important;
-    height: auto !important;
-    padding: 18px 20px !important;
-    box-sizing: border-box !important;
-  }
-
-  @media (max-width: 900px) {
-    body > div:has(> aside), .app-shell, .shell, .layout-grid {
-      grid-template-columns: 1fr !important;
-    }
-    aside, .left-rail {
-      grid-column: 1 !important;
-      width: 100% !important;
-      height: auto !important;
-      position: relative !important;
-    }
-    aside + div, aside + main, main, .main-content, .content-area {
-      grid-column: 1 !important;
-      padding: 12px !important;
-    }
   }
 </style>
 </head>
@@ -3830,7 +3622,7 @@ async function evalAv(){
 }
 </script>
 
-<section id="sec-gd-ct" class="view" style="display:none;margin-top:18px;padding:18px;border:1px solid rgba(74,222,128,0.45);border-radius:10px;background:rgba(7,13,10,0.92)">
+<section id="sec-gd-ct" style="display:none !important;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
     <script>
 const ctScenarios = [
@@ -3957,7 +3749,7 @@ function importSsbBackup(ev) {
   r.readAsText(f);
 }
 </script>
-<section id="sec-leaderboard" style="margin-top:18px;padding:16px;border:1px solid #fbbf2466;border-radius:10px;background:#0f1419eb">
+<section id="sec-leaderboard" style="display:none !important;">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
     <b style="color:#fbbf24">🏆 09 // MILITARY RANK &amp; BATTALION LEADERBOARD</b>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -5364,25 +5156,83 @@ refreshAiStatusPill();
 })();
 </script>
 
-<script id="ssbjosh-master-view-controller">
+
+<script id="ssbjosh-dom-layout-guarantor">
 (function() {
-  const _origSwitch = window.switchStage;
-  window.switchStage = function(stage, btn) {
-    document.querySelectorAll('section.view').forEach(s => {
-      s.classList.remove('active');
-      s.style.display = 'none';
-    });
-    document.querySelectorAll('.rail-btn, .stage-btn').forEach(b => b.classList.remove('active'));
-    if (stage === 'rapidio') stage = 'io'; const target = document.getElementById('view-' + stage);
-    if (target) {
-      target.classList.add('active');
-      target.style.display = 'flex';
+  function enforceCleanTwoColumnLayout() {
+    const aside = document.querySelector("aside");
+    if (!aside) return;
+
+    let shell = document.getElementById("ssbMasterShell");
+    if (!shell) {
+      shell = document.createElement("div");
+      shell.id = "ssbMasterShell";
+      document.body.insertBefore(shell, document.body.firstChild);
     }
-    if (btn && btn.classList) btn.classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    const mainEl = document.querySelector('main');
-    if (mainEl) mainEl.scrollTop = 0;
+
+    let rightPane = document.getElementById("ssbRightWorkspace");
+    if (!rightPane) {
+      rightPane = document.createElement("div");
+      rightPane.id = "ssbRightWorkspace";
+    }
+
+    // Place aside on left, rightPane on right
+    if (aside.parentElement !== shell) shell.appendChild(aside);
+    if (rightPane.parentElement !== shell) shell.appendChild(rightPane);
+
+    // Move top header, target/quota bar, and ALL section.view elements into rightPane in exact order
+    const header = document.querySelector("header");
+    if (header && header.parentElement !== rightPane) rightPane.appendChild(header);
+
+    const targetInput = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate");
+    if (targetInput) {
+      const targetBar = targetInput.closest("div[style]") || targetInput.parentElement;
+      if (targetBar && targetBar.parentElement !== rightPane && !targetBar.closest("section.view")) {
+        rightPane.appendChild(targetBar);
+      }
+    }
+
+    // Move every section.view into rightPane so NO module ever appears below the left command rail
+    document.querySelectorAll("section.view").forEach(sec => {
+      if (sec.parentElement !== rightPane) {
+        rightPane.appendChild(sec);
+      }
+    });
+
+    // Remove any empty stray wrapper divs left behind in body
+    Array.from(document.body.children).forEach(el => {
+      if (el !== shell && el.tagName === "DIV" && el.textContent.trim() === "" && !el.querySelector("canvas,svg,iframe")) {
+        el.remove();
+      }
+    });
+  }
+
+  window.switchStage = function(stage, btn) {
+    if (stage === "rapidio") stage = "io";
+    document.querySelectorAll("section.view").forEach(s => {
+      s.classList.remove("active");
+      s.style.display = "none";
+    });
+    document.querySelectorAll(".rail-btn, .stage-btn").forEach(b => b.classList.remove("active"));
+    const target = document.getElementById("view-" + stage);
+    if (target) {
+      target.classList.add("active");
+      target.style.display = "flex";
+    }
+    if (btn && btn.classList) {
+      btn.classList.add("active");
+    } else {
+      const matchBtn = document.querySelector(`.rail-btn[onclick*="'${stage}'"]`);
+      if (matchBtn) matchBtn.classList.add("active");
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enforceCleanTwoColumnLayout);
+  } else {
+    enforceCleanTwoColumnLayout();
+  }
 })();
 </script>
 </body>
