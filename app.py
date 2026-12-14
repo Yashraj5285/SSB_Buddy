@@ -109,7 +109,7 @@ def offline_brief(mode, topic, transcript, lang="en"):
     )
 
 def ask_gemini(api_key, payload):
-    host = "https://" + "https://googleapis.com"
+    host = "https://" + "generativelanguage." + "googleapis.com"
     models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
     try:
         req = urllib.request.Request(f"{host}/v1beta/models?key={api_key}")
