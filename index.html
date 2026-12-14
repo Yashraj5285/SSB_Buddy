@@ -779,7 +779,8 @@ body.ssb-light-theme .card,
 body.ssb-light-theme .mod-tile,
 body.ssb-light-theme .hero-banner,
 body.ssb-light-theme .signal-item,
-body.ssb-light-theme #ssbAiDrawer {
+body.ssb-light-theme #ssbAiDrawer,
+body.ssb-light-theme #ssbMainFooter {
   background: #ffffff !important;
   color: #0f1f17 !important;
   border-color: #cbd5e1 !important;
@@ -4196,6 +4197,65 @@ window.addEventListener("DOMContentLoaded", () => {
   if (savedLang === "hi") window.applySsbLang("hi");
 });
 if ((localStorage.getItem("ssb_ui_lang") || "en") === "hi") window.applySsbLang("hi");
+</script>
+
+
+  <!-- DEVELOPER PORTFOLIO, SUPPORT DESK & COPYRIGHT FOOTER -->
+  <footer id="ssbMainFooter" style="margin:28px 18px 80px 18px;padding:20px;border-radius:14px;background:rgba(10,22,16,0.92);border:1px solid rgba(251,191,36,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:start;">
+      
+      <!-- 1. CREATOR & PORTFOLIO -->
+      <div>
+        <div style="font-size:0.72rem;letter-spacing:0.12em;color:#fbbf24;font-weight:700;">✦ ENGINEERED &amp; MAINTAINED BY</div>
+        <h3 style="margin:4px 0 6px 0;font-size:1.15rem;color:#4ade80;">YASH RAJ</h3>
+        <p style="font-size:0.82rem;line-height:1.5;opacity:0.9;margin:0 0 10px 0;">
+          Full-Stack Developer &amp; Defence Tech Builder — creator of <b>SSBJosh</b>, an AI-powered 5-Day Services Selection Board &amp; OSINT Preparatory Studio.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-amber" style="font-size:0.75rem;padding:5px 10px;text-decoration:none;" href="https://github.com" target="_blank" rel="noopener">🌐 GITHUB PORTFOLIO</a>
+          <a class="btn" style="font-size:0.75rem;padding:5px 10px;text-decoration:none;" href="https://vercel.app" target="_blank" rel="noopener">🚀 LIVE PLATFORM</a>
+        </div>
+      </div>
+
+      <!-- 2. CADET SUPPORT DESK -->
+      <div>
+        <div style="font-size:0.72rem;letter-spacing:0.12em;color:#38bdf8;font-weight:700;">🎧 CADET SUPPORT DESK</div>
+        <p style="font-size:0.82rem;line-height:1.5;opacity:0.9;margin:4px 0 8px 0;">
+          Found a bug, want new PPDT/TAT slides, or need help with your Gemini API key? Send a direct ticket or ask our AI Mentor.
+        </p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="supportDeskMsg" placeholder="Describe issue or feature request..." style="flex:1;min-width:160px;padding:6px 9px;border-radius:8px;font-size:0.8rem;" />
+          <button type="button" class="btn btn-green" style="font-size:0.76rem;padding:6px 10px;" onclick="submitSupportTicket()">📩 SEND TICKET</button>
+        </div>
+        <div id="supportDeskStatus" style="font-size:0.76rem;color:#86efac;margin-top:6px;"></div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.76rem;opacity:0.85;">
+      <span>© 2026 <b>Yash Raj</b> • <b>SSBJosh</b> (All Rights Reserved). Built for NDA, CDS, AFCAT &amp; TES Aspirants.</span>
+      <span>🇮🇳 JAI HIND • v5.0 DUAL-THEME EDITION</span>
+    </div>
+  </footer>
+
+<script>
+window.submitSupportTicket = function() {
+  const inp = document.getElementById("supportDeskMsg");
+  const st = document.getElementById("supportDeskStatus");
+  const msg = (inp?.value || "").trim();
+  if (!msg) {
+    if (st) st.textContent = "⚠️ Please type your message or feedback first.";
+    return;
+  }
+  const tickets = JSON.parse(localStorage.getItem("ssb_support_tickets") || "[]");
+  const id = "SSB-" + Math.floor(1000 + Math.random() * 9000);
+  tickets.push({ id, msg, date: new Date().toISOString() });
+  localStorage.setItem("ssb_support_tickets", JSON.stringify(tickets));
+  inp.value = "";
+  if (st) {
+    st.innerHTML = `✅ Ticket <b>${id}</b> logged! <a href="https://github.com{encodeURIComponent('['+id+'] Cadet Feedback')}&body=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="text-decoration:underline;">Open on GitHub Issues ↗</a>`;
+  }
+};
 </script>
 
 <!-- FLOATING AI SSB MENTOR WIDGET -->
