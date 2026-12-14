@@ -40,19 +40,76 @@ BACKUP = {
     ]
 }
 
-def offline_brief(mode, topic, transcript):
-    subj = topic or "National Security & Armed Forces Strategy"
+def offline_brief(mode, topic, transcript, lang="en"):
+    q = (transcript or "").strip()
+    subj = (topic or q or "National Security & Armed Forces").strip()[:90]
+    low = (mode + " " + subj + " " + q).lower()
+
+    if lang == "hi":
+        if "ppdt" in low or "tat" in low or "story" in low:
+            return (
+                f"👁 PPDT / TAT कहानी गाइड (प्रश्न: {subj}):\n"
+                f"1. पात्र परिचय: मुख्य हीरो की उम्र, लिंग और सकारात्मक मनोदशा (Mood) स्पष्ट लिखें।\n"
+                f"2. मुख्य समस्या (What led to situation): चित्र की वास्तविक स्थिति को पहचानें।\n"
+                f"3. ठोस कार्यवाई (Action): हीरो खुद पहल करके टीम के साथ समस्या का व्यावहारिक हल निकाले।\n"
+                f"4. परिणाम (Outcome): सकारात्मक और तार्किक समापन दें।\n💡 गहराई से AI मूल्यांकन के लिए ऊपर 🔑 API KEY में अपनी Gemini कुंजी जोड़ें।"
+            )
+        if "wat" in low or "srt" in low or "psych" in low:
+            return (
+                f"🧠 मनोवैज्ञानिक परीक्षण (WAT / SRT) गाइड:\n"
+                f"1. WAT (15 सेकंड): शब्द पढ़ते ही पहला सकारात्मक, क्रिया-प्रधान विचार लिखें (उपदेश या कहावत न लिखें)।\n"
+                f"2. SRT (30 सेकंड): स्थिति की जड़ पकड़ें, उपलब्ध संसाधनों का उपयोग करें और अंत तक जिम्मेदारी निभाएं।\n"
+                f"💡 व्यक्तिगत AI विश्लेषण के लिए ऊपर 🔑 API KEY जोड़ें।"
+            )
+        return (
+            f"🎖 SSB मेंटर मार्गदर्शन ({subj}):\n"
+            f"• आपके प्रश्न के अनुसार मुख्य फोकस: स्पष्ट सोच (Effective Intelligence), पहल (Initiative) और टीम सहयोग रखें।\n"
+            f"• अभ्यास के लिए बाईं ओर 'दिन-0 से दिन-5' के मॉड्यूल का उपयोग करें।\n"
+            f"💡 रीयल-टाइम व्यक्तिगत AI उत्तर पाने के लिए ऊपर 🔑 API KEY में अपनी मुफ्त Google Gemini API कुंजी (AIza...) सेव करें।"
+        )
+
+    if "ppdt" in low or "tat" in low or "story" in low:
+        return (
+            f"👁 PPDT / TAT STORY COACH ({subj}):\n"
+            f"1. HERO & MOOD: Define age, sex & positive mood clearly in Line 1.\n"
+            f"2. PAST -> PRESENT -> FUTURE: 2 lines on what led to the scene, 6 lines on concrete practical steps taken by the hero, 2 lines on logical outcome.\n"
+            f"3. OLQ CHECK: Avoid miracles or one-man superhuman feats; show planning, resourcefulness & team coordination.\n"
+            f"🔑 Tip: Add your free Gemini API Key (AIza...) in the top bar for line-by-line AI story grading!"
+        )
+    if "wat" in low or "srt" in low or "psych" in low:
+        return (
+            f"🧠 PSYCHOLOGY SUITE (WAT & SRT) COACH:\n"
+            f"1. WAT (15s/word): Write crisp, natural, action-oriented observations—avoid 'should/must' sermons or idioms.\n"
+            f"2. SRT (30s/situation): Address the primary emergency first, mobilize nearby help, and see the task through to completion.\n"
+            f"🔑 Tip: Add your free Gemini API Key (AIza...) in the top bar for personalized psych evaluation!"
+        )
+    if "gpe" in low or "gto" in low or "lecturette" in low:
+        return (
+            f"🎖 GTO & GPE TACTICAL COACH ({subj}):\n"
+            f"1. PRIORITY ORDER: Life-threatening emergencies -> National/public property -> Routine objective.\n"
+            f"2. TIME-DISTANCE MATH: Always verify Distance ÷ Speed = Minutes using the GPE Sketchpad & DST Calculator.\n"
+            f"3. LECTURETTE (3m): 30s Hook/Definition -> 2m 3 Pillars (Strategic, Economic, Tech) -> 30s Way Forward.\n"
+            f"🔑 Tip: Add your Gemini API Key (AIza...) in the top bar for live AI GTO grading!"
+        )
+    if "io" in low or "piq" in low or "interview" in low or "conference" in low:
+        return (
+            f"🪪 IO INTERVIEW & DAY-5 CONFERENCE COACH:\n"
+            f"1. PIQ ALIGNMENT: Every hobby, sport, and achievement on your PIQ will be cross-questioned for depth.\n"
+            f"2. RAPID-FIRE RULE: Listen to all 5 sub-questions calmly, answer in exact sequence, and never bluff.\n"
+            f"3. HONESTY: If you don't know a fact, admit it politely and state you will look it up.\n"
+            f"🔑 Tip: Add your Gemini API Key (AIza...) in the top bar for custom IO cross-questions!"
+        )
     return (
-        f"🎖 SSB TACTICAL BRIEFING: {subj.upper()}\n\n"
-        f"1. CONTEXT: {subj} directly impacts India's national security and regional stability.\n"
-        f"2. INDIA'S INTERESTS: Strengthening Atmanirbhar Bharat defence capability and strategic autonomy.\n"
-        f"3. CHALLENGES: Asymmetric threats, rapid tech modernization, and multi-front coordination.\n"
-        f"4. WAY FORWARD: Tri-service jointness, indigenous R&D, and civil-military synergy."
+        f"🎖 SSB JOSH MENTOR BRIEF ({subj}):\n"
+        f"• Question Focus: {q[:140] or subj}\n"
+        f"• Tactical Approach: Break the issue into Background, India's Strategic Stakes, Current Challenges, and Actionable Way Forward.\n"
+        f"• App Navigation: Use DAY-0 (Intel) -> DAY-1 (PPDT) -> DAY-2 (Psych) -> DAY-3/4 (GTO/GPE/IO) -> DAY-5 (Conference) in the left Command Rail.\n"
+        f"🔑 Note: Add your free Google Gemini API Key (starts with AIza...) in the top bar 🔑 API KEY button to unlock full live AI answers for every custom question!"
     )
 
 def ask_gemini(api_key, payload):
     host = "https://googleapis.com"
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-pro-latest"]
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
     try:
         req = urllib.request.Request(f"{host}/v1beta/models?key={api_key}")
         mdata = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())
@@ -69,7 +126,6 @@ def ask_gemini(api_key, payload):
         except Exception as e:
             err = f"{m}: {e}"
     return None, err
-
 
 def handle_room_api(path, method, raw_body=b""):
     import time
@@ -237,7 +293,7 @@ class handler(BaseHTTPRequestHandler):
             else:
                 prompt = f"You are an SSB Assessor ({mode}). Give a crisp, structured SSB response for:\nTopic: {topic}\nInput:\n{transcript}"
             if not key.startswith("AIza"):
-                ans = offline_brief(mode, topic, transcript)
+                ans = offline_brief(mode, topic, transcript, data.get("lang", "en"))
                 return self._json({"result": ans, "brief": ans})
             if data.get("lang") == "hi":
                 prompt += "\n\nIMPORTANT: Respond in clear, encouraging Hindi (Devanagari script) while keeping standard SSB acronyms (OLQ, PPDT, TAT, WAT, SRT, PIQ, GTO, IO) intact."
@@ -246,7 +302,7 @@ class handler(BaseHTTPRequestHandler):
                 parts.append({"inline_data": {"mime_type": data.get("mime_type", "image/jpeg"), "data": data["file_b64"]}})
             ans, err = ask_gemini(key, {"contents": [{"parts": parts}]})
             if not ans:
-                ans = offline_brief(mode, topic, transcript) + f"\n\n[API Note: {err}]"
+                ans = offline_brief(mode, topic, transcript, data.get("lang", "en")) + f"\n\n[API Note: {err}]"
             self._json({"result": ans, "brief": ans})
         except Exception:
             ans = offline_brief("brief", "SSB Tactical Drill", "")
