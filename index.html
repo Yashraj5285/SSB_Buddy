@@ -846,6 +846,9 @@ window.fetch = function(url, opts) {
     <div style="display:inline-flex; align-items:center; gap:4px;">
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
       <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 हिंदी / EN</button>
+        <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
+        <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
+        <button type="button" id="ssbCountdownBtn" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="setSsbTargetDate()">⏳ SET SSB DATE</button>
         <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
 <button type="button" id="ssbSfxToggle" class="btn" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
@@ -1085,7 +1088,22 @@ window.fetch = function(url, opts) {
         <audio id="narrPlaybackAudio" controls style="display:none;width:100%;margin:8px 0;height:36px;"></audio>
         <div id="narrTranscriptBox" style="background:rgba(0,0,0,0.3);padding:10px;border-radius:8px;font-size:0.85rem;min-height:54px;line-height:1.5;">Tap "START 60s NARRATION" to record your 1-minute story pitch, hear playback &amp; audit your WPM/fillers...</div>
       </div>
-    </section>
+    
+    <div class="card" style="margin-top:16px;border:1px solid rgba(74,222,128,0.4);">
+      <div class="card-hdr">
+        <div class="card-title">🧩 STAGE-1 OIR SPEED TEST (VERBAL &amp; REASONING MINI-DRILL)</div>
+        <span id="oirScoreBadge" class="badge">OIR RATING: READY</span>
+      </div>
+      <p style="font-size:0.84rem;opacity:0.9;">Real SSB Stage-1 tests <b>speed + accuracy</b> (~25s per question). Solve 10 rapid OIR questions to benchmark your OIR-1 to OIR-5 rating!</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+        <button type="button" class="btn btn-green" onclick="startOirDrill()">▶ START 10-Q OIR SPEED TEST</button>
+      </div>
+      <div id="oirDrillBox" style="display:none;background:rgba(0,0,0,0.34);padding:12px;border-radius:10px;">
+        <div id="oirQText" style="font-weight:700;font-size:0.95rem;margin-bottom:8px;"></div>
+        <div id="oirOpts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
+      </div>
+    </div>
+  </section>
   <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
     <div class="grid-2">
@@ -1116,6 +1134,19 @@ window.fetch = function(url, opts) {
         <textarea id="sdtVault" rows="5" placeholder="Self-Description Test (SDT): Parents, Teachers, Friends, Self, Improvements..." style="margin-bottom:10px;"></textarea>
         <div class="ai-box" id="psychOutput">Complete 5+ WAT or SRT items, then click 🧠 GEMINI OLQ AUDIT!</div>
       </div>
+    </div>
+  
+    <div class="card" style="margin-top:16px;border:1px solid rgba(251,191,36,0.4);">
+      <div class="card-hdr">
+        <div class="card-title">🇮🇳 हिंदी माध्यम WAT / SRT अभ्यास डेक (HINDI PSYCH DRILL)</div>
+        <button type="button" class="btn btn-amber" onclick="nextHindiPsychPrompt()">🔄 अगला शब्द / स्थिति</button>
+      </div>
+      <div id="hindiPsychPrompt" style="background:rgba(0,0,0,0.34);padding:12px;border-radius:10px;font-size:0.95rem;font-weight:700;color:#fde047;margin-bottom:8px;">शब्द (WAT): "साहस (Courage)" — 15 सेकंड में अपना पहला सकारात्मक वाक्य लिखें!</div>
+      <div style="display:flex;gap:8px;">
+        <input id="hindiPsychAns" placeholder="यहाँ हिंदी या English में अपनी प्रतिक्रिया लिखें..." style="flex:1;padding:8px 10px;border-radius:8px;" />
+        <button type="button" class="btn btn-green" onclick="evalHindiPsych()">🎖 AI जाँच (+30 XP)</button>
+      </div>
+      <pre id="hindiPsychOut" style="white-space:pre-wrap;font-family:inherit;margin-top:8px;font-size:0.84rem;"></pre>
     </div>
   </section>
 
@@ -4163,6 +4194,126 @@ window.sendSsbMentorMsg = async function() {
     thinking.textContent = "Jai Hind Cadet! Check your internet or add your Gemini API Key (🔑 top bar) for deep AI mentoring. Meanwhile, use Day-0 to Day-5 modules in the left Command Rail!";
   }
 };
+</script>
+
+<script>
+function refreshAiStatusPill() {
+  const pill = document.getElementById("ssbAiStatusPill");
+  const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
+  if (!pill) return;
+  if (k.startsWith("AIza")) {
+    pill.textContent = "🟢 AI KEY SAVED";
+    pill.style.color = "#4ade80";
+  } else {
+    pill.textContent = "🟡 OFFLINE COACH";
+    pill.style.color = "#fbbf24";
+  }
+}
+window.testSsbGeminiKey = async function() {
+  const pill = document.getElementById("ssbAiStatusPill");
+  if (pill) pill.textContent = "⏳ TESTING...";
+  try {
+    const res = await fetch("/api/index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "ping", topic: "Key Verification", transcript: "Reply in 5 words: Gemini AI Active for SSBJosh!" })
+    });
+    const d = await res.json();
+    const reply = (d.result || d.brief || "").slice(0, 90);
+    refreshAiStatusPill();
+    alert("✅ Backend Response:\n" + reply);
+  } catch (e) {
+    if (pill) pill.textContent = "🔴 API ERROR";
+    alert("❌ Error reaching /api/index: " + e.message);
+  }
+};
+
+window.setSsbTargetDate = function() {
+  const cur = localStorage.getItem("ssb_target_date") || "";
+  const val = prompt("Enter your SSB Reporting Date (YYYY-MM-DD), e.g., 2027-01-15:", cur);
+  if (val && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+    localStorage.setItem("ssb_target_date", val.trim());
+    renderSsbCountdown();
+  }
+};
+function renderSsbCountdown() {
+  const btn = document.getElementById("ssbCountdownBtn");
+  const d = localStorage.getItem("ssb_target_date");
+  if (!btn || !d) return;
+  const diff = Math.ceil((new Date(d) - new Date()) / 86400000);
+  btn.textContent = diff >= 0 ? `⏳ D-${diff} DAYS` : "🎖 SSB REPORTING!";
+}
+
+const OIR_QS = [
+  { q: "1. Find the next number: 2, 6, 12, 20, 30, ?", opts: ["40", "42", "44", "36"], ans: 1 },
+  { q: "2. If ARMY is coded as BSNZ, how is NAVY coded?", opts: ["OBWZ", "OBXZ", "MZUX", "OCWZ"], ans: 0 },
+  { q: "3. Pointing to a photo, Raj said 'He is the only son of my grandfather's only son.' Who is in the photo?", opts: ["Brother", "Father", "Raj himself", "Cousin"], ans: 2 },
+  { q: "4. Odd one out: Radar, Sonar, Lidar, Barometer", opts: ["Radar", "Sonar", "Lidar", "Barometer"], ans: 3 },
+  { q: "5. A battalion marches 8 km North, turns right and marches 6 km. Shortest distance from start?", opts: ["14 km", "10 km", "12 km", "8 km"], ans: 1 },
+  { q: "6. Clock shows 3:00. Angle between hour and minute hands?", opts: ["60°", "90°", "120°", "75°"], ans: 1 },
+  { q: "7. Complete series: Z, X, U, Q, L, ?", opts: ["F", "G", "H", "E"], ans: 0 },
+  { q: "8. Captain : Ship :: Squadron Leader : ?", opts: ["Tank", "Submarine", "Aircraft Flight", "Brigade"], ans: 2 },
+  { q: "9. If 15th Aug is Friday, what day is 29th Aug?", opts: ["Thursday", "Friday", "Saturday", "Sunday"], ans: 1 },
+  { q: "10. 3 cadets finish trench digging in 6 hrs. How many hrs for 9 cadets at same pace?", opts: ["18 hrs", "3 hrs", "2 hrs", "4 hrs"], ans: 2 }
+];
+let oirIdx = 0, oirScore = 0, oirStart = 0;
+window.startOirDrill = function() {
+  oirIdx = 0; oirScore = 0; oirStart = Date.now();
+  document.getElementById("oirDrillBox").style.display = "block";
+  showOirQ();
+};
+function showOirQ() {
+  if (oirIdx >= OIR_QS.length) {
+    const sec = Math.round((Date.now() - oirStart) / 1000);
+    const rating = oirScore >= 9 ? "OIR-1 (OUTSTANDING)" : oirScore >= 7 ? "OIR-2 (ABOVE AVG)" : oirScore >= 5 ? "OIR-3 (AVERAGE)" : "OIR-4 (NEEDS SPEED)";
+    document.getElementById("oirScoreBadge").textContent = `${rating} (${oirScore}/10 in ${sec}s)`;
+    document.getElementById("oirQText").textContent = `✅ Completed: ${oirScore}/10 in ${sec}s — ${rating}`;
+    document.getElementById("oirOpts").innerHTML = "";
+    if (window.awardSsbXp) window.awardSsbXp(oirScore * 10);
+    return;
+  }
+  const item = OIR_QS[oirIdx];
+  document.getElementById("oirQText").textContent = item.q;
+  document.getElementById("oirOpts").innerHTML = item.opts.map((o, i) =>
+    `<button type="button" class="btn" onclick="pickOirOpt(${i})">${o}</button>`
+  ).join("");
+}
+window.pickOirOpt = function(i) {
+  if (i === OIR_QS[oirIdx].ans) oirScore++;
+  oirIdx++;
+  showOirQ();
+};
+
+const HINDI_PSYCH_DECK = [
+  'शब्द (WAT): "साहस (Courage)" — 15 सेकंड में अपना पहला सकारात्मक वाक्य लिखें!',
+  'शब्द (WAT): "असफलता (Failure)" — 15 सेकंड में रचनात्मक प्रतिक्रिया लिखें!',
+  'शब्द (WAT): "नेतृत्व (Leadership)" — 15 सेकंड में वाक्य बनाएं!',
+  'स्थिति (SRT): "ट्रेन यात्रा के दौरान आपके डिब्बे में एक यात्री अचानक बेहोश हो जाता है और अगला स्टेशन 40 मिनट दूर है। आप क्या करेंगे?"',
+  'स्थिति (SRT): "आप कॉलेज फेस्ट के प्रमुख हैं और कार्यक्रम शुरू होने से 1 घंटा पहले मुख्य अतिथि रद्द कर देते हैं। आप क्या करेंगे?"'
+];
+let hiPsychIdx = 0;
+window.nextHindiPsychPrompt = function() {
+  hiPsychIdx = (hiPsychIdx + 1) % HINDI_PSYCH_DECK.length;
+  document.getElementById("hindiPsychPrompt").textContent = HINDI_PSYCH_DECK[hiPsychIdx];
+  document.getElementById("hindiPsychAns").value = "";
+};
+window.evalHindiPsych = async function() {
+  const ans = (document.getElementById("hindiPsychAns")?.value || "").trim();
+  if (!ans) return alert("पहले अपना उत्तर लिखें!");
+  const out = document.getElementById("hindiPsychOut");
+  out.textContent = "⏳ SSB मनोवैज्ञानिक मूल्यांकन हो रहा है...";
+  const res = await fetch("/api/index", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "Hindi WAT/SRT Psych Audit", topic: HINDI_PSYCH_DECK[hiPsychIdx], transcript: ans, lang: "hi" })
+  });
+  const d = await res.json();
+  out.textContent = d.result || d.brief || "मूल्यांकन पूर्ण।";
+  if (window.awardSsbXp) window.awardSsbXp(30);
+};
+
+refreshAiStatusPill();
+renderSsbCountdown();
 </script>
 </body>
 </html>
