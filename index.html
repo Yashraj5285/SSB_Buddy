@@ -1598,6 +1598,12 @@ body.ssb-light-theme a {
         <button class="btn btn-green" onclick="toggleKeyBox()">🔑 CONFIGURE GEMINI API KEY</button>
         <button type="button" class="btn" onclick="testSsbGeminiKey()">⚡ TEST AI CONNECTION</button>
         <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 LANGUAGE: हिंदी / EN</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+          <span style="font-size:0.8rem;opacity:0.85;">🎙 AI VOICE PACE:</span>
+          <button type="button" class="btn" style="padding:5px 10px;font-size:0.76rem;" onclick="setSsbVoiceRate(0.78)">🐢 0.78x (EXTRA CLEAR)</button>
+          <button type="button" class="btn btn-green" style="padding:5px 10px;font-size:0.76rem;" onclick="setSsbVoiceRate(0.86)">🎖 0.86x (NATURAL SSB)</button>
+          <button type="button" class="btn" style="padding:5px 10px;font-size:0.76rem;" onclick="setSsbVoiceRate(1.0)">⚡ 1.0x (NORMAL)</button>
+        </div>
       </div>
     </div>
     <div class="grid-2">
@@ -2583,7 +2589,7 @@ function drawOLQRadar() {
 function speakText(elemId) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(document.getElementById(elemId).textContent); u.rate = 1.02; window.speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(document.getElementById(elemId).textContent); u.rate = (window.ssbVoiceRate || 0.86); window.speechSynthesis.speak(u);
 }
 
 document.getElementById("speechTranscript").addEventListener("input", updateSpeechMetrics);
@@ -3531,7 +3537,7 @@ function fireBlindIoAudio() {
   document.getElementById("blindIoOut").textContent = "🔊 IO is speaking 6 rapid-fire questions aloud... Listen carefully without taking notes!";
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(activeIoSeq);
-  u.rate = 1.08;
+  u.rate = (window.ssbVoiceRate || 0.86);
   window.speechSynthesis.speak(u);
 }
 function recBlindIoReply() {
@@ -4968,6 +4974,33 @@ window.fetch = function(url, opts) {
   return _f3.apply(this, arguments);
 };
 refreshAiStatusPill();
+</script>
+<script id="ssbjosh-voice-pace-controller">
+(function() {
+  window.ssbVoiceRate = parseFloat(localStorage.getItem("ssb_voice_rate") || "0.86");
+  window.setSsbVoiceRate = function(r) {
+    window.ssbVoiceRate = parseFloat(r);
+    localStorage.setItem("ssb_voice_rate", String(window.ssbVoiceRate));
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const test = new SpeechSynthesisUtterance("Jai Hind Cadet. Voice speed set to " + window.ssbVoiceRate + "x.");
+      test.rate = window.ssbVoiceRate;
+      test.pitch = 1.0;
+      window.speechSynthesis.speak(test);
+    }
+  };
+  if (window.speechSynthesis && !window.speechSynthesis._ssbRateHooked) {
+    const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function(utterance) {
+      if (utterance && typeof utterance === "object") {
+        utterance.rate = window.ssbVoiceRate || 0.86;
+        if (!utterance.pitch) utterance.pitch = 1.0;
+      }
+      return origSpeak(utterance);
+    };
+    window.speechSynthesis._ssbRateHooked = true;
+  }
+})();
 </script>
 </body>
 </html>
