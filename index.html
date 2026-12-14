@@ -1650,6 +1650,9 @@ body.ssb-light-theme a {
           <button type="button" class="btn btn-amber" onclick="startRapidIoSet(0)">🎯 SET A: FAMILY &amp; FRIENDS</button>
           <button type="button" class="btn btn-primary" onclick="startRapidIoSet(1)">📚 SET B: ACADEMICS &amp; WEAKNESS</button>
           <button type="button" class="btn btn-green" onclick="startRapidIoSet(2)">⚔ SET C: DEFENCE &amp; LEADERSHIP</button>
+          <button type="button" class="btn btn-amber" onclick="startRapidIoSet(3)">🏅 SET D: SPORTS &amp; FITNESS</button>
+          <button type="button" class="btn btn-primary" onclick="startRapidIoSet(4)">🏫 SET E: SCHOOL &amp; CO-CURRICULAR</button>
+          <button type="button" class="btn btn-green" onclick="startRapidIoSet(5)">🎓 SET F: HIGHER EDUCATION &amp; CAREER</button>
         </div>
         <div id="rapidIoPromptBox" style="background:rgba(0,0,0,0.34);padding:14px;border-radius:10px;border-left:3px solid #ef4444;font-size:0.92rem;line-height:1.65;margin-bottom:10px;">Select a Rapid-Fire Sequence above to start your 90-second IO stress drill...</div>
         <textarea id="rapidIoReply" rows="5" placeholder="Answer all 5 questions in exact sequence before the 90s clock hits zero..." style="width:100%;padding:10px;border-radius:8px;"></textarea>
@@ -4068,6 +4071,36 @@ const RAPID_IO_SETS = [
       "3. Narrate a real incident where you took charge during an unexpected crisis.",
       "4. How do you handle a teammate who refuses to cooperate?",
       "5. What is your backup career plan if you are not recommended this attempt?"
+    ]
+  },
+  {
+    title: "SET D: SPORTS, GAMES & PHYSICAL FITNESS",
+    qs: [
+      "1. Which outdoor team sport and individual sport do you play regularly, and at what level?",
+      "2. What is the exact dimension of the playing field/court and the most recent rule change in your primary sport?",
+      "3. Tell me about a match your team lost despite your best effort—what went wrong?",
+      "4. Who is your sports role model and what specific tactical quality do you copy from them?",
+      "5. How do you maintain your daily physical stamina and endurance routine?"
+    ]
+  },
+  {
+    title: "SET E: SCHOOL LIFE, TEACHERS & CO-CURRICULARS",
+    qs: [
+      "1. Which school did you attend, who was your favourite teacher, and why?",
+      "2. Which teacher or subject did you dislike in school, and how did you handle it?",
+      "3. What leadership posts, house duties, or NCC/scout responsibilities did you hold in school?",
+      "4. Describe one mistake or disciplinary warning from your school days and what it taught you.",
+      "5. Are you still in touch with your school friends—what do they say is your biggest flaw?"
+    ]
+  },
+  {
+    title: "SET F: HIGHER EDUCATION, STREAM & CAREER CHOICE",
+    qs: [
+      "1. Why did you choose your current degree/stream after Class 12, and what was your percentage/CGPA progression?",
+      "2. Name your 3 favourite core subjects and explain one practical real-world application of your degree in the Armed Forces.",
+      "3. Have you ever had a backlog, dip in marks, or academic setback—what caused it?",
+      "4. What projects, internships, or technical fests have you organized or participated in during college?",
+      "5. Why leave a corporate/civilian career in your field to join the Armed Forces?"
     ]
   }
 ];
