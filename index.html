@@ -802,6 +802,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <span class="rail-icon">🤝</span>
       <span class="nav-text"><strong>08 // BUDDY CO-OP</strong><small>LIVE 2-CADET PPDT &amp; TAT</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="document.getElementById('sec-leaderboard')?.scrollIntoView({behavior:'smooth'});if(window.renderSsbBoard)renderSsbBoard();">
+      <span class="rail-icon">🏆</span>
+      <span class="nav-text"><strong>09 // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
+    </button>
 
     <div class="rail-pad-wrap">
       <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
@@ -3005,6 +3009,7 @@ function importSsbBackup(ev) {
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <input id="callsignIn" placeholder="Your Callsign" style="padding:4px 8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:135px">
       <button type="button" class="btn btn-amber" onclick="saveCallsign()">💾 SET</button>
+      <button type="button" class="btn btn-primary" onclick="awardSsbXp(50)">⚡ +50 XP DRILL</button>
       <button type="button" class="btn btn-green" onclick="copyRankCode()">📋 SHARE CODE</button>
       <button type="button" class="btn" onclick="addPeerCode()">➕ ADD PEER</button>
     </div>
@@ -3028,8 +3033,7 @@ function renderSsbBoard(){
   if(document.getElementById("lbBody"))document.getElementById("lbBody").innerHTML=all.map((r,i)=>`<tr style="border-bottom:1px solid #1e3a2a;${r.me?"color:#4ade80;font-weight:700":"color:#e2f1e8"}"><td style="padding:6px">#${i+1}</td><td style="padding:6px">${r.n}</td><td style="padding:6px;color:#fbbf24">${getRank(r.x).c[1]}</td><td style="padding:6px">${r.d} drills</td><td style="padding:6px">${r.x} XP</td></tr>`).join("");
 }
 function saveCallsign(){const v=document.getElementById("callsignIn").value.trim();if(v)localStorage.setItem("ssb_callsign",v);renderSsbBoard();}
-function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Yash Raj";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:
-"+code);}
+function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Yash Raj";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:\n"+code);}
 function addPeerCode(){const raw=prompt("Paste SSBJOSH-... code:");if(!raw||!raw.startsWith("SSBJOSH-"))return alert("Invalid code");try{const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(8)))));let arr=JSON.parse(localStorage.getItem("ssb_peers")||"[]").filter(z=>z.n!==p.n);arr.push(p);localStorage.setItem("ssb_peers",JSON.stringify(arr));renderSsbBoard();}catch(e){alert("Decode error");}}
 window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
 </script>
@@ -3563,6 +3567,22 @@ window.uploadAndSyncBuddyImage = function(ev, mode) {
   };
   reader.readAsDataURL(file);
 };
+</script>
+
+<script>
+window.awardSsbXp = function(pts) {
+  const cur = parseInt(localStorage.getItem("ssb_drills_count") || "0", 10);
+  const add = Math.max(1, Math.round((pts || 50) / 50));
+  localStorage.setItem("ssb_drills_count", String(cur + add));
+  if (window.renderSsbBoard) renderSsbBoard();
+};
+(function syncLeaderboardWithCadet(){
+  const p = JSON.parse(localStorage.getItem("ssb_cadet_profile") || "null");
+  if (p && p.name && !localStorage.getItem("ssb_callsign")) {
+    localStorage.setItem("ssb_callsign", `Chest #${p.chest} • ${p.name}`);
+  }
+  if (window.renderSsbBoard) renderSsbBoard();
+})();
 </script>
 </body>
 </html>
