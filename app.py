@@ -239,6 +239,8 @@ class handler(BaseHTTPRequestHandler):
             if not key.startswith("AIza"):
                 ans = offline_brief(mode, topic, transcript)
                 return self._json({"result": ans, "brief": ans})
+            if data.get("lang") == "hi":
+                prompt += "\n\nIMPORTANT: Respond in clear, encouraging Hindi (Devanagari script) while keeping standard SSB acronyms (OLQ, PPDT, TAT, WAT, SRT, PIQ, GTO, IO) intact."
             parts = [{"text": prompt}]
             if data.get("file_b64"):
                 parts.append({"inline_data": {"mime_type": data.get("mime_type", "image/jpeg"), "data": data["file_b64"]}})

@@ -831,7 +831,8 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     <div class="telemetry">
     <div style="display:inline-flex; align-items:center; gap:4px;">
       <input id="apiKeyInput" type="password" placeholder="Paste AIzaSy... key" style="width:155px; padding:5px 8px; font-size:0.74rem; display:none;" onchange="saveInlineKey(this.value)" />
-      <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
+      <button type="button" id="ssbLangToggle" class="btn btn-amber" onclick="toggleSsbLang()">🇮🇳 हिंदी / EN</button>
+        <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
 <button type="button" id="ssbSfxToggle" class="btn" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
 
@@ -3993,6 +3994,83 @@ ${ans}`,
     fb.textContent = "⚠️ Could not reach AI endpoint; check connection or Gemini API key.";
   }
 };
+</script>
+
+<script>
+const SSB_HI_MAP = {
+  "DAY-0 // INTEL & GK": "दिन-0 // करंट अफेयर्स व GK",
+  "DAY-1 // OIR & PPDT": "दिन-1 // OIR व PPDT स्क्रीनिंग",
+  "DAY-2 // PSYCH SUITE": "दिन-2 // मनोवैज्ञानिक परीक्षण (PSYCH)",
+  "DAY-3/4 // GTO GROUND": "दिन-3/4 // GTO ग्राउंड टास्क",
+  "DAY-3/4 // GPE & 12-TAT": "दिन-3/4 // GPE व 12-TAT",
+  "DAY-3/4 // IO INTERVIEW": "दिन-3/4 // साक्षात्कार (IO) व PIQ",
+  "DAY-3/4 // RAPID-FIRE IO": "दिन-3/4 // रैपिड-फायर IO प्रश्न",
+  "DAY-5 // CONFERENCE": "दिन-5 // बोर्ड कॉन्फ्रेंस व डेली ड्रिल",
+  "OPS // BUDDY CO-OP": "साथी अभ्यास // BUDDY CO-OP",
+  "OPS // LEADERBOARD": "रैंक व स्कोर // LEADERBOARD",
+  "OPS // FIELD MANUAL": "ऐप गाइड // हिंदी ट्यूटोरियल",
+  "📅 5-DAY SSB SEQUENCE": "📅 5-दिवसीय SSB क्रम",
+  "⚔ MULTIPLAYER & OPS": "⚔ लाइव अभ्यास व रैंक",
+  "🔑 API KEY": "🔑 API कुंजी",
+  "🪪 CADET LOGIN": "🪪 कैडेट लॉगिन",
+  "📥 EXPORT DOSSIER": "📥 रिपोर्ट डाउनलोड",
+  "🔗 SHARE DRILL": "🔗 शेयर करें"
+};
+
+window.applySsbLang = function(lang) {
+  localStorage.setItem("ssb_ui_lang", lang);
+  const btn = document.getElementById("ssbLangToggle");
+  if (btn) btn.textContent = lang === "hi" ? "🇬🇧 ENGLISH" : "🇮🇳 हिंदी / EN";
+
+  document.querySelectorAll(".nav-text strong, .rail-section-lbl, header button, .top-bar button").forEach(el => {
+    const raw = el.dataset.origEn || el.textContent.trim();
+    if (!el.dataset.origEn) el.dataset.origEn = raw;
+    if (lang === "hi" && SSB_HI_MAP[raw]) el.textContent = SSB_HI_MAP[raw];
+    else if (lang === "en" && el.dataset.origEn) el.textContent = el.dataset.origEn;
+  });
+
+  const tut = document.querySelector("#view-tutorial p");
+  if (tut) {
+    if (!tut.dataset.origEn) tut.dataset.origEn = tut.innerHTML;
+    tut.innerHTML = lang === "hi"
+      ? "स्वागत है कैडेट! <b>SSB Josh</b> एक संपूर्ण 5-दिवसीय SSB सिम्युलेटर है। हिंदी या अंग्रेजी दोनों माध्यमों के अभ्यर्थी यहाँ <b>PPDT (30s + 4m), WAT (15s), SRT (30s), GPE, IO साक्षात्कार</b> और <b>लाइव साथी अभ्यास (Buddy Co-Op)</b> की तैयारी कर सकते हैं।"
+      : tut.dataset.origEn;
+  }
+};
+
+window.toggleSsbLang = function() {
+  const cur = localStorage.getItem("ssb_ui_lang") || "en";
+  window.applySsbLang(cur === "en" ? "hi" : "en");
+};
+
+// Automatically attach lang="hi" to /api/index requests & switch voice recognition to hi-IN when Hindi is active
+const _origFetch = window.fetch;
+window.fetch = function(url, opts) {
+  if (typeof url === "string" && url.includes("/api/index") && opts && opts.body) {
+    try {
+      const b = JSON.parse(opts.body);
+      b.lang = localStorage.getItem("ssb_ui_lang") || "en";
+      opts.body = JSON.stringify(b);
+    } catch (e) {}
+  }
+  return _origFetch.apply(this, arguments);
+};
+
+const _origStartVoice = window.startPpdtVoiceLab;
+if (_origStartVoice) {
+  window.startPpdtVoiceLab = async function() {
+    await _origStartVoice();
+    if (window.narrSpeech && (localStorage.getItem("ssb_ui_lang") === "hi")) {
+      try { window.narrSpeech.stop(); window.narrSpeech.lang = "hi-IN"; window.narrSpeech.start(); } catch (e) {}
+    }
+  };
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedLang = localStorage.getItem("ssb_ui_lang") || "en";
+  if (savedLang === "hi") window.applySsbLang("hi");
+});
+if ((localStorage.getItem("ssb_ui_lang") || "en") === "hi") window.applySsbLang("hi");
 </script>
 </body>
 </html>
