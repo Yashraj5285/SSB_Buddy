@@ -1890,9 +1890,12 @@ function toggleKeyBox() {
   }
 }
 function saveInlineKey(val) {
-  localStorage.setItem("ssb_gemini_key", val.trim());
+  const clean = (val || "").trim();
+  localStorage.setItem("ssb_gemini_key", clean);
+  localStorage.setItem("ssb_api_key", clean);
   document.getElementById("apiKeyInput").style.display = "none";
-  alert(val.trim() ? "✅ Gemini API Key saved!" : "Cleared API Key.");
+  if (typeof refreshAiStatusPill === "function") refreshAiStatusPill();
+  alert(clean ? "✅ Gemini API Key saved & AI Online!" : "Cleared API Key.");
 }
 
 function _unusedSetKey() {
@@ -1905,7 +1908,7 @@ function _unusedSetKey() {
 }
 const _origFetch = window.fetch;
 window.fetch = function(url, opts) {
-  if (typeof url === "string" && url.includes("/api/ssb_ai") && opts && opts.body) {
+  if (typeof url === "string" && url.includes("/api/") && opts && opts.body) {
     try {
       const parsed = JSON.parse(opts.body);
       parsed.api_key = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
@@ -4341,7 +4344,7 @@ async function refreshAiStatusPill() {
   const pill = document.getElementById("ssbAiStatusPill");
   if (!pill) return;
   const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
-  if (k.startsWith("AIza")) {
+  if (k.length > 10) {
     pill.textContent = "🟢 AI ONLINE";
     pill.style.color = "#4ade80";
     return;
