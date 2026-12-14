@@ -765,6 +765,68 @@ window.fetch = function(url, opts) {
 };
 
 </script>
+
+<style id="ssbDualThemeCss">
+body.ssb-light-theme {
+  background: #f3f6f4 !important;
+  color: #0f1f17 !important;
+}
+body.ssb-light-theme header,
+body.ssb-light-theme .top-bar,
+body.ssb-light-theme aside,
+body.ssb-light-theme .command-rail,
+body.ssb-light-theme .card,
+body.ssb-light-theme .mod-tile,
+body.ssb-light-theme .hero-banner,
+body.ssb-light-theme .signal-item,
+body.ssb-light-theme #ssbAiDrawer {
+  background: #ffffff !important;
+  color: #0f1f17 !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 14px rgba(15, 31, 23, 0.06) !important;
+}
+body.ssb-light-theme .rail-btn,
+body.ssb-light-theme .btn {
+  background: #e9f0ec !important;
+  color: #0f1f17 !important;
+  border-color: #b7c9be !important;
+}
+body.ssb-light-theme .rail-btn.active,
+body.ssb-light-theme .btn-green {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-color: #166534 !important;
+}
+body.ssb-light-theme .btn-amber {
+  background: #d97706 !important;
+  color: #ffffff !important;
+  border-color: #b45309 !important;
+}
+body.ssb-light-theme input,
+body.ssb-light-theme textarea,
+body.ssb-light-theme select,
+body.ssb-light-theme pre {
+  background: #f8faf9 !important;
+  color: #0f1f17 !important;
+  border-color: #94a3b8 !important;
+}
+body.ssb-light-theme .sub,
+body.ssb-light-theme p,
+body.ssb-light-theme span,
+body.ssb-light-theme label,
+body.ssb-light-theme .signal-meta {
+  color: #1e3529 !important;
+}
+body.ssb-light-theme .rail-btn.active *,
+body.ssb-light-theme .btn-green *,
+body.ssb-light-theme .btn-amber * {
+  color: #ffffff !important;
+}
+body.ssb-light-theme a {
+  color: #0f5132 !important;
+}
+</style>
+
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -849,6 +911,7 @@ window.fetch = function(url, opts) {
         <span id="ssbAiStatusPill" class="badge" style="font-size:0.7rem;padding:4px 8px;">🟡 OFFLINE COACH</span>
         <button type="button" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="testSsbGeminiKey()" title="Verify Gemini API Key">⚡ TEST AI</button>
         <button type="button" id="ssbCountdownBtn" class="btn" style="font-size:0.72rem;padding:5px 8px;" onclick="setSsbTargetDate()">⏳ SET SSB DATE</button>
+        <button type="button" id="ssbThemeToggle" class="btn" onclick="toggleSsbTheme()" title="Switch Light / Dark Theme">☀️ LIGHT</button>
         <button class="btn btn-green" onclick="toggleKeyBox()">🔑 API KEY</button>
 <button type="button" id="cadetLoginBtn" class="btn btn-amber" onclick="openCadetLogin()">🪪 CADET LOGIN</button>
 <button type="button" id="ssbSfxToggle" class="btn" onclick="toggleSsbSfx()">🔔 SFX: ON</button>
@@ -4373,6 +4436,22 @@ window.loadSamplePIQ = function() {
   if (typeof savePIQ === "function") savePIQ();
 };
 renderSsbKit();
+</script>
+
+<script>
+window.applySsbTheme = function(mode) {
+  localStorage.setItem("ssb_ui_theme", mode);
+  document.body.classList.toggle("ssb-light-theme", mode === "light");
+  const btn = document.getElementById("ssbThemeToggle");
+  if (btn) btn.textContent = mode === "light" ? "🌙 DARK" : "☀️ LIGHT";
+};
+window.toggleSsbTheme = function() {
+  const cur = localStorage.getItem("ssb_ui_theme") || "dark";
+  window.applySsbTheme(cur === "dark" ? "light" : "dark");
+};
+if (localStorage.getItem("ssb_ui_theme") === "light") {
+  window.applySsbTheme("light");
+}
 </script>
 </body>
 </html>
