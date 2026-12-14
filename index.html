@@ -750,7 +750,21 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 <meta name="theme-color" content="#070d0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
-<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com">
+const _aiKeyFetch = window.fetch;
+window.fetch = function(url, opts) {
+  if (typeof url === "string" && url.includes("/api/") && opts && opts.method === "POST" && opts.body) {
+    try {
+      const b = JSON.parse(opts.body);
+      const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
+      if (k && !b.api_key && !b.apiKey) { b.api_key = k; b.apiKey = k; }
+      opts.body = JSON.stringify(b);
+    } catch (e) {}
+  }
+  return _aiKeyFetch.apply(this, arguments);
+};
+
+</script>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -1759,7 +1773,7 @@ function toggleKeyBox() {
   const inp = document.getElementById("apiKeyInput");
   inp.style.display = inp.style.display === "none" ? "inline-block" : "none";
   if (inp.style.display === "inline-block") {
-    inp.value = localStorage.getItem("ssb_gemini_key") || "";
+    inp.value = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
     inp.focus();
   }
 }
@@ -1770,7 +1784,7 @@ function saveInlineKey(val) {
 }
 
 function _unusedSetKey() {
-  const cur = localStorage.getItem("ssb_gemini_key") || "";
+  const cur = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
   const k = prompt("Paste your Gemini API Key (from https://google.com):", cur);
   if (k !== null) {
     localStorage.setItem("ssb_gemini_key", k.trim());
@@ -1782,7 +1796,7 @@ window.fetch = function(url, opts) {
   if (typeof url === "string" && url.includes("/api/ssb_ai") && opts && opts.body) {
     try {
       const parsed = JSON.parse(opts.body);
-      parsed.api_key = localStorage.getItem("ssb_gemini_key") || "";
+      parsed.api_key = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
       opts.body = JSON.stringify(parsed);
     } catch (e) {}
   }
@@ -2330,7 +2344,7 @@ async function runPublicSpeakingAudit() {
         wpm: stats.wpm,
         fillers: stats.fillers,
         duration: durSec + "s",
-        api_key: localStorage.getItem("ssb_gemini_key") || ""
+        api_key: (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || ""
       })
     });
     const data = await res.json();
@@ -2585,7 +2599,7 @@ async function evaluateCustomTatSet() {
         mode: "psych_eval",
         topic: "Custom 12-Slide TAT Battery",
         transcript: combined,
-        api_key: localStorage.getItem("ssb_gemini_key") || ""
+        api_key: (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || ""
       })
     });
     const data = await res.json();
@@ -2628,7 +2642,7 @@ async function auditNotebookPhotos(fileList) {
   if (!files.length) return;
   const statusEl = document.getElementById("nbPhotoStatus");
   const out = document.querySelector("#sec-gpe pre, [id*='gpe'] pre") || document.getElementById("tatSavedCount");
-  const apiKey = (localStorage.getItem("ssb_gemini_key") || "").trim();
+  const apiKey = ((localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "").trim();
 
   if (!apiKey.startsWith("AIza")) {
     statusEl.textContent = "⚠️ Click 🔑 API KEY in the top bar first so Gemini Vision can read your handwriting!";
@@ -2673,7 +2687,7 @@ async function runNotebookVisionAudit(fileList, mode, titleLabel, outputSelector
   if (!files.length) return;
   const statusEl = document.getElementById(statusId);
   const outEl = document.querySelector(outputSelector) || statusEl;
-  const apiKey = (localStorage.getItem("ssb_gemini_key") || "").trim();
+  const apiKey = ((localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "").trim();
 
   if (!apiKey.startsWith("AIza")) {
     statusEl.textContent = "⚠️ Click 🔑 API KEY in the top bar first to scan notebook photos!";
@@ -2804,7 +2818,7 @@ async function submitGpePlan() {
         mode: "gpe_gto_eval",
         topic: briefText,
         transcript: plan,
-        api_key: localStorage.getItem("ssb_gemini_key") || ""
+        api_key: (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || ""
       })
     });
     const data = await res.json();
@@ -2851,7 +2865,7 @@ async function runBoardConference() {
         mode: "board_conference",
         topic: "Day-5 SSB Final Board Conference",
         transcript: dossier,
-        api_key: localStorage.getItem("ssb_gemini_key") || ""
+        api_key: (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || ""
       })
     });
     const data = await res.json();
@@ -2948,7 +2962,7 @@ async function evalAv(){
   const out=document.getElementById("avOut"),tx=document.getElementById("avTx").value.trim();
   if(!tx&&!avSnap)return out.textContent="Record first!";
   out.textContent="Analyzing posture & speech...";
-  const r=await fetch("/api/ssb_ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"av_delivery_audit",topic:"Video+Speech Mock",transcript:`Duration:${avSec}s\n${tx}`,file_b64:avSnap,mime_type:avSnap?"image/jpeg":"",api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const r=await fetch("/api/ssb_ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"av_delivery_audit",topic:"Video+Speech Mock",transcript:`Duration:${avSec}s\n${tx}`,file_b64:avSnap,mime_type:avSnap?"image/jpeg":"",api_key:(localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "")||""})});
   const d=await r.json();out.textContent=d.result||d.brief||"Done.";
 }
 </script>
@@ -3002,7 +3016,7 @@ async function runGdSparring() {
   const tx = document.getElementById("gdEntryInput").value.trim();
   if (!tx) return out.textContent = "⚠️ Write your GD intervention first!";
   out.textContent = "⏳ Chest No. 4, 9 & 14 are responding and GTO is grading your entry...";
-  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"gd_sparring_audit",topic,transcript:tx,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"gd_sparring_audit",topic,transcript:tx,api_key:(localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "")||""})});
   const d = await r.json(); out.textContent = d.result || d.brief || "Done.";
 }
 async function evalCommandTask() {
@@ -3011,7 +3025,7 @@ async function evalCommandTask() {
   const tx = document.getElementById("ctPlanInput").value.trim();
   if (!tx) return out.textContent = "⚠️ Write your Command Task subordinate briefing & gear plan first!";
   out.textContent = "⏳ GTO is auditing your Command Task physics, leadership & throwing a stress variation...";
-  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"command_task_eval",topic,transcript:tx,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const r = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"command_task_eval",topic,transcript:tx,api_key:(localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "")||""})});
   const d = await r.json(); out.textContent = d.result || d.brief || "Done.";
 }
 </script>
@@ -3071,7 +3085,7 @@ async function gradeBlindIo() {
   const ans = document.getElementById("blindIoReply").value.trim();
   if (!ans) return out.textContent = "⚠️ Speak or enter your answer first!";
   out.textContent = "⏳ IO is auditing your sequence recall, honesty & composure...";
-  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"blind_io_stress",topic:activeIoSeq,transcript:ans,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"blind_io_stress",topic:activeIoSeq,transcript:ans,api_key:(localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "")||""})});
   const d = await res.json();
   out.textContent = `QUESTIONS ASKED:\n${activeIoSeq}\n\n--- IO AUDIT ---\n${d.result || d.brief || "Done."}`;
 }
@@ -3084,7 +3098,7 @@ async function runPpdtFishMarketGd() {
   const story = storyBox ? storyBox.value.trim() : "";
   if (!pitch && !story) return out.textContent = "⚠️ Write your PPDT story or GD pitch first!";
   out.textContent = "⏳ Chest No. 2, 7, 11 & 14 are debating—Screening Board is evaluating your GD leadership...";
-  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"ppdt_fishmarket_gd",topic:story||"Candidate PPDT Theme",transcript:pitch||story,api_key:localStorage.getItem("ssb_gemini_key")||""})});
+  const res = await fetch("/api/ssb_ai", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"ppdt_fishmarket_gd",topic:story||"Candidate PPDT Theme",transcript:pitch||story,api_key:(localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "")||""})});
   const d = await res.json(); out.textContent = d.result || d.brief || "Done.";
 }
 function exportSsbBackup() {
@@ -3403,7 +3417,7 @@ window.toggleKeyBox = function() {
   document.getElementById("cadetModalCard").style.display = "none";
   document.getElementById("apiModalCard").style.display = "block";
   const inp = document.getElementById("modalApiInput");
-  inp.value = localStorage.getItem("ssb_gemini_key") || "";
+  inp.value = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
   setTimeout(() => inp.focus(), 50);
 };
 function saveModalApiKey(val) {
@@ -3742,7 +3756,7 @@ ${sdt || "(Not written yet)"}
 PIQ NOTES:
 ${piq || "(Not written yet)"}`;
   out.textContent = "⏳ Board President, Psychologist & GTO comparing your dossier...";
-  const key = localStorage.getItem("ssb_gemini_key") || "";
+  const key = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
   try {
     const res = await fetch("/api/index", {
       method: "POST",
@@ -3970,7 +3984,7 @@ window.submitRapidIoDrill = async function() {
   fb.style.display = "block";
   fb.textContent = "⏳ Interviewing Officer evaluating sequence recall, honesty & follow-up traps...";
   const s = RAPID_IO_SETS[activeRapidIdx];
-  const key = localStorage.getItem("ssb_gemini_key") || "";
+  const key = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
   try {
     const res = await fetch("/api/index", {
       method: "POST",
@@ -4130,7 +4144,7 @@ window.sendSsbMentorMsg = async function() {
   appendMentorBubble("YOU", q, true);
   const thinking = appendMentorBubble("MENTOR", "⏳ Assessing...", false);
   const activeStage = document.querySelector(".rail-btn.active strong")?.textContent || "General SSB";
-  const key = localStorage.getItem("ssb_gemini_key") || "";
+  const key = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "") || "";
   try {
     const res = await fetch("/api/index", {
       method: "POST",

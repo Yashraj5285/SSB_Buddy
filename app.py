@@ -196,7 +196,7 @@ class handler(BaseHTTPRequestHandler):
             mode = data.get("mode", "brief")
             topic = data.get("topic") or data.get("headline") or data.get("title") or ""
             transcript = data.get("transcript", "")
-            key = (data.get("api_key") or os.environ.get("GEMINI_API_KEY", "")).strip()
+            key = (data.get("api_key") or data.get("apiKey") or os.environ.get("GEMINI_API_KEY", "")).strip()
             if mode == "ppdt_fishmarket_gd":
                 prompt = (
                     f"You are an SSB Stage-1 Screening Board (Psychologist, GTO & IO) observing a chaotic 15-candidate PPDT Group Discussion.\n"
