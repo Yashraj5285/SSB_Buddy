@@ -954,6 +954,19 @@ body.ssb-light-theme a {
     min-height: 220px !important;
   }
 </style>
+
+<style id="ssbjosh-tat-gpe-clean-stack">
+  #view-tat.active, #view-gpe.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+  #view-tat.active > .card, #view-gpe.active > .card {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -5208,6 +5221,45 @@ refreshAiStatusPill();
     separateGpeAndTatModules();
   }
   setTimeout(separateGpeAndTatModules, 150);
+})();
+</script>
+
+<script id="ssbjosh-exact-tat-gpe-router">
+(function() {
+  function routeExactModules() {
+    const viewTat = document.getElementById("view-tat");
+    const viewGpe = document.getElementById("view-gpe");
+    if (!viewTat || !viewGpe) return;
+
+    // 1. Find "CUSTOM TAT SLIDE DECK (30s VIEW → 4m WRITE AUTO-CYCLE)" anywhere on page and move into #view-tat
+    document.querySelectorAll(".card, div[id], section > div").forEach(el => {
+      const txt = el.textContent || "";
+      if (txt.includes("CUSTOM TAT SLIDE DECK") && txt.includes("AUTO-CYCLE")) {
+        const card = el.closest(".card") || el;
+        if (card.parentElement !== viewTat && !viewTat.contains(card)) {
+          viewTat.appendChild(card);
+        }
+      }
+    });
+
+    // 2. Find "GPE INTERACTIVE SAND-TABLE SKETCHPAD & TIME-DISTANCE CALCULATOR" anywhere on page and move into #view-gpe
+    document.querySelectorAll(".card, div[id], section > div").forEach(el => {
+      const txt = el.textContent || "";
+      if (txt.includes("GPE INTERACTIVE SAND-TABLE SKETCHPAD") || txt.includes("TIME-DISTANCE CALCULATOR")) {
+        const card = el.closest(".card") || el;
+        if (card.parentElement !== viewGpe && !viewGpe.contains(card)) {
+          viewGpe.appendChild(card);
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", routeExactModules);
+  } else {
+    routeExactModules();
+  }
+  setTimeout(routeExactModules, 180);
 })();
 </script>
 </body>
