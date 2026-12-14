@@ -5262,5 +5262,49 @@ refreshAiStatusPill();
   setTimeout(routeExactModules, 180);
 })();
 </script>
+
+<style id="ssbjosh-unified-io-css">
+  #view-io.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+  #view-io .card {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+</style>
+<script id="ssbjosh-unified-io-js">
+(function() {
+  function mergeIoAndRapidFire() {
+    const viewIo = document.getElementById("view-io");
+    const viewRapid = document.getElementById("view-rapidio");
+    if (viewIo && viewRapid) {
+      Array.from(viewRapid.querySelectorAll(".card")).forEach(card => {
+        if (!viewIo.contains(card)) viewIo.appendChild(card);
+      });
+      viewRapid.remove();
+    }
+    // Remove any remaining Rapid-Fire sidebar button
+    document.querySelectorAll("aside button").forEach(btn => {
+      if ((btn.getAttribute("onclick") || "").includes("rapidio")) btn.remove();
+    });
+  }
+
+  const prevSwitch = window.switchStage;
+  window.switchStage = function(stage, btn) {
+    if (stage === "rapidio") stage = "io";
+    if (typeof prevSwitch === "function") return prevSwitch(stage, btn);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mergeIoAndRapidFire);
+  } else {
+    mergeIoAndRapidFire();
+  }
+  setTimeout(mergeIoAndRapidFire, 150);
+})();
+</script>
 </body>
 </html>
