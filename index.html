@@ -15,7 +15,7 @@
   --accent: #eab308;
   --accent-2: #65a30d;
   --amber: #f59e0b;
-  --green: #4ade80;
+  --green: #68a684;
   --red: #ef4444;
   --purple: #d97706;
   --text: #f3f5f0;
@@ -317,7 +317,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     font-family: var(--font-mono);
     font-size: 9px;
     letter-spacing: 0.08em;
-    color: #4ade80;
+    color: #68a684;
     background: rgba(11, 17, 13, 0.85);
     border: 1px solid rgba(74, 222, 128, 0.35);
     padding: 1px 5px;
@@ -330,7 +330,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
     width: 36px;
     height: 36px;
     border-radius: 4px;
-    border: 2px solid #4ade80;
+    border: 2px solid #68a684;
     box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
   }
 }
@@ -575,7 +575,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #4ade80;
+  color: #68a684;
   background: rgba(74, 222, 128, 0.1);
   border: 1px solid rgba(74, 222, 128, 0.3);
   padding: 5px 12px;
@@ -627,7 +627,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 .hstat b {
   display: block;
   font-size: 1.25rem;
-  color: #4ade80;
+  color: #68a684;
 }
 .hstat span {
   font-size: 0.72rem;
@@ -641,7 +641,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 }
 .mod-tile {
   background: rgba(11, 21, 16, 0.92);
-  border: 1px solid #1e3a2a;
+  border: 1px solid #26323d;
   border-radius: 10px;
   padding: 16px;
   transition: transform 0.18s ease, border-color 0.18s ease;
@@ -649,11 +649,11 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 }
 .mod-tile:hover {
   transform: translateY(-2px);
-  border-color: #4ade80;
+  border-color: #68a684;
 }
 .mod-tile h4 {
   margin: 6px 0;
-  color: #e2f1e8;
+  color: #e6edf3;
   font-size: 0.95rem;
 }
 .mod-tile p {
@@ -747,7 +747,7 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
 }
 </style>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#070d0a">
+<meta name="theme-color" content="#0f1419">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <script src="https://cloudflare.com">
@@ -875,6 +875,107 @@ body.ssb-light-theme a {
   .rail-btn { padding: 10px 12px !important; margin-bottom: 4px !important; border-radius: 9px !important; }
   #ssbCountdownBar { padding: 12px 16px !important; margin: 14px 0 18px !important; border-radius: 10px !important; }
 </style>
+
+<style id="ssbjosh-authentic-slate-theme">
+  :root {
+    --bg: #0f1419 !important;
+    --surface: #161d24 !important;
+    --card: #161d24 !important;
+    --border: rgba(255, 255, 255, 0.09) !important;
+    --text: #e6edf3 !important;
+    --muted: #8b98a5 !important;
+    --accent: #68a684 !important;
+    --amber: #cfa349 !important;
+  }
+
+  body {
+    background: #0f1419 !important;
+    background-image: none !important;
+    color: #e6edf3 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  /* Remove harsh neon glows, scanlines & fake terminal grid noise */
+  body::before, body::after, .scanline, .grid-overlay {
+    display: none !important;
+  }
+
+  header, .card, .hero-banner, .mod-tile, .left-rail, aside {
+    background: #161d24 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25) !important;
+    text-shadow: none !important;
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #161d24 0%, #1b242d 100%) !important;
+    border: 1px solid rgba(104, 166, 132, 0.22) !important;
+  }
+
+  h1, h2, h3, .card-title, .hero-title {
+    color: #f0f4f8 !important;
+    text-shadow: none !important;
+    font-weight: 700 !important;
+  }
+
+  /* Calm, authentic buttons without neon glare */
+  .btn, button.btn {
+    background: #1e2730 !important;
+    color: #e6edf3 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font-weight: 600 !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+  }
+  .btn:hover, button.btn:hover {
+    background: #26323d !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+  }
+  .btn-green {
+    background: #2c5e43 !important;
+    border-color: #3d7a59 !important;
+    color: #f2f8f5 !important;
+  }
+  .btn-green:hover {
+    background: #356f50 !important;
+  }
+  .btn-amber {
+    background: #4a3b1c !important;
+    border-color: #785f2b !important;
+    color: #f7ebd2 !important;
+  }
+  .btn-primary {
+    background: #1f4463 !important;
+    border-color: #2f618c !important;
+    color: #e8f3fc !important;
+  }
+
+  /* Soft, readable inputs & console boxes */
+  textarea, input, select, .ai-box, pre {
+    background: #11161c !important;
+    color: #dce4ec !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: none !important;
+    border-color: #68a684 !important;
+  }
+
+  .rail-btn.active, .stage-btn.active {
+    background: rgba(104, 166, 132, 0.14) !important;
+    border-color: rgba(104, 166, 132, 0.4) !important;
+    color: #e6edf3 !important;
+  }
+
+  .badge, .pill {
+    background: #1e2730 !important;
+    color: #c8d3de !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -996,10 +1097,10 @@ body.ssb-light-theme a {
 <div id="ssbCountdownBar" style="margin:10px 0 14px;padding:10px 14px;border:1px solid rgba(251,191,36,0.45);border-radius:8px;background:rgba(11,21,16,0.92);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <b style="color:#fbbf24;font-size:.82rem;">🎯 SSB REPORTING TARGET:</b>
-    <input type="text" id="ssbBoardName" placeholder="e.g. 11 SSB Allahabad" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:155px;">
-    <input type="date" id="ssbReportDate" style="padding:4px 8px;font-size:.78rem;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;">
+    <input type="text" id="ssbBoardName" placeholder="e.g. 11 SSB Allahabad" style="padding:4px 8px;font-size:.78rem;background:#0f1419;color:#e6edf3;border:1px solid #26323d;border-radius:5px;width:155px;">
+    <input type="date" id="ssbReportDate" style="padding:4px 8px;font-size:.78rem;background:#0f1419;color:#e6edf3;border:1px solid #26323d;border-radius:5px;">
     <button type="button" class="btn btn-amber" onclick="saveSsbTarget()">💾 SET</button>
-    <span id="ssbTMinusBadge" style="font-family:monospace;font-weight:700;color:#4ade80;font-size:.85rem;">SET REPORTING DATE</span><span id="hudRankPill" style="margin-left:8px;padding:3px 8px;border:1px solid #4ade8077;border-radius:5px;color:#fbbf24;font-family:monospace;font-size:.78rem">🔰 CADET • 0 XP</span>
+    <span id="ssbTMinusBadge" style="font-family:monospace;font-weight:700;color:#68a684;font-size:.85rem;">SET REPORTING DATE</span><span id="hudRankPill" style="margin-left:8px;padding:3px 8px;border:1px solid #68a68477;border-radius:5px;color:#fbbf24;font-family:monospace;font-size:.78rem">🔰 CADET • 0 XP</span>
   </div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.76rem;color:#cbd5e1;">
     <span>TODAY'S QUOTA:</span>
@@ -1043,7 +1144,7 @@ body.ssb-light-theme a {
       <div class="card-hdr"><div class="card-title">🏛 THE 3 ASSESSORS (MANSA · VACHA · KARMANA)</div></div>
       <div class="mod-launch-grid">
         <div class="mod-tile" onclick="switchStage('psych', document.querySelectorAll('.rail-btn')[3])"><span style="color:#38bdf8;font-size:0.72rem;font-weight:700;">1. PSYCHOLOGIST (THOUGHTS)</span><h4>TAT · WAT · SRT · SDT</h4><p>Evaluates subconscious reactions under strict timers without ever meeting you.</p></div>
-        <div class="mod-tile" onclick="switchStage('io', document.querySelectorAll('.rail-btn')[5])"><span style="color:#4ade80;font-size:0.72rem;font-weight:700;">2. INTERVIEWING OFFICER (WORDS)</span><h4>PIQ &amp; Personal Interview</h4><p>45–60 min personal interview probing your PIQ, academics, family &amp; awareness.</p></div>
+        <div class="mod-tile" onclick="switchStage('io', document.querySelectorAll('.rail-btn')[5])"><span style="color:#68a684;font-size:0.72rem;font-weight:700;">2. INTERVIEWING OFFICER (WORDS)</span><h4>PIQ &amp; Personal Interview</h4><p>45–60 min personal interview probing your PIQ, academics, family &amp; awareness.</p></div>
         <div class="mod-tile" onclick="switchStage('gto', document.querySelectorAll('.rail-btn')[4])"><span style="color:#fbbf24;font-size:0.72rem;font-weight:700;">3. GTO (DEEDS)</span><h4>GD · GPE · PGT · Lecturette · CT</h4><p>Observes real-time teamwork, planning &amp; leadership on the ground.</p></div>
       </div>
     </div>
@@ -1052,7 +1153,7 @@ body.ssb-light-theme a {
       <div class="card-hdr"><div class="card-title">📅 DAY-0 TO DAY-5 SSB ROADMAP</div></div>
       <div class="mod-launch-grid">
         <div class="mod-tile" onclick="switchStage('intel', document.querySelectorAll('.rail-btn')[1])"><span style="color:#fbbf24;font-size:0.72rem;font-weight:700;">DAY 0 · REPORTING</span><h4>Docs, Chest No. &amp; PIQ</h4><p>Document check, PIQ form filling &amp; Defence GK revision. <strong>Open →</strong></p></div>
-        <div class="mod-tile" onclick="switchStage('stage1', document.querySelectorAll('.rail-btn')[2])"><span style="color:#4ade80;font-size:0.72rem;font-weight:700;">DAY 1 · STAGE-1 SCREENING</span><h4>OIR + PPDT &amp; Group GD</h4><p>Elimination round: OIR speed test + 30s picture, 4m story &amp; GD. <strong>Open →</strong></p></div>
+        <div class="mod-tile" onclick="switchStage('stage1', document.querySelectorAll('.rail-btn')[2])"><span style="color:#68a684;font-size:0.72rem;font-weight:700;">DAY 1 · STAGE-1 SCREENING</span><h4>OIR + PPDT &amp; Group GD</h4><p>Elimination round: OIR speed test + 30s picture, 4m story &amp; GD. <strong>Open →</strong></p></div>
         <div class="mod-tile" onclick="switchStage('psych', document.querySelectorAll('.rail-btn')[3])"><span style="color:#38bdf8;font-size:0.72rem;font-weight:700;">DAY 2 · PSYCHOLOGY</span><h4>12 TAT · 60 WAT · 60 SRT · SDT</h4><p>3-hour non-stop written psychological battery. <strong>Open →</strong></p></div>
         <div class="mod-tile" onclick="switchStage('gto', document.querySelectorAll('.rail-btn')[4])"><span style="color:#fbbf24;font-size:0.72rem;font-weight:700;">DAY 3 &amp; 4 · GTO &amp; IO</span><h4>Ground Tasks + Interview</h4><p>Outdoor/indoor group tasks + personal interview. <strong>Open →</strong></p></div>
         <div class="mod-tile" onclick="switchStage('conference', null)"><span style="color:#f87171;font-size:0.72rem;font-weight:700;">DAY 5 · CONFERENCE</span><h4>Final Board Verdict</h4><p>All 3 assessors + President review OLQ consistency &amp; announce results. <strong>Open →</strong></p></div>
@@ -1155,13 +1256,13 @@ body.ssb-light-theme a {
           <button class="btn btn-green" onclick="evalAI('ppdt_eval', document.getElementById('ppdtSceneBox').textContent, document.getElementById('ppdtBoxInput').value + '\nStory: ' + document.getElementById('ppdtStory').value, 'stage1Output')">🧠 ASSESS PPDT STORY</button>
         </div>
 
-<div id="ppdtGdCard" style="margin-top:10px;padding:12px;border:1px solid rgba(74,222,128,0.45);border-radius:8px;background:#070d0a;">
+<div id="ppdtGdCard" style="margin-top:10px;padding:12px;border:1px solid rgba(74,222,128,0.45);border-radius:8px;background:#0f1419;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-    <b style="color:#4ade80;font-size:.82rem;">🐟 STAGE-1 PPDT "FISH-MARKET" GROUP DISCUSSION &amp; COMMON STORY ARENA</b>
+    <b style="color:#68a684;font-size:.82rem;">🐟 STAGE-1 PPDT "FISH-MARKET" GROUP DISCUSSION &amp; COMMON STORY ARENA</b>
     <button type="button" class="btn btn-green" onclick="runPpdtFishMarketGd()">⚔ ENTER PPDT GD &amp; CHECK SCREENING</button>
   </div>
   <textarea id="ppdtGdInput" rows="2" placeholder="Paste your PPDT story (or write your 20-second GD pitch uniting conflicting chest numbers into one common hero, age, mood & action)..." style="width:100%;font-size:.8rem;margin-bottom:6px;"></textarea>
-  <pre id="ppdtGdOut" style="white-space:pre-wrap;font-size:.84rem;color:#e2f1e8;background:#0b1510;padding:10px;border-radius:6px;border:1px solid #1e3a2a;margin:0;">Practice surviving the Day-1 PPDT fish-market discussion and getting nominated to narrate the Common Group Story.</pre>
+  <pre id="ppdtGdOut" style="white-space:pre-wrap;font-size:.84rem;color:#e6edf3;background:#161d24;padding:10px;border-radius:6px;border:1px solid #26323d;margin:0;">Practice surviving the Day-1 PPDT fish-market discussion and getting nominated to narrate the Common Group Story.</pre>
 </div>
       </div>
 
@@ -1170,15 +1271,15 @@ body.ssb-light-theme a {
           <div class="card-title">🧩 OIR QUICK SPRINT &amp; PPDT FEEDBACK</div>
           <button class="btn btn-amber" onclick="nextOIR()">⚡ NEXT OIR Q</button>
         </div>
-<div id="oirSprintCard" style="margin-top:10px;padding:10px;border:1px solid #4ade8055;border-radius:8px;background:#070d0a;">
+<div id="oirSprintCard" style="margin-top:10px;padding:10px;border:1px solid #68a68455;border-radius:8px;background:#0f1419;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-    <b style="color:#4ade80;font-size:.8rem;">⏱ TIMED OIR RATING SPRINT (VERBAL + NON-VERBAL)</b>
+    <b style="color:#68a684;font-size:.8rem;">⏱ TIMED OIR RATING SPRINT (VERBAL + NON-VERBAL)</b>
     <div style="display:flex;gap:6px;align-items:center;">
       <span id="oirSprintClock" style="font-family:monospace;color:#fbbf24;font-weight:700;">22:00</span>
       <button type="button" class="btn btn-green" onclick="startOirSprint()">▶ START 20-Q SPEED DRILL</button>
     </div>
   </div>
-  <div id="oirSprintBody" style="margin-top:8px;font-size:.82rem;color:#e2f1e8;">Click ▶ START 20-Q SPEED DRILL to test your Stage-1 OIR-1 / OIR-2 speed rating.</div>
+  <div id="oirSprintBody" style="margin-top:8px;font-size:.82rem;color:#e6edf3;">Click ▶ START 20-Q SPEED DRILL to test your Stage-1 OIR-1 / OIR-2 speed rating.</div>
 </div>
         <div id="oirBox" style="background:var(--panel-2); padding:10px; border-radius:4px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">Click ⚡ NEXT OIR Q for rapid Verbal/Non-Verbal practice.</div>
         <div class="ai-box" id="stage1Output">PPDT Assessor feedback &amp; OIR answers appear here...</div>
@@ -1324,14 +1425,14 @@ body.ssb-light-theme a {
 
 <div id="speechCoachPanel" style="margin-top:12px; padding:12px; border:1px solid rgba(74,222,128,0.3); border-radius:8px; background:rgba(7,13,10,0.75);">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-    <span style="color:#4ade80; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🎙 PUBLIC SPEAKING &amp; LECTURETTE AI COACH</span>
+    <span style="color:#68a684; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🎙 PUBLIC SPEAKING &amp; LECTURETTE AI COACH</span>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button type="button" class="btn btn-green" onclick="startLecturetteCoach()">● REC &amp; TRANSCRIBE (3:00)</button>
       <button type="button" class="btn btn-red" onclick="stopLecturetteCoach()">⏹ STOP</button>
       <button type="button" class="btn btn-amber" onclick="runPublicSpeakingAudit()">🧠 SCORE DELIVERY</button>
     </div>
-<div id="avStudioCard" style="margin-top:12px;padding:12px;border:1px solid #4ade8055;border-radius:8px;background:#070d0ad9">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#4ade80;font-size:.8rem">🎥 VIDEO + SPEECH MOCK STUDIO</b><span id="avTimer" style="color:#fbbf24;font-family:monospace">00:00</span></div>
+<div id="avStudioCard" style="margin-top:12px;padding:12px;border:1px solid #68a68455;border-radius:8px;background:#0f1419d9">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#68a684;font-size:.8rem">🎥 VIDEO + SPEECH MOCK STUDIO</b><span id="avTimer" style="color:#fbbf24;font-family:monospace">00:00</span></div>
   <video id="avVid" autoplay muted playsinline style="width:100%;max-height:200px;background:#040806;border-radius:6px;object-fit:cover"></video>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
     <button type="button" id="avRec" class="btn btn-red" onclick="startAv()">⏺ REC VIDEO+MIC</button>
@@ -1340,7 +1441,7 @@ body.ssb-light-theme a {
     <a id="avDl" download="ssb-mock.webm" class="btn btn-amber" style="display:none;text-decoration:none">⬇ SAVE</a>
   </div>
   <textarea id="avTx" rows="3" placeholder="Live speech transcript appears here..." style="width:100%;margin-bottom:6px"></textarea>
-  <pre id="avOut" style="white-space:pre-wrap;font-size:.8rem;color:#e2f1e8;background:#0b1510;padding:8px;border-radius:6px;margin:0">Record your Lecturette/PI to get AI posture + speech feedback.</pre>
+  <pre id="avOut" style="white-space:pre-wrap;font-size:.8rem;color:#e6edf3;background:#161d24;padding:8px;border-radius:6px;margin:0">Record your Lecturette/PI to get AI posture + speech feedback.</pre>
 </div>
   </div>
   <div id="coachTelemetry" style="font-size:0.75rem; color:#fbbf24; margin-bottom:8px;">
@@ -1348,7 +1449,7 @@ body.ssb-light-theme a {
   </div>
   <textarea id="coachTranscript" rows="4" placeholder="Speak into your mic after clicking REC (or paste/edit your lecturette speech here)..." style="width:100%; margin-bottom:8px;"></textarea>
   <audio id="coachAudioPlayback" controls style="width:100%; height:34px; display:none; margin-bottom:8px;"></audio>
-  <pre id="coachScoreOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.9); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Click ● REC &amp; TRANSCRIBE to practice your 3-min Lecturette, listen back to your voice, and get an AI score on Structure, Clarity, Fillers &amp; Confidence.</pre>
+  <pre id="coachScoreOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e6edf3; background:rgba(22,29,36,0.95); padding:10px; border-radius:6px; border:1px solid #26323d; margin:0;">Click ● REC &amp; TRANSCRIBE to practice your 3-min Lecturette, listen back to your voice, and get an AI score on Structure, Clarity, Fillers &amp; Confidence.</pre>
 </div>
 </div>
       </div>
@@ -1361,14 +1462,14 @@ body.ssb-light-theme a {
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-3/4 // GTO GROUP TESTING ARENA</span></div>
     <div class="card">
       <div>
-      <span style="color:#4ade80;font-size:.75rem;font-weight:700;letter-spacing:.1em">08 // GTO GROUP TESTING ARENA</span>
-      <h3 style="margin:2px 0 0;color:#e2f1e8;font-size:1.15rem">⚔ LIVE MULTI-CANDIDATE GD &amp; COMMAND TASK SIMULATOR</h3>
+      <span style="color:#68a684;font-size:.75rem;font-weight:700;letter-spacing:.1em">08 // GTO GROUP TESTING ARENA</span>
+      <h3 style="margin:2px 0 0;color:#e6edf3;font-size:1.15rem">⚔ LIVE MULTI-CANDIDATE GD &amp; COMMAND TASK SIMULATOR</h3>
     </div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px">
-    <div style="border:1px solid #1e3a2a;border-radius:8px;padding:12px;background:#0b1510">
-      <b style="color:#4ade80;font-size:.82rem">🗣 3-LEAD GROUP DISCUSSION (CHEST 4, 9 &amp; 14)</b>
-      <select id="gdTopicSel" style="width:100%;margin:8px 0;padding:8px;background:#070d0a;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px">
+    <div style="border:1px solid #26323d;border-radius:8px;padding:12px;background:#161d24">
+      <b style="color:#68a684;font-size:.82rem">🗣 3-LEAD GROUP DISCUSSION (CHEST 4, 9 &amp; 14)</b>
+      <select id="gdTopicSel" style="width:100%;margin:8px 0;padding:8px;background:#0f1419;color:#e6edf3;border:1px solid #26323d;border-radius:6px">
         <option>India's Defense Indigenization (Atmanirbhar Bharat) vs Urgent Foreign Imports</option>
         <option>Women in Direct Combat Arms: Operational Readiness vs Social Integration</option>
         <option>AI &amp; Autonomous Drones in Modern Warfare: Biggest Threat or Force Multiplier?</option>
@@ -1378,19 +1479,19 @@ body.ssb-light-theme a {
       <textarea id="gdEntryInput" rows="4" placeholder="Write your 45-second GD entry (acknowledge Chest 4/9, add a crisp fact/lead, and invite group consensus)..." style="width:100%;margin-bottom:8px"></textarea>
       <button type="button" class="btn btn-green" onclick="runGdSparring()">⚔ ENTER GD &amp; GET GTO SCORE</button>
     </div>
-    <div style="border:1px solid #1e3a2a;border-radius:8px;padding:12px;background:#0b1510">
+    <div style="border:1px solid #26323d;border-radius:8px;padding:12px;background:#161d24">
       <b style="color:#fbbf24;font-size:.82rem">🏗 GTO COMMAND TASK OBSTACLE BRIEF</b>
       <div style="display:flex;gap:6px;margin:8px 0">
         <button type="button" class="btn btn-amber" onclick="newCommandTask()">🔄 NEW OBSTACLE</button>
         <button type="button" class="btn btn-green" onclick="evalCommandTask()">🎖 BRIEF GTO &amp; SUBORDINATES</button>
       </div>
-      <div id="ctScenarioBox" style="font-size:.8rem;color:#94b8a3;background:#070d0a;padding:8px;border-radius:6px;border:1px solid #1e3a2a;margin-bottom:8px">
+      <div id="ctScenarioBox" style="font-size:.8rem;color:#94b8a3;background:#0f1419;padding:8px;border-radius:6px;border:1px solid #26323d;margin-bottom:8px">
         MISSION: Cross a 12-ft mined nullah with 2 subordinates + 1 heavy ammo box (40 kg). Gear: 1 wooden plank (8 ft), 1 balli (10 ft), 1 rope (15 ft). Red-painted drum in center cannot be touched by planks.
       </div>
       <textarea id="ctPlanInput" rows="3" placeholder="Write your Command Task briefing: how you position the balli/plank/rope, which subordinate goes first, and safety checks..." style="width:100%"></textarea>
     </div>
   </div>
-  <pre id="gdCtConsoleOut" style="white-space:pre-wrap;min-height:280px;max-height:520px;overflow-y:auto;font-size:.9rem;line-height:1.6;color:#e2f1e8;background:#0b1510;padding:14px;border-radius:8px;border:1px solid #1e3a2a;margin-top:12px;margin-bottom:0">Enter a Group Discussion lead or solve a Command Task obstacle above—GTO feedback &amp; co-candidate counter-arguments appear here.</pre>
+  <pre id="gdCtConsoleOut" style="white-space:pre-wrap;min-height:280px;max-height:520px;overflow-y:auto;font-size:.9rem;line-height:1.6;color:#e6edf3;background:#161d24;padding:14px;border-radius:8px;border:1px solid #26323d;margin-top:12px;margin-bottom:0">Enter a Group Discussion lead or solve a Command Task obstacle above—GTO feedback &amp; co-candidate counter-arguments appear here.</pre>
 </section>
 
   </section>
@@ -1419,7 +1520,7 @@ body.ssb-light-theme a {
           <button class="btn btn-amber" onclick="sparGDFromGK()">🗣 SPAR ON SELECTED GD BRIEF</button>
         </div>
 
-<div id="blindIoCard" style="margin-top:12px;padding:12px;border:1px solid rgba(251,191,36,0.45);border-radius:8px;background:#070d0a;">
+<div id="blindIoCard" style="margin-top:12px;padding:12px;border:1px solid rgba(251,191,36,0.45);border-radius:8px;background:#0f1419;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
     <b style="color:#fbbf24;font-size:.82rem;">🎧 BLIND AUDIO RAPID-FIRE IO STRESS MODE (VOICE-ONLY SEQUENCE)</b>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1429,7 +1530,7 @@ body.ssb-light-theme a {
     </div>
   </div>
   <textarea id="blindIoReply" rows="3" placeholder="Listen carefully to the 6 rapid-fire questions spoken aloud (text stays hidden until audit!), then speak or type your answers in exact sequence..." style="width:100%;font-size:.8rem;"></textarea>
-  <pre id="blindIoOut" style="white-space:pre-wrap;font-size:.85rem;color:#e2f1e8;background:#0b1510;padding:10px;border-radius:6px;border:1px solid #1e3a2a;margin-top:6px;margin-bottom:0;">Click 🔊 FIRE 6 QUESTIONS ALOUD to experience real IO rapid-fire memory &amp; stress testing.</pre>
+  <pre id="blindIoOut" style="white-space:pre-wrap;font-size:.85rem;color:#e6edf3;background:#161d24;padding:10px;border-radius:6px;border:1px solid #26323d;margin-top:6px;margin-bottom:0;">Click 🔊 FIRE 6 QUESTIONS ALOUD to experience real IO rapid-fire memory &amp; stress testing.</pre>
 </div>
         <div style="margin-top:14px; text-align:center;">
           <div class="card-title" style="margin-bottom:6px;">🎯 15-OLQ READINESS RADAR</div>
@@ -1474,11 +1575,11 @@ body.ssb-light-theme a {
     <div class="card">
           <div class="card-hdr">
             
-<div id="gpeInteractiveStudio" style="margin-top:12px; padding:12px; border:1px solid rgba(74,222,128,0.35); border-radius:8px; background:rgba(7,13,10,0.82);">
+<div id="gpeInteractiveStudio" style="margin-top:12px; padding:12px; border:1px solid rgba(255,255,255,0.1); border-radius:8px; background:rgba(22,29,36,0.92);">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-    <span style="color:#4ade80; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🗺 INTERACTIVE GPE SAND-TABLE &amp; GTO PLAN GRADER</span>
+    <span style="color:#68a684; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🗺 INTERACTIVE GPE SAND-TABLE &amp; GTO PLAN GRADER</span>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-green" onclick="setGpeBrush('#4ade80')">🟢 TEAM ALPHA</button>
+      <button type="button" class="btn btn-green" onclick="setGpeBrush('#68a684')">🟢 TEAM ALPHA</button>
       <button type="button" class="btn btn-amber" onclick="setGpeBrush('#fbbf24')">🟡 TEAM BRAVO</button>
       <button type="button" class="btn btn-red" onclick="setGpeBrush('#f87171')">🔴 DANGER / ROUTE</button>
       <button type="button" class="btn" onclick="clearGpeSketch()">🧹 CLEAR SKETCH</button>
@@ -1496,7 +1597,7 @@ body.ssb-light-theme a {
     </label>
     <span id="gpeNbStatus" style="font-size:0.73rem; color:#94b8a3;"></span>
   </div>
-  <pre id="gpeGtoOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Draw your tactical routes on the sand-table and click 🎖 GRADE GPE PLAN to verify your Time-Distance-Speed math and priorities.</pre>
+  <pre id="gpeGtoOutput" style="white-space:pre-wrap; font-size:0.8rem; color:#e6edf3; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #26323d; margin:0;">Draw your tactical routes on the sand-table and click 🎖 GRADE GPE PLAN to verify your Time-Distance-Speed math and priorities.</pre>
 </div>
 
 <div class="card-title">🎞 FULL 12-SLIDE TAT &amp; GTO FEEDBACK</div>
@@ -1505,19 +1606,19 @@ body.ssb-light-theme a {
 <div id="customTatDeckPanel" style="margin:10px 0; padding:12px; border:1px solid rgba(251,191,36,0.35); border-radius:8px; background:rgba(7,13,10,0.8);">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
     <span style="color:#fbbf24; font-weight:700; font-size:0.78rem; letter-spacing:0.08em;">🖼 CUSTOM TAT SLIDE DECK (30s VIEW → 4m WRITE AUTO-CYCLE)</span>
-    <span id="tatDeckStatus" style="font-size:0.74rem; color:#4ade80;">READY • UPLOAD .PPTX, .PDF OR 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
+    <span id="tatDeckStatus" style="font-size:0.74rem; color:#68a684;">READY • UPLOAD .PPTX, .PDF OR 1–11 IMAGES (SLIDE 12 AUTO-BLANK)</span>
   </div>
   <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-    <input type="file" id="customTatFiles" onclick="this.value=null" accept="image/*,.pptx,.ppt,.pdf,application/pdf" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e2f1e8;"/>
+    <input type="file" id="customTatFiles" onclick="this.value=null" accept="image/*,.pptx,.ppt,.pdf,application/pdf" multiple onchange="loadCustomTatDeck(this.files)" style="font-size:0.78rem; color:#e6edf3;"/>
     <button type="button" class="btn btn-green" onclick="startCustomTatCycle()">▶ START 30s PIC CYCLE</button>
     <button type="button" class="btn" onclick="nextCustomTatSlide()">⏭ NEXT SLIDE</button>
     <button type="button" class="btn btn-red" onclick="stopCustomTatCycle()">⏹ STOP</button>
     <button type="button" class="btn btn-amber" onclick="evaluateCustomTatSet()">🧠 AI AUDIT ALL STORIES</button>
   </div>
-  <div id="tatSlideViewport" style="display:none; text-align:center; padding:10px; background:#050a07; border:1px solid #1e3a2a; border-radius:8px; margin-bottom:10px;">
+  <div id="tatSlideViewport" style="display:none; text-align:center; padding:10px; background:#050a07; border:1px solid #26323d; border-radius:8px; margin-bottom:10px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <span id="tatSlideBadge" style="color:#fbbf24; font-weight:700; font-size:0.8rem;">SLIDE 1 / 12 • VIEWING (30s)</span>
-      <span id="tatSlideTimer" style="color:#4ade80; font-family:monospace; font-size:1.15rem; font-weight:700;">00:30</span>
+      <span id="tatSlideTimer" style="color:#68a684; font-family:monospace; font-size:1.15rem; font-weight:700;">00:30</span>
     </div>
     <img id="tatSlideImg" src="" alt="TAT Slide" style="max-height:280px; max-width:100%; border-radius:6px; border:1px solid #2d5a40; object-fit:contain;"/>
     <div id="tatBlankNotice" style="display:none; padding:55px 16px; color:#94b8a3; font-size:0.95rem; border:1px dashed #2d5a40; border-radius:6px;">
@@ -1571,7 +1672,7 @@ body.ssb-light-theme a {
               <button type="button" class="btn" onclick="document.getElementById('gpeSpeedKmh').value=18;calcGpeTime()">🚲 Cycle (18)</button>
               <button type="button" class="btn" onclick="document.getElementById('gpeSpeedKmh').value=45;calcGpeTime()">🚙 Jeep (45)</button>
             </div>
-            <div id="gpeCalcResult" style="font-family:var(--font-mono);color:#4ade80;font-weight:bold;margin:8px 0;">Travel Time: Enter Distance &amp; Speed</div>
+            <div id="gpeCalcResult" style="font-family:var(--font-mono);color:#68a684;font-weight:bold;margin:8px 0;">Travel Time: Enter Distance &amp; Speed</div>
             <button type="button" class="btn btn-amber" onclick="appendGpeCalcToPlan()" style="width:100%;">➕ APPEND TIMING TO GPE PLAN</button>
           </div>
         </div>
@@ -1588,7 +1689,7 @@ body.ssb-light-theme a {
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:20px;border:1px solid rgba(74,222,128,0.35);">
+    <div class="card" style="margin-bottom:20px;border:1px solid rgba(255,255,255,0.1);">
       <div class="card-hdr">
         <div class="card-title">🤖 GEMINI AI ENGINE &amp; LANGUAGE PREFERENCE</div>
         <span id="ssbAiStatusPill" class="badge" style="font-size:0.75rem;padding:5px 10px;">🟡 OFFLINE COACH</span>
@@ -1770,7 +1871,7 @@ body.ssb-light-theme a {
   <div style="font-size:0.74rem; color:#94b8a3; margin-bottom:8px;">
     Cross-checks your PIQ Dossier, TAT/Psych stories, GPE plan, and Lecturette delivery for consistency—then grills you with 3 Board President questions.
   </div>
-  <pre id="boardConferenceOut" style="white-space:pre-wrap; font-size:0.8rem; color:#e2f1e8; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #1e3a2a; margin:0;">Click ⚖️ RUN FINAL BOARD CONFERENCE after practicing across Psych, GTO, and PIQ to get your Day-5 Board Verdict &amp; Conference Questions.</pre>
+  <pre id="boardConferenceOut" style="white-space:pre-wrap; font-size:0.8rem; color:#e6edf3; background:rgba(11,21,16,0.92); padding:10px; border-radius:6px; border:1px solid #26323d; margin:0;">Click ⚖️ RUN FINAL BOARD CONFERENCE after practicing across Psych, GTO, and PIQ to get your Day-5 Board Verdict &amp; Conference Questions.</pre>
 </div>
 
 
@@ -2607,7 +2708,7 @@ const GPE_SCENARIOS = [
     svg: `<svg viewBox="0 0 440 180" width="100%" style="display:block; background:#0d1610; border-radius:6px;">
       <line x1="220" y1="10" x2="220" y2="170" stroke="#65a30d" stroke-width="4" stroke-dasharray="6 4"/>
       <line x1="60" y1="115" x2="380" y2="115" stroke="#eab308" stroke-width="3"/>
-      <circle cx="220" cy="145" r="7" fill="#4ade80"/><text x="232" y="149" fill="#4ade80" font-size="10" font-family="monospace">YOUR TEAM (MINI-BUS 1600h)</text>
+      <circle cx="220" cy="145" r="7" fill="#68a684"/><text x="232" y="149" fill="#68a684" font-size="10" font-family="monospace">YOUR TEAM (MINI-BUS 1600h)</text>
       <circle cx="220" cy="115" r="6" fill="#ef4444"/><text x="232" y="110" fill="#ef4444" font-size="10" font-family="monospace">INJURED CYCLIST (1km N)</text>
       <rect x="345" y="105" width="18" height="18" fill="#f59e0b"/><text x="285" y="96" fill="#f59e0b" font-size="10" font-family="monospace">DAM BOMB 1645h (4km E)</text>
       <circle cx="85" cy="115" r="8" fill="#38bdf8"/><text x="35" y="96" fill="#38bdf8" font-size="10" font-family="monospace">FLOOD HAMLET (3km W)</text>
@@ -2620,7 +2721,7 @@ const GPE_SCENARIOS = [
     svg: `<svg viewBox="0 0 440 180" width="100%" style="display:block; background:#0d1610; border-radius:6px;">
       <line x1="50" y1="140" x2="390" y2="140" stroke="#ef4444" stroke-width="4"/>
       <line x1="210" y1="20" x2="210" y2="165" stroke="#eab308" stroke-width="3"/>
-      <circle cx="210" cy="95" r="7" fill="#4ade80"/><text x="222" y="99" fill="#4ade80" font-size="10" font-family="monospace">NCC JEEP (1500h)</text>
+      <circle cx="210" cy="95" r="7" fill="#68a684"/><text x="222" y="99" fill="#68a684" font-size="10" font-family="monospace">NCC JEEP (1500h)</text>
       <rect x="202" y="132" width="16" height="16" fill="#ef4444"/><text x="224" y="155" fill="#ef4444" font-size="10" font-family="monospace">BOULDER ON TRACK 1535h (3km S)</text>
       <circle cx="350" cy="70" r="9" fill="#f59e0b"/><text x="265" y="55" fill="#f59e0b" font-size="10" font-family="monospace">FOREST FIRE + TREKKERS (4km E)</text>
       <rect x="75" y="87" width="16" height="16" fill="#eab308"/><text x="35" y="78" fill="#eab308" font-size="10" font-family="monospace">STATION &amp; RANGER (4km W)</text>
@@ -2668,7 +2769,7 @@ drawOLQRadar();
           const gx = String(Math.floor((mx / window.innerWidth) * 999)).padStart(3, "0");
           const gy = String(Math.floor((my / window.innerHeight) * 999)).padStart(3, "0");
           tag.textContent = `GR ${gx}-${gy}`;
-          tag.style.color = "#4ade80";
+          tag.style.color = "#68a684";
         }
       }
       if (tag) { tag.style.display = "block"; tag.style.left = (mx + 22) + "px"; tag.style.top = (my + 18) + "px"; }
@@ -3030,7 +3131,7 @@ function renderCustomTatSlide() {
     }
   } else {
     badge.textContent = `SLIDE ${tatIdx + 1} / ${total} • WRITE STORY (4m)`;
-    badge.style.color = "#4ade80";
+    badge.style.color = "#68a684";
     img.style.display = "none";
     blank.style.display = "block";
     blank.textContent = `✍️ PICTURE HIDDEN — WRITE YOUR STORY FOR SLIDE ${tatIdx + 1} (4 MINUTES)`;
@@ -3239,7 +3340,7 @@ async function runNotebookVisionAudit(fileList, mode, titleLabel, outputSelector
 
 
 <script>
-let gpeBrushColor = "#4ade80";
+let gpeBrushColor = "#68a684";
 let gpeDrawing = false;
 let gpeOverlay = null;
 let gpeCtx = null;
@@ -3596,19 +3697,19 @@ function importSsbBackup(ev) {
   r.readAsText(f);
 }
 </script>
-<section id="sec-leaderboard" style="margin-top:18px;padding:16px;border:1px solid #fbbf2466;border-radius:10px;background:#070d0aeb">
+<section id="sec-leaderboard" style="margin-top:18px;padding:16px;border:1px solid #fbbf2466;border-radius:10px;background:#0f1419eb">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
     <b style="color:#fbbf24">🏆 09 // MILITARY RANK &amp; BATTALION LEADERBOARD</b>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <input id="callsignIn" placeholder="Your Callsign" style="padding:4px 8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:5px;width:135px">
+      <input id="callsignIn" placeholder="Your Callsign" style="padding:4px 8px;background:#161d24;color:#e6edf3;border:1px solid #26323d;border-radius:5px;width:135px">
       <button type="button" class="btn btn-amber" onclick="saveCallsign()">💾 SET</button>
       <button type="button" class="btn btn-primary" onclick="awardSsbXp(50)">⚡ +50 XP DRILL</button>
       <button type="button" class="btn btn-green" onclick="copyRankCode()">📋 SHARE CODE</button>
       <button type="button" class="btn" onclick="addPeerCode()">➕ ADD PEER</button>
     </div>
   </div>
-  <div style="font-size:.8rem;color:#4ade80;margin-bottom:6px" id="rankStatusTxt">RANK: 🔰 CADET (0 XP) → NEXT: ⭐ UO (100 XP)</div>
-  <div style="height:8px;background:#0b1510;border-radius:99px;overflow:hidden;margin-bottom:10px"><div id="rankBar" style="width:0%;height:100%;background:linear-gradient(90deg,#4ade80,#fbbf24)"></div></div>
+  <div style="font-size:.8rem;color:#68a684;margin-bottom:6px" id="rankStatusTxt">RANK: 🔰 CADET (0 XP) → NEXT: ⭐ UO (100 XP)</div>
+  <div style="height:8px;background:#161d24;border-radius:99px;overflow:hidden;margin-bottom:10px"><div id="rankBar" style="width:0%;height:100%;background:linear-gradient(90deg,#68a684,#fbbf24)"></div></div>
   <table style="width:100%;border-collapse:collapse;font-size:.8rem"><tbody id="lbBody"></tbody></table>
 </section>
 <script>
@@ -3623,7 +3724,7 @@ function renderSsbBoard(){
   if(document.getElementById("rankBar"))document.getElementById("rankBar").style.width=(nx?Math.min(100,Math.round(((x-c[0])/(nx[0]-c[0]))*100)):100)+"%";
   let peers=[];try{peers=JSON.parse(localStorage.getItem("ssb_peers")||"[]");}catch(e){}
   const all=[{n,d,x,me:1},...peers,...BOTS].sort((a,b)=>b.x-a.x);
-  if(document.getElementById("lbBody"))document.getElementById("lbBody").innerHTML=all.map((r,i)=>`<tr style="border-bottom:1px solid #1e3a2a;${r.me?"color:#4ade80;font-weight:700":"color:#e2f1e8"}"><td style="padding:6px">#${i+1}</td><td style="padding:6px">${r.n}</td><td style="padding:6px;color:#fbbf24">${getRank(r.x).c[1]}</td><td style="padding:6px">${r.d} drills</td><td style="padding:6px">${r.x} XP</td></tr>`).join("");
+  if(document.getElementById("lbBody"))document.getElementById("lbBody").innerHTML=all.map((r,i)=>`<tr style="border-bottom:1px solid #26323d;${r.me?"color:#68a684;font-weight:700":"color:#e6edf3"}"><td style="padding:6px">#${i+1}</td><td style="padding:6px">${r.n}</td><td style="padding:6px;color:#fbbf24">${getRank(r.x).c[1]}</td><td style="padding:6px">${r.d} drills</td><td style="padding:6px">${r.x} XP</td></tr>`).join("");
 }
 function saveCallsign(){const v=document.getElementById("callsignIn").value.trim();if(v)localStorage.setItem("ssb_callsign",v);renderSsbBoard();}
 function copyRankCode(){const d=parseInt(localStorage.getItem("ssb_drills_count")||"0",10),n=localStorage.getItem("ssb_callsign")||"Aspirant";const code="SSBJOSH-"+btoa(unescape(encodeURIComponent(JSON.stringify({n,d,x:d*50}))));navigator.clipboard?.writeText(code);alert("Copied Battle Code:\n"+code);}
@@ -3631,15 +3732,15 @@ function addPeerCode(){const raw=prompt("Paste SSBJOSH-... code:");if(!raw||!raw
 window.addEventListener("load",renderSsbBoard);setInterval(renderSsbBoard,3000);
 </script>
 <div id="cadetLoginModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,8,6,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
-  <div style="width:100%;max-width:400px;background:#070d0a;border:1px solid #4ade80;border-radius:10px;padding:18px;box-shadow:0 0 30px rgba(74,222,128,0.2);">
+  <div style="width:100%;max-width:400px;background:#0f1419;border:1px solid #68a684;border-radius:10px;padding:18px;box-shadow:0 0 30px rgba(74,222,128,0.2);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <b style="color:#4ade80;font-family:monospace;font-size:.9rem;">🪪 SSBJOSH // CADET ACCESS PAD</b>
+      <b style="color:#68a684;font-family:monospace;font-size:.9rem;">🪪 SSBJOSH // CADET ACCESS PAD</b>
       <button type="button" class="btn" onclick="closeCadetLogin()">✕</button>
     </div>
     <p style="font-size:.78rem;color:#94b8a3;margin:0 0 10px;">Sign in to isolate your PIQ Dossier, XP Rank, Reporting Date &amp; Drill Logs on this device.</p>
-    <input id="loginCallsign" placeholder="Cadet Name / Chest No. (e.g. Yash Raj)" style="width:100%;padding:8px;margin-bottom:8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
-    <input id="loginEntry" placeholder="SSB Entry (e.g. CDS / AFCAT / NDA / TES)" style="width:100%;padding:8px;margin-bottom:8px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
-    <input id="loginPin" type="password" maxlength="6" placeholder="4-Digit Tactical PIN (optional)" style="width:100%;padding:8px;margin-bottom:10px;background:#0b1510;color:#e2f1e8;border:1px solid #1e3a2a;border-radius:6px;">
+    <input id="loginCallsign" placeholder="Cadet Name / Chest No. (e.g. Yash Raj)" style="width:100%;padding:8px;margin-bottom:8px;background:#161d24;color:#e6edf3;border:1px solid #26323d;border-radius:6px;">
+    <input id="loginEntry" placeholder="SSB Entry (e.g. CDS / AFCAT / NDA / TES)" style="width:100%;padding:8px;margin-bottom:8px;background:#161d24;color:#e6edf3;border:1px solid #26323d;border-radius:6px;">
+    <input id="loginPin" type="password" maxlength="6" placeholder="4-Digit Tactical PIN (optional)" style="width:100%;padding:8px;margin-bottom:10px;background:#161d24;color:#e6edf3;border:1px solid #26323d;border-radius:6px;">
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn btn-green" style="flex:1;" onclick="submitCadetLogin()">⚡ ENTER HUD</button>
       <button type="button" class="btn btn-amber" onclick="logoutCadet()">🚪 SWITCH / LOGOUT</button>
@@ -3710,7 +3811,7 @@ function finishOirSprint(){
   const rating=pct>=85?"OIR-1 (OUTSTANDING)":pct>=70?"OIR-2 (ABOVE AVERAGE)":pct>=50?"OIR-3 (AVERAGE)":"OIR-4 (NEEDS SPEED)";
   const prev=parseInt(localStorage.getItem("ssb_drills_count")||"0",10);
   localStorage.setItem("ssb_drills_count",String(prev+1));
-  document.getElementById("oirSprintBody").innerHTML=`<b style="color:#4ade80;">✅ SCORE: ${oirScore}/${OIR_BANK.length} (${pct}%) • RATING: ${rating} (+50 XP AWARDED!)</b>`;
+  document.getElementById("oirSprintBody").innerHTML=`<b style="color:#68a684;">✅ SCORE: ${oirScore}/${OIR_BANK.length} (${pct}%) • RATING: ${rating} (+50 XP AWARDED!)</b>`;
 }
 </script>
 
@@ -4305,7 +4406,7 @@ window.stopPpdtVoiceLab = function() {
   document.getElementById("narrTimerBadge").textContent = "✅ 60s COMPLETE";
   const m = analyzeNarration(narrText || document.getElementById("ppdtStory")?.value || "");
   const verdict = m.wpm >= 110 && m.wpm <= 150 ? "IDEAL SSB TEMPO ✅" : (m.wpm < 110 ? "SLIGHTLY SLOW — SPEAK CRISP ⚡" : "FAST — PAUSE BETWEEN POINTS 🎯");
-  document.getElementById("narrTranscriptBox").innerHTML += `<div style="margin-top:8px;color:#4ade80;font-weight:bold;">ASSESSOR VERDICT: ${verdict} (${m.wpm} WPM · ${m.fillers} filler words)</div>`;
+  document.getElementById("narrTranscriptBox").innerHTML += `<div style="margin-top:8px;color:#68a684;font-weight:bold;">ASSESSOR VERDICT: ${verdict} (${m.wpm} WPM · ${m.fillers} filler words)</div>`;
   if (window.awardSsbXp) window.awardSsbXp(50);
 };
 
@@ -4592,7 +4693,7 @@ if ((localStorage.getItem("ssb_ui_lang") || "en") === "hi") window.applySsbLang(
       <!-- 1. CREATOR & PORTFOLIO -->
       <div>
         <div style="font-size:0.72rem;letter-spacing:0.12em;color:#fbbf24;font-weight:700;">✦ ENGINEERED &amp; MAINTAINED BY</div>
-        <h3 style="margin:4px 0 6px 0;font-size:1.15rem;color:#4ade80;">YASH RAJ</h3>
+        <h3 style="margin:4px 0 6px 0;font-size:1.15rem;color:#68a684;">YASH RAJ</h3>
         <p style="font-size:0.82rem;line-height:1.5;opacity:0.9;margin:0 0 10px 0;">
           Full-Stack Developer &amp; Defence Tech Builder — creator of <b>SSBJosh</b>, an AI-powered 5-Day Services Selection Board &amp; OSINT Preparatory Studio.
         </p>
@@ -4647,20 +4748,20 @@ window.submitSupportTicket = function() {
 <button id="ssbAiFab" type="button" onclick="toggleSsbMentor()" style="position:fixed;bottom:18px;right:18px;z-index:1150;padding:11px 16px;border-radius:999px;background:linear-gradient(135deg,#15803d,#0f172a);color:#fef08a;border:1px solid #fbbf24;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.55);cursor:pointer;">🎖 AI MENTOR</button>
 
 <div id="ssbAiDrawer" style="display:none;position:fixed;bottom:72px;right:18px;width:350px;max-width:calc(100vw - 32px);z-index:1150;background:#09130df2;border:1px solid #fbbf2488;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,0.75);overflow:hidden;backdrop-filter:blur(12px);">
-  <div style="padding:10px 14px;background:#0f2418;border-bottom:1px solid #1e3a2a;display:flex;justify-content:space-between;align-items:center;">
+  <div style="padding:10px 14px;background:#0f2418;border-bottom:1px solid #26323d;display:flex;justify-content:space-between;align-items:center;">
     <div><b style="color:#fbbf24;font-size:0.9rem;">🎖 AI SSB MENTOR</b><div style="font-size:0.7rem;color:#86efac;">English &amp; हिंदी · 15 OLQ Coach</div></div>
     <button type="button" onclick="toggleSsbMentor()" style="background:none;border:none;color:#f87171;font-size:1.1rem;cursor:pointer;">✕</button>
   </div>
   <div id="ssbAiChatLog" style="height:240px;overflow-y:auto;padding:10px;font-size:0.82rem;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
-    <div style="background:#0f2418;padding:8px 10px;border-radius:8px;color:#e2f1e8;">Jai Hind Cadet! 🇮🇳 Ask me anything about <b>PPDT stories, WAT/SRT, GTO tasks, PIQ cross-questions, or how to use SSBJosh</b> (in English or हिंदी).</div>
+    <div style="background:#0f2418;padding:8px 10px;border-radius:8px;color:#e6edf3;">Jai Hind Cadet! 🇮🇳 Ask me anything about <b>PPDT stories, WAT/SRT, GTO tasks, PIQ cross-questions, or how to use SSBJosh</b> (in English or हिंदी).</div>
   </div>
-  <div style="padding:6px 10px;display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid #1e3a2a;">
+  <div style="padding:6px 10px;display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid #26323d;">
     <button type="button" class="btn" style="font-size:0.7rem;padding:3px 7px;" onclick="askMentorQuick('How do I write a high-OLQ PPDT story in 4 minutes?')">👁 PPDT Tip</button>
     <button type="button" class="btn" style="font-size:0.7rem;padding:3px 7px;" onclick="askMentorQuick('Give me 3 golden rules for WAT & SRT')">🧠 WAT/SRT</button>
     <button type="button" class="btn" style="font-size:0.7rem;padding:3px 7px;" onclick="askMentorQuick('Explain all features of SSBJosh step by step')">📖 App Help</button>
   </div>
-  <div style="padding:8px 10px;display:flex;gap:6px;border-top:1px solid #1e3a2a;background:#070d0a;">
-    <input id="ssbAiInput" placeholder="Ask SSB doubt or type in हिंदी..." style="flex:1;padding:7px 9px;border-radius:8px;background:#0b1510;color:#e2f1e8;border:1px solid #2d4a38;font-size:0.82rem;" onkeydown="if(event.key==='Enter')sendSsbMentorMsg()" />
+  <div style="padding:8px 10px;display:flex;gap:6px;border-top:1px solid #26323d;background:#0f1419;">
+    <input id="ssbAiInput" placeholder="Ask SSB doubt or type in हिंदी..." style="flex:1;padding:7px 9px;border-radius:8px;background:#161d24;color:#e6edf3;border:1px solid #2d4a38;font-size:0.82rem;" onkeydown="if(event.key==='Enter')sendSsbMentorMsg()" />
     <button type="button" class="btn btn-amber" style="padding:7px 11px;" onclick="sendSsbMentorMsg()">➤</button>
   </div>
 </div>
@@ -4679,7 +4780,7 @@ function appendMentorBubble(who, text, isUser) {
   const div = document.createElement("div");
   div.style.cssText = isUser
     ? "align-self:flex-end;background:#1d4ed8;color:#fff;padding:7px 10px;border-radius:10px 10px 2px 10px;max-width:85%;white-space:pre-wrap;"
-    : "align-self:flex-start;background:#0f2418;color:#e2f1e8;border:1px solid #1e3a2a;padding:8px 10px;border-radius:10px 10px 10px 2px;max-width:92%;white-space:pre-wrap;";
+    : "align-self:flex-start;background:#0f2418;color:#e6edf3;border:1px solid #26323d;padding:8px 10px;border-radius:10px 10px 10px 2px;max-width:92%;white-space:pre-wrap;";
   div.textContent = text;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
@@ -4728,7 +4829,7 @@ async function refreshAiStatusPill() {
   const k = (localStorage.getItem("ssb_gemini_key") || localStorage.getItem("ssb_api_key") || "").trim();
   if (k.length > 10) {
     pill.textContent = "🟢 AI ONLINE";
-    pill.style.color = "#4ade80";
+    pill.style.color = "#68a684";
     return;
   }
   try {
@@ -4736,7 +4837,7 @@ async function refreshAiStatusPill() {
     const d = await r.json();
     if (d.ai_online) {
       pill.textContent = "🟢 AI ONLINE";
-      pill.style.color = "#4ade80";
+      pill.style.color = "#68a684";
       return;
     }
   } catch (e) {}
@@ -4934,7 +5035,7 @@ window.refreshAiStatusPill = async function() {
   if (!pill) return;
   if (getAnySsbKey()) {
     pill.textContent = "🟢 AI ONLINE";
-    pill.style.color = "#4ade80";
+    pill.style.color = "#68a684";
     return;
   }
   try {
@@ -4942,7 +5043,7 @@ window.refreshAiStatusPill = async function() {
     const d = await r.json();
     if (d.ai_online) {
       pill.textContent = "🟢 AI ONLINE";
-      pill.style.color = "#4ade80";
+      pill.style.color = "#68a684";
       return;
     }
   } catch (e) {}
