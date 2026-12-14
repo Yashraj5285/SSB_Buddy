@@ -976,6 +976,17 @@ body.ssb-light-theme a {
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
   }
 </style>
+
+<style id="ssbjosh-clean-no-radar">
+  canvas#bgCanvas, canvas#radarCanvas, #tacticalHud, .crosshair, .radar-sweep, [id*="gridCoord"], [id*="lockEngage"] {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  body > canvas {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -3570,7 +3581,7 @@ async function evalAv(){
 }
 </script>
 
-<section id="sec-gd-ct" style="margin-top:18px;padding:18px;border:1px solid rgba(74,222,128,0.45);border-radius:10px;background:rgba(7,13,10,0.92)">
+<section id="sec-gd-ct" class="view" style="display:none;margin-top:18px;padding:18px;border:1px solid rgba(74,222,128,0.45);border-radius:10px;background:rgba(7,13,10,0.92)">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
     <script>
 const ctScenarios = [
