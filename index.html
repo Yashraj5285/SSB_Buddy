@@ -1031,6 +1031,43 @@ body.ssb-light-theme a {
     section.view.active .grid-2 { grid-template-columns: 1fr !important; }
   }
 </style>
+
+<style id="ssbjosh-gto-io-console-expand">
+  /* Expand GTO & IO assessment output consoles to fill their full container space */
+  #view-gto .ai-box,
+  #view-gto pre,
+  #view-gto-arena #gdCtConsoleOut,
+  #view-gto-arena pre,
+  #view-gpe .ai-box,
+  #view-gpe pre,
+  #view-io .ai-box,
+  #view-io pre,
+  #gdCtConsoleOut,
+  #ioOutput,
+  #gtoOutput,
+  #gpeOutput,
+  #rapidIoOutput {
+    width: 100% !important;
+    min-height: 360px !important;
+    max-height: 680px !important;
+    flex: 1 1 auto !important;
+    padding: 16px 18px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.65 !important;
+    overflow-y: auto !important;
+    white-space: pre-wrap !important;
+  }
+
+  /* Ensure parent cards in GTO & IO stretch their console area cleanly */
+  #view-gto .card,
+  #view-gto-arena .card,
+  #view-gpe .card,
+  #view-io .card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
