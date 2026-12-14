@@ -806,6 +806,10 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
       <span class="rail-icon">🏆</span>
       <span class="nav-text"><strong>09 // LEADERBOARD</strong><small>RANKS, XP &amp; PEER CODES</small></span>
     </button>
+    <button class="rail-btn stage-btn" onclick="switchStage('conference', this)">
+      <span class="rail-icon">🎖</span>
+      <span class="nav-text"><strong>10 // DAY-5 CONFERENCE</strong><small>OLQ AUDIT + 0600 DAILY DRILL</small></span>
+    </button>
 
     <div class="rail-pad-wrap">
       <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--green); margin-bottom:6px;">📝 FIELD SCRATCHPAD</div>
@@ -1379,6 +1383,39 @@ canvas { background: rgba(11, 17, 13, 0.9); border: 1px solid rgba(163, 177, 138
             <input id="coopChatInput" placeholder="Discuss common group story / theme..." style="flex:1;padding:8px;border-radius:8px;" onkeydown="if(event.key==='Enter')sendCoopChat()" />
             <button class="btn btn-primary" onclick="sendCoopChat()">SEND</button>
           </div>
+        </div>
+      </div>
+    </section>
+    <!-- 10 // DAY-5 BOARD CONFERENCE & 0600 HRS DAILY DRILL -->
+    <section id="view-conference" class="view">
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">☕ 0600 HRS DAILY MORNING DRILL</div>
+            <span id="dailyStreakBadge" class="badge" style="border-color:#fbbf24;color:#fbbf24;">🔥 0 DAY STREAK</span>
+          </div>
+          <p style="font-size:0.86rem;opacity:0.9;">Complete today's rapid 3-part SSB warm-up (<b>1 PPDT + 3 WAT Words + 2 SRTs</b>) to maintain your streak and earn <b>+150 Bonus XP</b>.</p>
+          <div id="dailyDrillBox" style="background:rgba(0,0,0,0.28);padding:12px;border-radius:10px;margin:10px 0;font-size:0.88rem;line-height:1.6;">
+            <div><b>1. WAT Words:</b> COURAGE · RESPONSIBILITY · TEAMWORK</div>
+            <div><b>2. SRT-1:</b> On your way to the SSB center, your train is delayed by 3 hours due to track repair. You will...</div>
+            <div><b>3. SRT-2:</b> During a trek, a teammate twists his ankle 4 km from base camp before sunset. You will...</div>
+          </div>
+          <textarea id="dailyDrillAns" rows="4" placeholder="Write your 3 WAT sentences + 2 crisp SRT actions here..." style="width:100%;padding:9px;border-radius:8px;"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn btn-amber" onclick="completeDaily0600Drill()">⚡ SUBMIT DAILY DRILL (+150 XP)</button>
+            <button class="btn btn-primary" onclick="rotateDailyDrill()">🔄 NEW DAILY SET</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">🎖 DAY-5 BOARD CONFERENCE &amp; OLQ AUDIT</div>
+            <span class="badge">PSYCH × GTO × IO CROSS-CHECK</span>
+          </div>
+          <p style="font-size:0.86rem;opacity:0.9;">Cross-checks your written <b>PPDT/TAT Stories</b>, <b>Self-Description (SDT)</b>, and <b>PIQ Form</b> to detect OLQ contradictions and generate <b>5 Board President Conference questions</b>.</p>
+          <div id="confSourcesStatus" style="font-size:0.8rem;color:#93c5fd;margin:8px 0;"></div>
+          <button class="btn btn-green" onclick="runDay5ConferenceAudit()" style="width:100%;padding:10px;">🔍 RUN DAY-5 OLQ CONSISTENCY &amp; CONFERENCE AUDIT</button>
+          <pre id="conferenceReportBox" style="white-space:pre-wrap;font-family:inherit;background:rgba(0,0,0,0.32);padding:12px;border-radius:10px;margin-top:10px;min-height:150px;font-size:0.86rem;">Click "RUN DAY-5 OLQ CONSISTENCY & CONFERENCE AUDIT" to inspect your cross-test alignment...</pre>
         </div>
       </div>
     </section>
@@ -3583,6 +3620,76 @@ window.awardSsbXp = function(pts) {
   }
   if (window.renderSsbBoard) renderSsbBoard();
 })();
+</script>
+
+<script>
+const DAILY_SETS = [
+  { wat: "COURAGE · RESPONSIBILITY · TEAMWORK", srt1: "Your train to the SSB center is delayed by 3 hours due to track repair.", srt2: "A teammate twists his ankle 4 km from base camp before sunset." },
+  { wat: "DECISION · INITIATIVE · DISCIPLINE", srt1: "You notice smoke coming from a locked store room in your college hostel at night.", srt2: "Two group members argue loudly during a tight project deadline." },
+  { wat: "LEADERSHIP · CALM · SACRIFICE", srt1: "Heavy rain floods the main road while you are escorting elderly relatives to the station.", srt2: "You are made last-minute captain of a losing inter-house football team." }
+];
+function refreshStreakUI() {
+  const s = parseInt(localStorage.getItem("ssb_daily_streak") || "0", 10);
+  const el = document.getElementById("dailyStreakBadge");
+  if (el) el.textContent = `🔥 ${s} DAY STREAK`;
+}
+function rotateDailyDrill() {
+  const d = DAILY_SETS[Math.floor(Math.random() * DAILY_SETS.length)];
+  document.getElementById("dailyDrillBox").innerHTML = `<div><b>1. WAT Words:</b> ${d.wat}</div><div><b>2. SRT-1:</b> ${d.srt1} You will...</div><div><b>3. SRT-2:</b> ${d.srt2} You will...</div>`;
+}
+function completeDaily0600Drill() {
+  const ans = (document.getElementById("dailyDrillAns")?.value || "").trim();
+  if (ans.length < 25) return alert("Write your WAT sentences and SRT actions first (at least 25 characters)!");
+  const today = new Date().toDateString();
+  if (localStorage.getItem("ssb_last_daily") !== today) {
+    const s = parseInt(localStorage.getItem("ssb_daily_streak") || "0", 10) + 1;
+    localStorage.setItem("ssb_daily_streak", String(s));
+    localStorage.setItem("ssb_last_daily", today);
+  }
+  if (window.awardSsbXp) window.awardSsbXp(150);
+  refreshStreakUI();
+  alert("🎖 0600 HRS Daily Drill Complete! +150 XP added to your Battalion Rank!");
+}
+async function runDay5ConferenceAudit() {
+  const ppdt = (document.getElementById("ppdtStory")?.value || "").trim();
+  const tat = (document.getElementById("tatCurrentStory")?.value || "").trim();
+  const sdt = (document.getElementById("sdtVault")?.value || "").trim();
+  const piq = (document.getElementById("piqForm")?.value || "").trim();
+  const out = document.getElementById("conferenceReportBox");
+  const st = document.getElementById("confSourcesStatus");
+  st.textContent = `Loaded inputs → PPDT: ${ppdt.length} chars | TAT: ${tat.length} chars | SDT: ${sdt.length} chars | PIQ: ${piq.length} chars`;
+  const combined = `PPDT STORY:
+${ppdt || "(Not written yet)"}
+
+TAT STORY:
+${tat || "(Not written yet)"}
+
+SELF DESCRIPTION (SDT):
+${sdt || "(Not written yet)"}
+
+PIQ NOTES:
+${piq || "(Not written yet)"}`;
+  out.textContent = "⏳ Board President, Psychologist & GTO comparing your dossier...";
+  const key = localStorage.getItem("ssb_gemini_key") || "";
+  try {
+    const res = await fetch("/api/index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "Day-5 Board Conference & OLQ Consistency Audit",
+        topic: "Cross-check PPDT/TAT actions against SDT & PIQ claims; list OLQ score, contradictions, and 5 tough Board President Conference questions",
+        transcript: combined,
+        apiKey: key
+      })
+    });
+    const data = await res.json();
+    out.textContent = data.result || data.brief || "Audit complete.";
+    if (window.awardSsbXp) window.awardSsbXp(50);
+  } catch (e) {
+    out.textContent = "⚠️ Could not reach AI endpoint; verify your connection or Gemini API key.";
+  }
+}
+refreshStreakUI();
 </script>
 </body>
 </html>
