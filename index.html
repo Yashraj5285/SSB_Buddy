@@ -1121,6 +1121,50 @@ body.ssb-light-theme a {
     display: none !important;
   }
 </style>
+
+<style id="ssbjosh-wide-target-and-classic-hdr">
+  /* Widen SSB Reporting Target bar across full workspace width */
+  #ssbReportingTargetBar {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 14px 18px !important;
+    background: #161d24 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 10px !important;
+  }
+  #ssbReportingTargetBar > div:first-child {
+    flex: 1 1 560px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  #ssbTargetCenter {
+    flex: 1 1 220px !important;
+    min-width: 200px !important;
+    padding: 8px 12px !important;
+  }
+  #ssbTargetDate {
+    min-width: 155px !important;
+    padding: 8px 10px !important;
+  }
+
+  /* Restore classic crisp top header bar */
+  header {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 14px 20px !important;
+  }
+</style>
 </head>
 <body>
 <canvas id="mil3dBg"></canvas>
@@ -1306,6 +1350,14 @@ body.ssb-light-theme a {
         <div class="mod-tile" onclick="switchStage('conference', null)"><span style="color:#f87171;font-size:0.72rem;font-weight:700;">DAY 5 · CONFERENCE</span><h4>Final Board Verdict</h4><p>All 3 assessors + President review OLQ consistency &amp; announce results. <strong>Open →</strong></p></div>
       </div>
     </div>
+  
+    <div class="card" style="margin-top:16px;border:1px solid rgba(56,189,248,0.4);">
+      <div class="card-hdr">
+        <div class="card-title">🎒 REAL SSB REPORTING DAY-1 DOCUMENT &amp; KIT CHECKLIST</div>
+        <span id="ssbKitProgress" class="badge">0 / 8 READY</span>
+      </div>
+      <div id="ssbKitGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;font-size:0.83rem;"></div>
+    </div>
   </section>
 
   <section id="view-intel" class="view">
@@ -1463,13 +1515,7 @@ body.ssb-light-theme a {
       </div>
     </div>
   
-    <div class="card" style="margin-top:16px;border:1px solid rgba(56,189,248,0.4);">
-      <div class="card-hdr">
-        <div class="card-title">🎒 REAL SSB REPORTING DAY-1 DOCUMENT &amp; KIT CHECKLIST</div>
-        <span id="ssbKitProgress" class="badge">0 / 8 READY</span>
-      </div>
-      <div id="ssbKitGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;font-size:0.83rem;"></div>
-    </div>
+    
   </section>
   <!-- VIEW 03: STAGE-2 PSYCH SUITE -->
   <section id="view-psych" class="view">
@@ -5447,6 +5493,33 @@ refreshAiStatusPill();
     mountGlobalFooter();
   }
   setTimeout(mountGlobalFooter, 200);
+})();
+</script>
+
+<script id="ssbjosh-restore-classic-header">
+(function() {
+  function restoreClassicHeader() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const chestLabel = (document.getElementById("chestBadge") || document.querySelector("[id*='chest']"))?.textContent?.trim() || "🪪 CHEST #1152 · YASH RAJ";
+    hdr.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div style="font-size:1.35rem;font-weight:800;letter-spacing:0.06em;color:#f0f4f8;line-height:1.15;">SSBJOSH</div>
+        <div style="font-size:0.74rem;font-weight:600;letter-spacing:0.08em;color:#8b98a5;">COMPLETE SSB TRAINING SUITE &amp; OSINT BRIEFING ENGINE • BY YASH RAJ</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="chestBadge" class="badge" style="padding:6px 11px;font-weight:700;color:#cfa349;border-color:rgba(207,163,73,0.35);">${chestLabel.includes("CHEST") ? chestLabel : "🪪 CHEST #1152 · YASH RAJ"}</span>
+        <button type="button" class="btn" onclick="switchStage('settings', this)">⚙️ SETTINGS</button>
+        <button type="button" id="installAppBtn" class="btn btn-green" onclick="if(window.triggerPwaInstall) triggerPwaInstall(); else alert('Use browser menu → Add to Home Screen / Install App');">📲 INSTALL APP</button>
+        <a href="https://github.io" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">← PORTFOLIO</a>
+      </div>
+    `;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreClassicHeader);
+  } else {
+    restoreClassicHeader();
+  }
 })();
 </script>
 </body>
