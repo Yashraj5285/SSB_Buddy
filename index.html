@@ -877,378 +877,73 @@ body.ssb-light-theme a {
 </style>
 
 
-<style id="ssbjosh-unified-master-layout">
-  :root {
-    --bg: #0f1419 !important;
-    --surface: #161d24 !important;
-    --card: #161d24 !important;
-    --border: rgba(255, 255, 255, 0.09) !important;
-    --text: #e6edf3 !important;
-    --muted: #8b98a5 !important;
-    --accent: #68a684 !important;
-    --amber: #cfa349 !important;
-  }
 
-  * { box-sizing: border-box !important; }
-
+<style id="ssbjosh-clean-landing-v1">
+  * { box-sizing: border-box; }
   html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    min-height: 100vh !important;
-    background: #0f1419 !important;
-    color: #e6edf3 !important;
+    margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100vh !important;
+    background: #0f1419 !important; color: #e6edf3 !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif !important;
-    overflow-x: hidden !important;
-    cursor: auto !important;
+    overflow-x: hidden !important; cursor: auto !important;
   }
-
   a, button, select, label, [onclick] { cursor: pointer !important; }
   input[type="text"], textarea { cursor: text !important; }
+  body::before, body::after, canvas#bgCanvas, canvas#radarCanvas, #tacDot, #tacRing, #tacTag, .scanline { display: none !important; }
 
-  /* Kill fake radar canvas & crosshair HUD */
-  body::before, body::after, canvas#bgCanvas, canvas#radarCanvas,
-  #tacDot, #tacRing, #tacTag, .tac-dot, .tac-ring, .tac-tag, .scanline {
-    display: none !important;
+  #ssbMasterShell { display: flex !important; flex-direction: row !important; align-items: flex-start !important; width: 100% !important; min-height: 100vh !important; }
+  #ssbMasterShell > aside, aside {
+    width: 250px !important; min-width: 250px !important; max-width: 250px !important; flex: 0 0 250px !important;
+    background: #131920 !important; border-right: 1px solid rgba(255,255,255,0.08) !important;
+    position: sticky !important; top: 0 !important; height: 100vh !important; overflow-y: auto !important; padding: 12px 10px !important;
   }
-
-  /* Strict 2-Column App Layout: Left Command Rail (255px) + Right Workspace (1fr) */
-  #ssbMasterShell {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    min-height: 100vh !important;
-  }
-
-  #ssbMasterShell > aside,
-  aside.left-rail,
-  aside {
-    width: 255px !important;
-    min-width: 255px !important;
-    max-width: 255px !important;
-    flex: 0 0 255px !important;
-    background: #131920 !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-    position: sticky !important;
-    top: 0 !important;
-    height: 100vh !important;
-    overflow-y: auto !important;
-    padding: 12px 10px !important;
-    z-index: 30 !important;
-  }
-
   #ssbRightWorkspace {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: calc(100% - 255px) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    padding: 14px 22px 48px 22px !important;
-    gap: 14px !important;
+    flex: 1 1 auto !important; min-width: 0 !important; width: calc(100% - 250px) !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    padding: 14px 22px 28px 22px !important; gap: 14px !important;
   }
+  #ssbRightWorkspace > header, header {
+    display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+    align-items: center !important; justify-content: space-between !important;
+    width: 100% !important; height: auto !important; min-height: 0 !important; flex: 0 0 auto !important;
+    padding: 12px 18px !important; margin: 0 !important;
+    background: #161d24 !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 10px !important; gap: 10px !important;
+  }
+  section.view { display: none !important; width: 100% !important; margin: 0 !important; }
+  section.view.active { display: flex !important; flex-direction: column !important; gap: 16px !important; width: 100% !important; }
 
-  /* Views inside Right Workspace: ONLY .active shows, flush at top */
-  section.view {
-    display: none !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  #view-home .hero-banner {
+    background: linear-gradient(135deg, #161d24 0%, #1b2530 100%) !important;
+    border: 1px solid rgba(104, 166, 132, 0.25) !important; border-radius: 12px !important; padding: 22px 24px !important; margin: 0 !important;
   }
+  #view-home:not(.active) #ssbReportingTargetBar, section.view:not(#view-home) #ssbReportingTargetBar { display: none !important; }
+  #view-home.active #ssbReportingTargetBar {
+    display: flex !important; flex-direction: column !important; width: 100% !important; padding: 14px 18px !important; gap: 10px !important;
+    background: #161d24 !important; border: 1px solid rgba(255,255,255,0.09) !important; border-radius: 10px !important;
+  }
+  #view-home.active #ssbReportingTargetBar > div:first-child { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px !important; width: 100% !important; }
+  #ssbTargetCenter { flex: 1 1 260px !important; min-width: 220px !important; padding: 8px 12px !important; }
+  #ssbTargetDate { flex: 0 1 175px !important; min-width: 160px !important; padding: 8px 10px !important; }
 
-  section.view.active {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    width: 100% !important;
-  }
-
-  /* Clean 2-column grid inside active views when wide, single stack on smaller screens */
-  section.view.active .grid-2 {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)) !important;
-    gap: 16px !important;
-    width: 100% !important;
-    align-items: stretch !important;
-  }
-
-  /* Calm, authentic Defence Academy card styling */
-  header, .card, .hero-banner, .mod-tile {
-    background: #161d24 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
-    text-shadow: none !important;
-  }
-
-  section.view.active .card {
-    padding: 16px 18px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  h1, h2, h3, .card-title, .hero-title {
-    color: #f0f4f8 !important;
-    text-shadow: none !important;
-  }
-
-  .btn, button.btn {
-    background: #1e2730 !important;
-    color: #e6edf3 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    font-weight: 600 !important;
-  }
-  .btn:hover { background: #26323d !important; }
+  section.view.active .grid-2 { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)) !important; gap: 16px !important; width: 100% !important; }
+  .card, .mod-tile { background: #161d24 !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 10px !important; padding: 16px 18px !important; }
+  .btn, button.btn { background: #1e2730 !important; color: #e6edf3 !important; border: 1px solid rgba(255,255,255,0.12) !important; font-weight: 600 !important; }
   .btn-green { background: #2c5e43 !important; border-color: #3d7a59 !important; color: #f2f8f5 !important; }
   .btn-amber { background: #4a3b1c !important; border-color: #785f2b !important; color: #f7ebd2 !important; }
   .btn-primary { background: #1f4463 !important; border-color: #2f618c !important; color: #e8f3fc !important; }
-
-  textarea, input, select, .ai-box, pre {
-    background: #11161c !important;
-    color: #dce4ec !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: none !important;
-  }
-
-  .rail-btn.active, .stage-btn.active {
-    background: rgba(104, 166, 132, 0.16) !important;
-    border-color: rgba(104, 166, 132, 0.45) !important;
-  }
-
-  @media (max-width: 900px) {
-    #ssbMasterShell { flex-direction: column !important; }
-    #ssbMasterShell > aside, aside {
-      width: 100% !important; max-width: 100% !important; min-width: 100% !important;
-      height: auto !important; position: relative !important;
-    }
-    #ssbRightWorkspace { width: 100% !important; padding: 12px !important; }
-    section.view.active .grid-2 { grid-template-columns: 1fr !important; }
-  }
-</style>
-
-<style id="ssbjosh-gto-io-console-expand">
-  /* Expand GTO & IO assessment output consoles to fill their full container space */
-  #view-gto .ai-box,
-  #view-gto pre,
-  #view-gto-arena #gdCtConsoleOut,
-  #view-gto-arena pre,
-  #view-gpe .ai-box,
-  #view-gpe pre,
-  #view-io .ai-box,
-  #view-io pre,
-  #gdCtConsoleOut,
-  #ioOutput,
-  #gtoOutput,
-  #gpeOutput,
-  #rapidIoOutput {
-    width: 100% !important;
-    min-height: 360px !important;
-    max-height: 680px !important;
-    flex: 1 1 auto !important;
-    padding: 16px 18px !important;
-    font-size: 0.92rem !important;
-    line-height: 1.65 !important;
-    overflow-y: auto !important;
-    white-space: pre-wrap !important;
-  }
-
-  /* Ensure parent cards in GTO & IO stretch their console area cleanly */
-  #view-gto .card,
-  #view-gto-arena .card,
-  #view-gpe .card,
-  #view-io .card {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-  }
-</style>
-
-<style id="ssbjosh-global-footer-stop-scroll">
-  html, body {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-  }
-
-  #ssbMasterShell {
-    min-height: 100vh !important;
-    height: auto !important;
-    align-items: stretch !important;
-  }
-
-  #ssbRightWorkspace {
-    min-height: 100vh !important;
-    height: auto !important;
-    padding-bottom: 18px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-  }
+  textarea, input, select, .ai-box, pre { background: #11161c !important; color: #dce4ec !important; border: 1px solid rgba(255,255,255,0.1) !important; }
 
   #ssbGlobalFooter {
-    margin-top: 24px !important;
-    margin-bottom: 0 !important;
-    padding: 16px 20px !important;
-    background: #131920 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    font-size: 0.82rem !important;
-    color: #8b98a5 !important;
-    width: 100% !important;
-    flex-shrink: 0 !important;
+    margin-top: 12px !important; padding: 14px 18px !important; background: #131920 !important;
+    border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 10px !important;
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important;
+    gap: 10px !important; font-size: 0.82rem !important; color: #8b98a5 !important;
   }
-
-  #ssbGlobalFooter a, #ssbGlobalFooter button {
-    color: #68a684 !important;
-    text-decoration: none !important;
-    font-weight: 600 !important;
-  }
-
-  /* Hide any orphaned nodes after #ssbMasterShell so page stops scrolling right at footer */
-  #ssbMasterShell ~ div:not([id*="modal"]):not([id*="Modal"]):not([class*="modal"]),
-  #ssbMasterShell ~ section {
-    display: none !important;
-  }
-</style>
-
-<style id="ssbjosh-wide-target-and-classic-hdr">
-  /* Widen SSB Reporting Target bar across full workspace width */
-  #ssbReportingTargetBar {
-    width: 100% !important;
-    max-width: 100% !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    padding: 14px 18px !important;
-    background: #161d24 !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    border-radius: 10px !important;
-  }
-  #ssbReportingTargetBar > div:first-child {
-    flex: 1 1 560px !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 10px !important;
-  }
-  #ssbTargetCenter {
-    flex: 1 1 220px !important;
-    min-width: 200px !important;
-    padding: 8px 12px !important;
-  }
-  #ssbTargetDate {
-    min-width: 155px !important;
-    padding: 8px 10px !important;
-  }
-
-  /* Restore classic crisp top header bar */
-  header {
-    width: 100% !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    padding: 14px 20px !important;
-  }
-</style>
-
-<style id="ssbjosh-reporting-target-full-panel">
-  #view-home.active #ssbReportingTargetBar {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 16px 20px !important;
-    gap: 12px !important;
-    background: #161d24 !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 10px !important;
-  }
-
-  /* Row 1: SSB Reporting Target + wide Center input + Date + SET + Countdown */
-  #view-home.active #ssbReportingTargetBar > div:first-child {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    width: 100% !important;
-    gap: 12px !important;
-  }
-
-  #ssbTargetCenter {
-    flex: 1 1 320px !important;
-    min-width: 260px !important;
-    height: 38px !important;
-    padding: 8px 14px !important;
-    font-size: 0.92rem !important;
-  }
-
-  #ssbTargetDate {
-    flex: 0 1 190px !important;
-    min-width: 170px !important;
-    height: 38px !important;
-    padding: 8px 12px !important;
-    font-size: 0.9rem !important;
-  }
-
-  #ssbTMinusBadge {
-    font-size: 0.95rem !important;
-    padding: 6px 12px !important;
-    background: rgba(104, 166, 132, 0.12) !important;
-    border: 1px solid rgba(104, 166, 132, 0.35) !important;
-    border-radius: 6px !important;
-  }
-
-  /* Row 2: Today's Quota spread cleanly across full width */
-  #view-home.active #ssbReportingTargetBar > div:nth-child(2) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    padding-top: 10px !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
-    font-size: 0.85rem !important;
-    gap: 12px !important;
-  }
-</style>
-
-<style id="ssbjosh-header-compact-fix">
-  #ssbRightWorkspace > header,
-  header {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    padding: 12px 18px !important;
-    margin: 0 !important;
-    gap: 10px !important;
-  }
-
-  #ssbRightWorkspace > header > div {
-    height: auto !important;
-    min-height: 0 !important;
-    flex: 0 1 auto !important;
+  #ssbMasterShell ~ section, #ssbMasterShell ~ div:not([id*="modal"]):not([id*="Modal"]):not([class*="modal"]) { display: none !important; }
+  @media (max-width: 900px) {
+    #ssbMasterShell { flex-direction: column !important; }
+    #ssbMasterShell > aside, aside { width: 100% !important; max-width: 100% !important; min-width: 100% !important; height: auto !important; position: relative !important; }
+    #ssbRightWorkspace { width: 100% !important; padding: 12px !important; }
+    section.view.active .grid-2 { grid-template-columns: 1fr !important; }
   }
 </style>
 </head>
@@ -5380,9 +5075,10 @@ refreshAiStatusPill();
 </script>
 
 
-<script id="ssbjosh-dom-layout-guarantor">
+
+<script id="ssbjosh-clean-landing-js">
 (function() {
-  function enforceCleanTwoColumnLayout() {
+  function initLandingStructure() {
     const aside = document.querySelector("aside");
     if (!aside) return;
 
@@ -5399,241 +5095,66 @@ refreshAiStatusPill();
       rightPane.id = "ssbRightWorkspace";
     }
 
-    // Place aside on left, rightPane on right
     if (aside.parentElement !== shell) shell.appendChild(aside);
     if (rightPane.parentElement !== shell) shell.appendChild(rightPane);
 
-    // Move top header, target/quota bar, and ALL section.view elements into rightPane in exact order
-    const header = document.querySelector("header");
-    if (header && header.parentElement !== rightPane) rightPane.appendChild(header);
+    const hdr = document.querySelector("header");
+    if (hdr) {
+      hdr.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div style="font-size:1.3rem;font-weight:800;letter-spacing:0.06em;color:#f0f4f8;line-height:1.15;">SSBJOSH</div>
+          <div style="font-size:0.73rem;font-weight:600;letter-spacing:0.07em;color:#8b98a5;">COMPLETE SSB TRAINING SUITE &amp; OSINT BRIEFING ENGINE • BY YASH RAJ</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="chestBadge" class="badge" style="padding:5px 10px;font-weight:700;color:#cfa349;border-color:rgba(207,163,73,0.35);">🪪 CHEST #1152 · YASH RAJ</span>
+          <button type="button" class="btn" onclick="switchStage('settings', this)">⚙️ SETTINGS</button>
+          <button type="button" class="btn btn-green" onclick="if(window.triggerPwaInstall) triggerPwaInstall(); else alert('Use browser menu → Install App');">📲 INSTALL APP</button>
+          <a href="https://github.io" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">← PORTFOLIO</a>
+        </div>`;
+      rightPane.appendChild(hdr);
+    }
 
-    const targetInput = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate");
+    document.querySelectorAll("section.view").forEach(sec => {
+      if (sec.parentElement !== rightPane) rightPane.appendChild(sec);
+    });
+
     const homeView = document.getElementById("view-home");
-    if (targetInput && homeView) {
-      let targetBar = targetInput.parentElement;
-      while (targetBar && targetBar.parentElement && targetBar.parentElement !== rightPane && targetBar.parentElement !== document.body && !targetBar.parentElement.matches("section.view")) {
-        targetBar = targetBar.parentElement;
+    const targetEl = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate");
+    if (homeView && targetEl) {
+      let bar = targetEl;
+      while (bar.parentElement && bar.parentElement !== rightPane && bar.parentElement !== homeView && bar.parentElement.tagName !== "BODY") {
+        bar = bar.parentElement;
       }
-      if (targetBar && targetBar !== rightPane && targetBar !== homeView) {
-        targetBar.id = "ssbReportingTargetBar";
-        homeView.insertBefore(targetBar, homeView.firstChild);
+      if (bar && bar !== homeView && bar !== rightPane) {
+        bar.id = "ssbReportingTargetBar";
+        homeView.insertBefore(bar, homeView.firstChild);
       }
     }
 
-    // Move every section.view into rightPane so NO module ever appears below the left command rail
-    document.querySelectorAll("section.view").forEach(sec => {
-      if (sec.parentElement !== rightPane) {
-        rightPane.appendChild(sec);
-      }
-    });
-
-    // Remove any empty stray wrapper divs left behind in body
-    Array.from(document.body.children).forEach(el => {
-      if (el !== shell && el.tagName === "DIV" && el.textContent.trim() === "" && !el.querySelector("canvas,svg,iframe")) {
-        el.remove();
-      }
-    });
+    let footer = document.querySelector("footer") || document.createElement("footer");
+    footer.id = "ssbGlobalFooter";
+    footer.innerHTML = `<div>© 2026 <strong>SSBJosh</strong> · All Rights Reserved · Independent SSB Preparation Engine</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="mailto:yashraj5285@https://gmail.com" style="color:#68a684;text-decoration:none;font-weight:600;">🛠 Support Desk</a>
+        <span>•</span>
+        <span>Built by <strong style="color:#e6edf3;">Yash Raj</strong></span>
+      </div>`;
+    rightPane.appendChild(footer);
   }
 
   window.switchStage = function(stage, btn) {
     if (stage === "rapidio") stage = "io";
-    document.querySelectorAll("section.view").forEach(s => {
-      s.classList.remove("active");
-      s.style.display = "none";
-    });
+    document.querySelectorAll("section.view").forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
     document.querySelectorAll(".rail-btn, .stage-btn").forEach(b => b.classList.remove("active"));
     const target = document.getElementById("view-" + stage);
-    if (target) {
-      target.classList.add("active");
-      target.style.display = "flex";
-    }
-    if (btn && btn.classList) {
-      btn.classList.add("active");
-    } else {
-      const matchBtn = document.querySelector(`.rail-btn[onclick*="'${stage}'"]`);
-      if (matchBtn) matchBtn.classList.add("active");
-    }
+    if (target) { target.classList.add("active"); target.style.display = "flex"; }
+    if (btn && btn.classList) btn.classList.add("active");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", enforceCleanTwoColumnLayout);
-  } else {
-    enforceCleanTwoColumnLayout();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLandingStructure);
+  else initLandingStructure();
 })();
 </script>
-
-<style id="ssbjosh-target-home-only">
-  #view-home:not(.active) #ssbReportingTargetBar,
-  section.view:not(#view-home) #ssbReportingTargetBar,
-  #ssbRightWorkspace > #ssbReportingTargetBar {
-    display: none !important;
-  }
-  #view-home.active #ssbReportingTargetBar {
-    display: flex !important;
-  }
-</style>
-<script id="ssbjosh-target-home-mover">
-(function() {
-  function moveTargetToHomeOnly() {
-    const homeView = document.getElementById("view-home");
-    const targetEl = document.getElementById("ssbTargetCenter") || document.getElementById("ssbTargetDate") || document.getElementById("ssbTMinusBadge");
-    if (!homeView || !targetEl) return;
-
-    // Walk up to find the outer container holding both SSB REPORTING TARGET and TODAY'S QUOTA
-    let bar = targetEl;
-    while (bar.parentElement && bar.parentElement.id !== "ssbRightWorkspace" && bar.parentElement.id !== "view-home" && bar.parentElement.tagName !== "BODY" && bar.parentElement.tagName !== "MAIN") {
-      bar = bar.parentElement;
-    }
-    if (bar && bar !== homeView && bar.id !== "ssbRightWorkspace") {
-      bar.id = "ssbReportingTargetBar";
-      if (bar.parentElement !== homeView) {
-        homeView.insertBefore(bar, homeView.firstChild);
-      }
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", moveTargetToHomeOnly);
-  } else {
-    moveTargetToHomeOnly();
-  }
-  setTimeout(moveTargetToHomeOnly, 150);
-})();
-</script>
-
-<script id="ssbjosh-tat-card-order-sync">
-(function() {
-  function syncTatAndGpeOrder() {
-    const viewTat = document.getElementById("view-tat");
-    if (!viewTat) return;
-    const allCards = Array.from(viewTat.querySelectorAll(".card"));
-    const fullTatCard = allCards.find(c => c.textContent.includes("FULL 12-SLIDE TAT"));
-    const hazyCard = allCards.find(c => c.textContent.includes("Simulates 11 hazy slides"));
-    if (fullTatCard && hazyCard && fullTatCard !== hazyCard) {
-      hazyCard.parentElement.insertBefore(fullTatCard, hazyCard);
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncTatAndGpeOrder);
-  } else {
-    syncTatAndGpeOrder();
-  }
-})();
-</script>
-
-<script id="ssbjosh-global-footer-sync">
-(function() {
-  function mountGlobalFooter() {
-    const rightPane = document.getElementById("ssbRightWorkspace");
-    if (!rightPane) return;
-
-    let footer = document.querySelector("footer");
-    if (!footer) {
-      footer = document.createElement("footer");
-      footer.innerHTML = `
-        <div>© 2026 <strong>SSBJosh</strong> · All Rights Reserved · Independent SSB Preparation Engine</div>
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <a href="mailto:yashraj5285@https://gmail.com">🛠 Support Desk</a>
-          <span>•</span>
-          <span>Built by <strong style="color:#e6edf3;">Yash Raj</strong></span>
-        </div>
-      `;
-    } else {
-      // Ensure Copyright, Support Desk, and Built By are all clearly visible inside existing footer
-      const fText = footer.textContent || "";
-      if (!/support/i.test(fText)) {
-        const sup = document.createElement("a");
-        sup.href = "mailto:yashraj5285@https://gmail.com";
-        sup.textContent = "🛠 Support Desk";
-        footer.appendChild(sup);
-      }
-      if (!/built by/i.test(fText)) {
-        const by = document.createElement("span");
-        by.innerHTML = 'Built by <strong style="color:#e6edf3;">Yash Raj</strong>';
-        footer.appendChild(by);
-      }
-    }
-
-    footer.id = "ssbGlobalFooter";
-    footer.style.display = "flex";
-    rightPane.appendChild(footer);
-
-    // Strip any trailing <br> or empty whitespace nodes after #ssbMasterShell
-    const shell = document.getElementById("ssbMasterShell");
-    if (shell) {
-      let next = shell.nextSibling;
-      while (next) {
-        const toCheck = next;
-        next = next.nextSibling;
-        if (toCheck.nodeType === 3 && !toCheck.textContent.trim()) {
-          toCheck.remove();
-        }
-      }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountGlobalFooter);
-  } else {
-    mountGlobalFooter();
-  }
-  setTimeout(mountGlobalFooter, 200);
-})();
-</script>
-
-<script id="ssbjosh-restore-classic-header">
-(function() {
-  function restoreClassicHeader() {
-    const hdr = document.querySelector("header");
-    if (!hdr) return;
-    const chestLabel = (document.getElementById("chestBadge") || document.querySelector("[id*='chest']"))?.textContent?.trim() || "🪪 CHEST #1152 · YASH RAJ";
-    hdr.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:2px;">
-        <div style="font-size:1.35rem;font-weight:800;letter-spacing:0.06em;color:#f0f4f8;line-height:1.15;">SSBJOSH</div>
-        <div style="font-size:0.74rem;font-weight:600;letter-spacing:0.08em;color:#8b98a5;">COMPLETE SSB TRAINING SUITE &amp; OSINT BRIEFING ENGINE • BY YASH RAJ</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="chestBadge" class="badge" style="padding:6px 11px;font-weight:700;color:#cfa349;border-color:rgba(207,163,73,0.35);">${chestLabel.includes("CHEST") ? chestLabel : "🪪 CHEST #1152 · YASH RAJ"}</span>
-        <button type="button" class="btn" onclick="switchStage('settings', this)">⚙️ SETTINGS</button>
-        <button type="button" id="installAppBtn" class="btn btn-green" onclick="if(window.triggerPwaInstall) triggerPwaInstall(); else alert('Use browser menu → Add to Home Screen / Install App');">📲 INSTALL APP</button>
-        <a href="https://github.io" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">← PORTFOLIO</a>
-      </div>
-    `;
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", restoreClassicHeader);
-  } else {
-    restoreClassicHeader();
-  }
-})();
-</script>
-
-<style id="ssbjosh-final-header-bar">
-  #ssbRightWorkspace > header,
-  body header,
-  header {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
-    padding: 10px 18px !important;
-    margin: 0 0 8px 0 !important;
-    gap: 10px !important;
-    text-align: left !important;
-  }
-  header > div {
-    height: auto !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-</style>
 </body>
 </html>
