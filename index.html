@@ -1106,7 +1106,7 @@ body.ssb-light-theme a {
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('gpe', this)">
       <span class="rail-icon">🗺</span>
-      <span class="nav-text"><strong>DAY-3/4 // GPE &amp; 12-TAT</strong><small>SAND-TABLE + DST + TAT</small></span>
+      <span class="nav-text"><strong>DAY-3/4 // GPE</strong><small>SAND-TABLE &amp; GTO PLAN GRADER</small></span>
     </button>
     <button class="rail-btn stage-btn" onclick="switchStage('gto-arena', this)">
       <span class="rail-icon">⚔️</span>
@@ -1677,18 +1677,7 @@ body.ssb-light-theme a {
     <section id="view-gpe" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">SSB JOSH // FOCUSED MODULE VIEW</span></div>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-hdr">
-            <div class="card-title">🗺 GPE TACTICAL SAND-TABLE &amp; PROBLEM BRIEF</div>
-            <button class="btn btn-primary" onclick="newGPEScenario()">🔄 NEW GPE MODEL</button>
-          </div>
-          <div id="gpeMapBox" style="background:#09100b; border:1px solid var(--accent); border-radius:8px; padding:10px; margin-bottom:10px;"></div>
-          <div class="ai-box" id="gpeBriefText" style="min-height:95px; margin-bottom:10px; border-color:var(--amber);">Click 🔄 NEW GPE MODEL...</div>
-          <textarea id="gpeSolution" rows="5" placeholder="Write your Priority Order (1 to 4), Group Division, Time-Distance calculation, and Resource Allocation..."></textarea>
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-            <button class="btn btn-green" onclick="evalAI('gto_eval', 'Group Planning Exercise (GPE): ' + document.getElementById('gpeBriefText').textContent, document.getElementById('gpeSolution').value, 'gpeOutput')">🎖 GTO GPE AUDIT</button>
-          </div>
-        </div>
+        
 
         
   
@@ -1761,6 +1750,18 @@ body.ssb-light-theme a {
     
   <section id="view-tat" class="view">
     <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><button class="btn" onclick="switchStage('home', null)">← BACK TO HOME OVERVIEW</button><span style="font-size:11px;color:var(--muted);font-family:var(--mono);">DAY-2 PSYCH // 12-SLIDE TAT BATTERY</span></div>
+    <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">🗺 GPE TACTICAL SAND-TABLE &amp; PROBLEM BRIEF</div>
+            <button class="btn btn-primary" onclick="newGPEScenario()">🔄 NEW GPE MODEL</button>
+          </div>
+          <div id="gpeMapBox" style="background:#09100b; border:1px solid var(--accent); border-radius:8px; padding:10px; margin-bottom:10px;"></div>
+          <div class="ai-box" id="gpeBriefText" style="min-height:95px; margin-bottom:10px; border-color:var(--amber);">Click 🔄 NEW GPE MODEL...</div>
+          <textarea id="gpeSolution" rows="5" placeholder="Write your Priority Order (1 to 4), Group Division, Time-Distance calculation, and Resource Allocation..."></textarea>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-green" onclick="evalAI('gto_eval', 'Group Planning Exercise (GPE): ' + document.getElementById('gpeBriefText').textContent, document.getElementById('gpeSolution').value, 'gpeOutput')">🎖 GTO GPE AUDIT</button>
+          </div>
+        </div>
     <div class="card">
           <div class="card-hdr">
             
@@ -5313,6 +5314,26 @@ refreshAiStatusPill();
     moveTargetToHomeOnly();
   }
   setTimeout(moveTargetToHomeOnly, 150);
+})();
+</script>
+
+<script id="ssbjosh-tat-card-order-sync">
+(function() {
+  function syncTatAndGpeOrder() {
+    const viewTat = document.getElementById("view-tat");
+    if (!viewTat) return;
+    const allCards = Array.from(viewTat.querySelectorAll(".card"));
+    const fullTatCard = allCards.find(c => c.textContent.includes("FULL 12-SLIDE TAT"));
+    const hazyCard = allCards.find(c => c.textContent.includes("Simulates 11 hazy slides"));
+    if (fullTatCard && hazyCard && fullTatCard !== hazyCard) {
+      hazyCard.parentElement.insertBefore(fullTatCard, hazyCard);
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncTatAndGpeOrder);
+  } else {
+    syncTatAndGpeOrder();
+  }
 })();
 </script>
 </body>
